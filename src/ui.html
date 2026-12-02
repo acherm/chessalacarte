@@ -130,8 +130,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <div id="hands"></div>
       <div id="share" hidden style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
         <div id="shareMsg" style="font-weight:600"></div>
-        <div style="display:flex;gap:8px;margin-top:6px"><input id="shareLink" readonly aria-label="Link to this game" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b primary" id="copy">Copy link</button></div>
-        <div style="color:var(--muted);font-size:12.5px;margin-top:4px">The link contains the whole game, including the order of the cards. Play with people you trust.</div>
+        <div id="shareRow" style="display:flex;gap:8px;margin-top:6px"><input id="shareLink" readonly aria-label="Link to this game" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b primary" id="copy">Copy link</button><button class="b" id="send" hidden>Send…</button></div>
+        <div id="shareNote" style="color:var(--muted);font-size:12.5px;margin-top:4px">The link contains the whole game, including the order of the cards. Play with people you trust.</div>
+        <div id="copyMsg" role="status" style="font-size:13px;color:var(--accent);min-height:18px"></div>
+        <ol style="margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--muted)"><li>Play your turn, then send the link above to your friend.</li><li>Your friend opens it, plays, and sends you back a new link.</li><li>Open that new link (or paste it here) to continue. This page does not update by itself.</li></ol>
+        <div class="paste" style="display:flex;gap:8px;margin-top:8px"><input class="pasteIn" aria-label="Paste a game link" placeholder="Paste the link you received" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b pasteGo">Open</button></div>
       </div>
     </div>
     <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
@@ -148,6 +151,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <details id="savedBox" style="margin-top:4px"><summary>Saved games <span id="savedN"></span></summary>
         <div id="saved" style="font-size:13.5px;margin-top:6px"></div>
         <div class="btns"><button class="b" id="copyAny">Copy a link to the current game</button></div>
+        <div class="paste" style="display:flex;gap:8px;margin-top:8px"><input class="pasteIn" aria-label="Paste a game link" placeholder="Paste the link you received" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b pasteGo">Open</button></div>
         <div style="color:var(--muted);font-size:12.5px;margin-top:4px">Games are saved automatically in this browser only. A link carries a game to another device or person.</div>
       </details>
       <details style="margin-top:4px"><summary>Rules</summary>
@@ -230,7 +234,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   // ---------- saved games (this browser) and links ----------
   const KEY = 'chessalacarte.games';
   const gameId = () => G.seed + (remote ? 'r' + me : '');
-  const linkFor = (code, as) => location.href.split('#')[0] + '#g=' + code + (as === undefined ? '' : '&as=' + as);
+  // links always point to the https address of the site: copying and sharing need a secure page
+  const baseUrl = () => { const u = location.href.split('#')[0]; return location.protocol === 'http:' && !/^(localhost|127\.|\[::1\])/.test(location.hostname) ? u.replace(/^http:/, 'https:') : u; };
+  // the recipient's seat is glued to the game code ("<code>.1") so that nothing is lost if an app mangles "&"
+  const linkFor = (code, as) => baseUrl() + '#g=' + code + (as === undefined ? '' : '.' + as);
+  const parseLink = text => { const m = /g=([A-Za-z0-9_-]+)(?:\.([01]))?/.exec(text || ''); if (!m) return null; const old = /[#&;?]as=([01])/.exec(text); return { code: m[1], as: m[2] !== undefined ? m[2] : old ? old[1] : null }; };
   function readSaved() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
   function writeSaved(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 30))); } catch (e) { /* storage unavailable: games are simply not kept */ } }
   function save() {
@@ -256,14 +264,29 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     }
   }
   function copyText(text, btn) {
-    const done = () => { const old = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = old; }, 1200); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => { $('shareLink').select(); });
-    else { const i = $('shareLink'); i.value = text; i.select(); try { document.execCommand('copy'); done(); } catch (e) { /* the user can copy the selected text */ } }
+    const say = (msg) => { const m = $('copyMsg'); if (m) m.textContent = msg; const old = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = msg === 'Link copied.' ? 'Copied' : old; setTimeout(() => { btn.textContent = old; }, 1500); };
+    const fallback = () => { // works without the clipboard API (plain http, older phones) and when the link field is hidden
+      const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(t); t.focus(); t.select(); t.setSelectionRange(0, text.length);
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(t);
+      if (ok) say('Link copied.'); else { say('Could not copy automatically: select the link and copy it.'); const i = $('shareLink'); if (!$('share').hidden) { i.focus(); i.select(); i.setSelectionRange(0, i.value.length); } else window.prompt('Copy this link:', text); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) navigator.clipboard.writeText(text).then(() => say('Link copied.'), fallback);
+    else fallback();
+  }
+  /** A pasted link (or just its #g=... part): open it. */
+  function openPasted(text) {
+    const L = parseLink(text);
+    if (!L) { $('pending').textContent = 'This does not look like a game link.'; return; }
+    const hash = '#g=' + L.code + (L.as === null ? '' : '.' + L.as);
+    if (location.hash === hash) openLink(); else location.hash = hash; // the hashchange handler opens it
   }
   /** Open a game received as a link: #g=<game>&as=<my seat>. Returns false if the hash holds no game. */
   function openLink() {
-    const m = /(?:^|[#&])g=([A-Za-z0-9_-]+)/.exec(location.hash), as = /(?:^|[#&])as=([01])/.exec(location.hash);
-    if (!m) return false;
+    const L = parseLink(location.hash);
+    if (!L) return false;
+    const m = [null, L.code], as = L.as === null ? null : [null, L.as];
     try {
       let g = E.deserialize(m[1]), note = '';
       const k = as ? (as[1] === '0' ? ['human', 'remote'] : ['remote', 'human']) : ['human', 'human'];
@@ -344,10 +367,19 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     // remote game: the link to send
     $('share').hidden = !remote;
     if (remote) {
-      const mine = E.actor(G) === me;
-      $('shareMsg').textContent = G.result ? 'Game over. Send the final link to your friend:' : mine ? 'Your turn. (The link below already holds the current game.)' : 'Now send this link to your friend, and open the link they send back:';
+      const mine = E.actor(G) === me, atTurnStart = G.phase === 'draw' || G.phase === 'choose';
+      const cards = G.log.filter(l => l.type === 'card'), lastWho = cards.length ? cards[cards.length - 1].who : -1;
+      // a link is offered only when it is the friend's turn to act (never in the middle of my own turn)
+      let msg, showLink = true;
+      if (G.result) msg = 'Game over. Send the final link to your friend:';
+      else if (mine) { msg = cards.length || me === 1 ? 'Your turn. The link to send appears when your turn is finished.' : 'Your turn: you start. The link to send appears when your turn is finished.'; showLink = false; }
+      else if (!atTurnStart) msg = 'Your friend sent this link before finishing their turn. Ask them to finish it and send the new link. (Link to this state:)';
+      else if (lastWho === me) msg = 'Your turn is played. Send this link to your friend:';
+      else msg = 'Your friend starts. Send them this link if they do not have it:';
+      $('shareMsg').textContent = msg;
+      $('shareRow').style.display = showLink ? 'flex' : 'none'; $('shareNote').hidden = !showLink;
+      if (!showLink) $('copyMsg').textContent = '';
       $('shareLink').value = linkFor(E.serialize(G), 1 - me);
-      $('copy').className = 'b' + (mine && !G.result ? '' : ' primary');
     }
     // status
     const who = 'P' + E.actor(G) + ' (' + CNAME[color] + ')';
@@ -486,6 +518,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   };
   $('new').onclick = () => start();
   $('copy').onclick = () => copyText($('shareLink').value, $('copy'));
+  if (navigator.share) { $('send').hidden = false; $('send').onclick = () => navigator.share({ title: document.title, text: 'Your move!', url: $('shareLink').value }).catch(() => {}); }
+  $('shareLink').onfocus = () => { const i = $('shareLink'); i.select(); i.setSelectionRange(0, i.value.length); };
+  document.querySelectorAll('.paste').forEach(row => {
+    const inp = row.querySelector('.pasteIn'), go = () => { openPasted(inp.value.trim()); inp.value = ''; };
+    row.querySelector('.pasteGo').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+  });
   $('copyAny').onclick = () => copyText(linkFor(E.serialize(G), remote ? 1 - me : undefined), $('copyAny'));
   window.addEventListener('hashchange', () => { if (location.hash.includes('g=')) openLink(); });
   const RULE_IDS = ['max', 'deckSel', 'src', 'free', 'esc', 'win', 'chk', 'eva', 'all'];

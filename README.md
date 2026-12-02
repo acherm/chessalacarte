@@ -31,6 +31,9 @@ turn that into a short URL-safe text and rebuild the game from it (`serialize` /
   shows a link to send (mail, chat…); your friend opens it, sees the board from their side, plays,
   and sends back the link the page gives them. Opening an outdated link does not rewind a game the
   browser already knows.
+- The link is offered only once your turn is finished (never mid-turn), with "Copy link", a "Send…"
+  button on devices that have a share sheet, and a field to paste the link you received.
+  Links always use the https address of the site.
 - **Limit**: a link contains the whole game, including the order of the pile (and both hands in the
   hand variants), so a curious player can look ahead. Preventing that needs a server that deals the cards.
 - **Publishing**: `node build.js` also writes `index.html` (identical to `chessalacarte.html`); commit it
