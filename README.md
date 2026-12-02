@@ -285,3 +285,10 @@ Mattel, Inc.; this project is not affiliated with, sponsored by or endorsed by M
 here only to describe the card mechanics the idea borrows (numbers, Skip, Reverse, +2, Wild). The
 page uses no Mattel artwork or logo. The idea comes from the video linked above, which is not part
 of this repository.
+
+## Tour of the variants
+
+"Tour of the variants" (or the address `…/chessalacarte/#tour`) opens a guided tour in 11 steps.
+Each step explains one rule variant, sets the corresponding options and replays a short line on the
+board (or, for the hands of cards, lets you play against the AI). "Play with these rules" keeps the
+variant of the current step; "Close" gives back the settings you had before.

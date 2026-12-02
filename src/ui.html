@@ -33,6 +33,7 @@ header #langs { order: 3; margin-left: auto; display: flex; gap: 4px; }
 #turn { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
 #turn .disc { width: 22px; height: 22px; }
 .card.none { text-align: center; }
+#tour { border-color: var(--accent); margin-bottom: 14px; }
 #turn small { font-size: 13px; font-weight: 400; color: var(--muted); }
 .player .kind { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .pool { display: flex; flex-wrap: wrap; gap: 2px; margin-left: auto; align-items: center; min-height: 34px; }
@@ -104,7 +105,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   /* phone / narrow: one column — cards first, then the board, then log and settings */
   main { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; }
   .right { display: contents; }
-  #play { order: 1; } #boardsec { order: 2; } #logp { order: 3; } .right > .panel:not(#play):not(#logp) { order: 4; }
+  #tour { order: 0; } #play { order: 1; } #boardsec { order: 2; } #logp { order: 3; } .right > .panel:not(#play):not(#logp):not(#tour) { order: 4; }
   header { padding: 10px 12px 0; } header span { display: none; }
   .panel { padding: 10px 12px; }
   #board { margin: 6px 0; }
@@ -130,6 +131,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="player" id="pbot"></div>
   </section>
   <section class="right">
+    <div class="panel" id="tour" hidden>
+      <div style="display:flex;align-items:center;gap:8px"><span id="tourN" style="flex:1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)"></span><button class="b" id="tourClose" aria-label="Close the tour">Close</button></div>
+      <div id="tourT" style="font-size:18px;font-weight:700;margin:4px 0"></div>
+      <div id="tourX" style="font-size:14px;line-height:1.45"></div>
+      <div class="btns"><button class="b" id="tourPrev">◀ Previous</button><button class="b primary" id="tourNext">Next ▶</button><button class="b" id="tourReplay">Replay the demo</button><button class="b" id="tourPlay">Play with these rules</button></div>
+    </div>
     <div class="panel" id="play">
       <div id="turn"></div>
       <div id="status" aria-live="polite"></div>
@@ -170,6 +177,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <div class="btns">
         <button class="b primary" id="new">New game</button>
         <button class="b" id="demo" title="Replays the game shown in the video (which uses number cards up to 4)">Replay the video game</button>
+        <button class="b" id="tourBtn" title="A guided tour: each rule variant explained and shown on the board">Tour of the variants</button>
         <a id="video" href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener" style="align-self:center;font-size:14px;white-space:nowrap">Watch the video ↗</a>
       </div>
       <div id="pending" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
@@ -233,6 +241,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const GLYPH = ['', '♟︎', '♞︎', '♝︎', '♜︎', '♛︎', '♚︎'];
   const CNAME = ['White', 'Black'];
   let G, kinds, agents, sel = null, timer = null, script = null, trail = [], promo = null, remote = false, me = 0;
+  let tour = null; // { i, saved } while the guided tour of the variants is open
   let live = false; // true while a peer-to-peer session exists (host or guest)
   const NET = { peer: null, conn: null, code: null, host: false, status: 'off', info: '' };
   const AI_OPTS = { winNodes: 30000, riskLen: 3, riskNodes: 1200 };
@@ -337,6 +346,38 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "A link that opens this page with the rules chosen here": "Un lien qui ouvre cette page avec les règles choisies ici",
     "Source code on GitHub ↗": "Code source sur GitHub ↗",
     "Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.": "Projet indépendant d'amateur, sans lien avec Mattel ni approuvé par Mattel. UNO est une marque de Mattel.",
+    "Tour of the variants": "Visite guidée des variantes",
+    "Tour of the variants — {0} / {1}": "Visite guidée des variantes — {0} / {1}",
+    "◀ Previous": "◀ Précédent",
+    "Next ▶": "Suivant ▶",
+    "Replay the demo": "Rejouer la démo",
+    "Play with these rules": "Jouer avec ces règles",
+    "Close": "Fermer",
+    "Close the tour": "Fermer la visite",
+    "A guided tour: each rule variant explained and shown on the board": "Une visite guidée : chaque variante de règle expliquée et montrée sur l'échiquier",
+    "The original game": "Le jeu d'origine",
+    "Highest number card": "Plus grande carte nombre",
+    "Capturing the king": "Capture du roi",
+    "Check during a series": "Échec pendant une série",
+    "In check with a useless card": "En échec avec une carte inutile",
+    "A last chance when checkmated": "Une dernière chance quand on est mat",
+    "Playing without a card": "Jouer sans carte",
+    "Stopping a series early": "Arrêter une série avant la fin",
+    "A hand of 7 cards": "Une main de 7 cartes",
+    "Uno rules for the cards": "Les règles du Uno pour les cartes",
+    "More cards: 0, Wild, Wild +4": "Plus de cartes : 0, Joker, Joker +4",
+    "Ordinary chess, but each turn starts with a card: a number gives that many moves in a row, +2 brings back two captured pieces, Reverse swaps the players' colours, Skip loses the turn. This is the game of the video: watch Reverse hand the winning position to the other player.": "Les échecs ordinaires, mais chaque tour commence par une carte : un nombre donne autant de coups à la suite, +2 fait revenir deux pièces capturées, Inversion échange les couleurs des joueurs, Passe fait perdre le tour. Voici la partie de la vidéo : regardez Inversion offrir la position gagnante à l'autre joueur.",
+    "The video uses numbers up to 4. But four moves in a row are enough for a checkmate from the starting position: whoever draws a 4 first can win at once. That is why this page stops at 3 by default; any maximum from 1 to 9 can be chosen.": "La vidéo utilise des nombres jusqu'à 4. Mais quatre coups à la suite suffisent pour mater depuis la position de départ : celui qui tire un 4 en premier peut gagner tout de suite. C'est pourquoi cette page s'arrête à 3 par défaut ; on peut choisir un maximum de 1 à 9.",
+    "Grandmaster Anish Giri objected: with several moves in a row, Black could simply take the king. In this variant there is no check or checkmate: you win by capturing the king. Here Black does it with a 4.": "Le grand maître Anish Giri a objecté : avec plusieurs coups à la suite, les Noirs pourraient simplement prendre le roi. Dans cette variante, il n'y a ni échec ni mat : on gagne en capturant le roi. Ici, les Noirs le font avec un 4.",
+    "By default a check ends your series: the remaining moves are lost. Two alternatives: only the last move of the series may give check, or — shown here — checks do not stop the series. Black gives check on the third move and still plays a fourth; the king itself can never be taken.": "Par défaut, un échec met fin à votre série : les coups restants sont perdus. Deux alternatives : seul le dernier coup de la série peut donner échec, ou — comme ici — les échecs n'arrêtent pas la série. Les Noirs donnent échec au troisième coup et jouent quand même un quatrième ; le roi lui-même ne peut jamais être pris.",
+    "You are in check and draw Skip, or a +2 that cannot block. By default the card is void and you draw again. In this harsher variant you lose on the spot: a “card mate”. Here Black is in check and draws Skip.": "Vous êtes en échec et vous tirez Passe, ou un +2 qui ne peut pas parer. Par défaut, la carte est sans effet et vous repiochez. Dans cette variante plus dure, vous perdez sur-le-champ : un « mat par la carte ». Ici, les Noirs sont en échec et tirent Passe.",
+    "Checkmate normally ends the game. In this variant the mated player still gets one card: a number of 2 or more, or a +2 that blocks, may save the king — here the king takes the queen, then steps out of check. Reverse, Skip and 1 never save: a checkmate cannot be handed to the opponent.": "Le mat termine normalement la partie. Dans cette variante, le joueur maté reçoit encore une carte : un nombre de 2 ou plus, ou un +2 qui pare, peut sauver le roi — ici le roi prend la dame, puis sort de l'échec. Inversion, Passe et 1 ne sauvent jamais : on ne peut pas refiler un mat à l'adversaire.",
+    "Is a card mandatory? In this variant you may decline: instead of drawing, you play one classical move. The choice is made before seeing the card. Here both players start with a plain move, then White draws.": "La carte est-elle obligatoire ? Dans cette variante, on peut s'en passer : au lieu de piocher, on joue un coup classique. Le choix se fait avant de voir la carte. Ici, les deux joueurs commencent par un coup simple, puis les Blancs piochent.",
+    "By default all the moves of a number card must be played. In this variant you may stop after at least one move — useful when a further move would only weaken your position. Here White draws a 3 and stops after one move.": "Par défaut, il faut jouer tous les coups d'une carte nombre. Dans cette variante, on peut s'arrêter après au moins un coup — utile quand un coup de plus ne ferait qu'affaiblir votre position. Ici, les Blancs tirent un 3 et s'arrêtent après un coup.",
+    "Instead of drawing one card from the pile, each player holds 7 cards, hidden from the opponent, chooses one each turn and draws back to 7. Luck matters less, planning more. The board is yours: play a card against the AI.": "Au lieu de tirer une carte de la pioche, chaque joueur a 7 cartes en main, cachées à l'adversaire, en choisit une à chaque tour et complète à 7. Moins de hasard, plus de stratégie. À vous de jouer : jouez une carte contre l'IA.",
+    "With a hand of 7, the cards can also follow the matching rule: a card must have the colour or the symbol of the last card played, otherwise you draw one and pass. Hands are not refilled, and emptying your hand wins the game too — two ways to win, on the board or with the cards. Try it against the AI.": "Avec une main de 7, les cartes peuvent aussi suivre la règle du Uno : une carte doit avoir la couleur ou le symbole de la dernière carte jouée, sinon on pioche et on passe. Les mains ne sont pas complétées, et vider sa main fait aussi gagner — deux façons de gagner, sur l'échiquier ou avec les cartes. Essayez contre l'IA.",
+    "The extended deck adds 0 (no move, like Skip), Wild (you choose what it becomes: a number, Skip, Reverse or +2) and Wild +4 (up to four pieces come back). White has just drawn a Wild: choose what it becomes.": "Le paquet étendu ajoute le 0 (aucun coup, comme Passe), le Joker (vous choisissez ce qu'il devient : un nombre, Passe, Inversion ou +2) et le Joker +4 (jusqu'à quatre pièces reviennent). Les Blancs viennent de tirer un Joker : choisissez ce qu'il devient.",
+    "Finished after {0} turn.": "Terminée après {0} tour.",
     "Back to the default rules": "Revenir aux règles par défaut",
     "After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected here": "Après 3 : e4 Fc4 Dh5, les Noirs tirent un 4 et tentent e6 Df6 Dxf2 Dxe1, avec les règles choisies ici",
     "Try Giri's line": "Essayer la ligne de Giri",
@@ -508,7 +549,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   function setLang(l) {
     lang = l; try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* not kept */ }
-    applyStatic(); $('pending').textContent = ''; $('copyMsg').textContent = ''; showCustom(); renderSaved(); if (G) render(); else renderLive();
+    applyStatic(); $('pending').textContent = ''; $('copyMsg').textContent = ''; showCustom(); renderSaved(); renderTour(); if (G) render(); else renderLive();
   }
   applyStatic();
 
@@ -717,7 +758,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     clearTimeout(timer);
     if (G.result) return;
     const delay = Number($('speed').value);
-    if (script) { timer = setTimeout(scriptStep, Math.max(delay, 350)); return; }
+    if (script) { timer = setTimeout(scriptStep, tour ? 800 : Math.max(delay, 350)); return; }
     const ag = agents[E.actor(G)];
     if (ag) timer = setTimeout(() => act(ag.act(G)), G.phase === 'draw' || G.phase === 'choose' ? delay : Math.max(60, delay * 0.8));
   }
@@ -726,6 +767,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (s === undefined) { script = null; render(); tick(); return; }
     try {
       if (s.card) act({ t: 'draw', card: s.card });
+      else if (s.nocard) act({ t: 'nocard' });
+      else if (s.end) act(E.actions(G).find(x => x.t === 'end'));
       else { const a = E.actions(G).find(x => x.san && E.stripSan(x.san) === E.stripSan(s)); if (!a) { const er = new Error(s + ' is not allowed here'); er.san = s; throw er; } act(a); }
     } catch (e) {
       const both = l => { const keep = lang; lang = l; const why = e.san ? tr('{0} is not allowed here', sanL(e.san)) : e.message, out = tr('Scripted line stops: {0} under the selected rules.', why); lang = keep; return out; };
@@ -795,7 +838,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       st.className = 'over';
       const why = { uno: 'played their last card', checkmate: 'checkmate', 'king-capture': 'the king was captured', 'card-mate': 'in check with a card that cannot answer it', stalemate: 'stalemate', 'turn-limit': 'turn limit reached' }[G.result.reason];
       st.textContent = G.result.winner === null ? tr('Draw — {0}', tr(why)) : tr('P{0} wins — {1}', G.result.winner, tr(why));
-      hint = tr('Finished after {0} turns.', G.turn);
+      const nt = G.log.filter(l => l.type === 'card').length; hint = tr(nt === 1 ? 'Finished after {0} turn.' : 'Finished after {0} turns.', nt);
     } else if (G.mated && (G.phase === 'draw' || G.phase === 'choose')) {
       st.textContent = tr(G.phase === 'draw' ? '{0} is checkmated — last chance: draw a card' : '{0} is checkmated — last chance: play a saving card', who);
       hint = human ? tr('A number of 2 or more, or a +2 that blocks, may save the king. Reverse, Skip and 1 do not.') : '';
@@ -968,6 +1011,50 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const rulesLink = () => { const q = RULE_IDS.filter(id => !isDefault(id)).map(id => (id === 'deckSel' ? 'deck' : id) + '=' + $(id).value); if (['human', 'random', 'greedy'].includes($('p1').value)) q.push('p1=' + $('p1').value); return baseUrl() + (q.length ? '#' + q.join('&') : ''); };
   $('copyRules').onclick = () => { track('rules_link', { rules: rulesLink().split('#')[1] || 'default' }); copyText(rulesLink(), $('copyRules')); };
   $('gh').onclick = () => track('github_link');
+  const MATE4 = [{ card: '4' }, 'e4', 'Bc4', 'Qh5', 'Qxf7'];
+  const TOUR = [
+    { t: "The original game", x: "Ordinary chess, but each turn starts with a card: a number gives that many moves in a row, +2 brings back two captured pieces, Reverse swaps the players' colours, Skip loses the turn. This is the game of the video: watch Reverse hand the winning position to the other player.", set: {}, script: DEMO },
+    { t: "Highest number card", x: "The video uses numbers up to 4. But four moves in a row are enough for a checkmate from the starting position: whoever draws a 4 first can win at once. That is why this page stops at 3 by default; any maximum from 1 to 9 can be chosen.", set: { max: '4' }, script: MATE4 },
+    { t: "Capturing the king", x: "Grandmaster Anish Giri objected: with several moves in a row, Black could simply take the king. In this variant there is no check or checkmate: you win by capturing the king. Here Black does it with a 4.", set: { max: '4', win: 'kingCapture' }, script: GIRI },
+    { t: "Check during a series", x: "By default a check ends your series: the remaining moves are lost. Two alternatives: only the last move of the series may give check, or — shown here — checks do not stop the series. Black gives check on the third move and still plays a fourth; the king itself can never be taken.", set: { max: '4', chk: 'free' }, script: [{ card: '3' }, 'e4', 'Bc4', 'Qh5', { card: '4' }, 'e6', 'Qf6', 'Qxf2', 'Qxg1'] },
+    { t: "In check with a useless card", x: "You are in check and draw Skip, or a +2 that cannot block. By default the card is void and you draw again. In this harsher variant you lose on the spot: a “card mate”. Here Black is in check and draws Skip.", set: { eva: 'lose' }, script: [{ card: '3' }, 'e4', 'Qh5', 'Qxf7', { card: 'skip' }] },
+    { t: "A last chance when checkmated", x: "Checkmate normally ends the game. In this variant the mated player still gets one card: a number of 2 or more, or a +2 that blocks, may save the king — here the king takes the queen, then steps out of check. Reverse, Skip and 1 never save: a checkmate cannot be handed to the opponent.", set: { max: '4', esc: 'card' }, script: MATE4.concat([{ card: '2' }, 'Kxf7', 'Kg6']) },
+    { t: "Playing without a card", x: "Is a card mandatory? In this variant you may decline: instead of drawing, you play one classical move. The choice is made before seeing the card. Here both players start with a plain move, then White draws.", set: { free: 'oneMove' }, script: [{ nocard: 1 }, 'e4', { nocard: 1 }, 'e5', { card: '2' }, 'Nf3', 'Bc4'] },
+    { t: "Stopping a series early", x: "By default all the moves of a number card must be played. In this variant you may stop after at least one move — useful when a further move would only weaken your position. Here White draws a 3 and stops after one move.", set: { all: '0' }, script: [{ card: '3' }, 'e4', { end: 1 }] },
+    { t: "A hand of 7 cards", x: "Instead of drawing one card from the pile, each player holds 7 cards, hidden from the opponent, chooses one each turn and draws back to 7. Luck matters less, planning more. The board is yours: play a card against the AI.", set: { src: 'refill' }, script: null },
+    { t: "Uno rules for the cards", x: "With a hand of 7, the cards can also follow the matching rule: a card must have the colour or the symbol of the last card played, otherwise you draw one and pass. Hands are not refilled, and emptying your hand wins the game too — two ways to win, on the board or with the cards. Try it against the AI.", set: { src: 'unowin' }, script: null },
+    { t: "More cards: 0, Wild, Wild +4", x: "The extended deck adds 0 (no move, like Skip), Wild (you choose what it becomes: a number, Skip, Reverse or +2) and Wild +4 (up to four pieces come back). White has just drawn a Wild: choose what it becomes.", set: { deckSel: 'fullUno' }, script: [{ card: 'wild' }] }
+  ];
+  const TOUR_IDS = ['p0', 'p1'].concat(RULE_IDS);
+  function renderTour() {
+    $('tour').hidden = !tour; if (!tour) return;
+    const st = TOUR[tour.i];
+    $('tourN').textContent = tr('Tour of the variants — {0} / {1}', tour.i + 1, TOUR.length);
+    $('tourT').textContent = tr(st.t); $('tourX').textContent = tr(st.x);
+    $('tourPrev').disabled = tour.i === 0; $('tourNext').disabled = tour.i === TOUR.length - 1;
+    $('tourReplay').hidden = !st.script;
+  }
+  function tourGo(i) { // each step sets the rules of its variant, then replays a short line or lets the visitor play
+    tour.i = i; const st = TOUR[i];
+    for (const id of RULE_IDS) toDefault(id);
+    for (const id in st.set) $(id).value = st.set[id];
+    $('p0').value = 'human'; $('p1').value = 'smart'; showCustom();
+    renderTour(); start(st.script || undefined);
+    track('tour_step', { step: i + 1, name: st.t });
+  }
+  function tourOpen() {
+    if (live) liveStop();
+    if (!tour) tour = { i: 0, saved: TOUR_IDS.map(id => $(id).value) };
+    tourGo(0); window.scrollTo(0, 0);
+  }
+  function tourEnd(keepRules) { // closing gives back the settings the visitor had; "Play with these rules" keeps the step's rules
+    if (!tour) return;
+    const saved = tour.saved; tour = null; renderTour();
+    if (!keepRules) TOUR_IDS.forEach((id, k) => { $(id).value = ['live', 'remote'].includes(saved[k]) ? 'smart' : saved[k]; });
+    showCustom(); start();
+  }
+  $('tourBtn').onclick = tourOpen; $('tourClose').onclick = () => tourEnd(false); $('tourPlay').onclick = () => tourEnd(true);
+  $('tourPrev').onclick = () => tourGo(tour.i - 1); $('tourNext').onclick = () => tourGo(tour.i + 1); $('tourReplay').onclick = () => tourGo(tour.i);
   $('demo').onclick = () => start(DEMO);
   $('video').onclick = () => track('video_link');
   $('giri').onclick = () => start(GIRI);
@@ -984,7 +1071,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     $('liveIn').value = joinCode[1].toUpperCase(); liveJoin(joinCode[1]);
   } else
   if (openLink()) { /* a game link was opened */ } else
-  if (/(^|&)demo/.test(h)) start(DEMO); else if (/(^|&)giri/.test(h)) start(GIRI); else start();
+  if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)demo/.test(h)) start(DEMO); else if (/(^|&)giri/.test(h)) start(GIRI); else start();
 })();
 </script>
 </body>
