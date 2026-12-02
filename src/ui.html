@@ -16,7 +16,6 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 20px; }
-@media (max-width: 860px) { main { grid-template-columns: 1fr; } }
 h1 { font-size: 20px; margin: 0; letter-spacing: .02em; }
 header { max-width: 1120px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 header span { color: var(--muted); font-size: 13px; }
@@ -50,7 +49,7 @@ header span { color: var(--muted); font-size: 13px; }
 #status.over { color: var(--accent); font-size: 17px; }
 #hint { color: var(--muted); font-size: 13px; min-height: 20px; }
 .cards { display: flex; gap: 16px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
-.card { width: 74px; height: 108px; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 1px 4px #0006; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 34px; color: #fff; background: #555; flex: none; }
+.card { width: 96px; height: 138px; border-radius: 12px; border: 4px solid #fff; box-shadow: 0 1px 4px #0006; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 46px; color: #fff; background: #555; flex: none; }
 .card.back { background: repeating-linear-gradient(45deg, #2b2b33, #2b2b33 6px, #3a3a46 6px, #3a3a46 12px); font-size: 13px; text-align: center; cursor: default; border-color: #888; }
 button.card.back.can { cursor: pointer; border-color: var(--accent); animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); } }
@@ -59,13 +58,15 @@ button.card.back.can { cursor: pointer; border-color: var(--accent); animation: 
 .card.skip { background: #6a1b9a; } .card.reverse { background: #00838f; } .card.plus { background: #ad1457; }
 .card.wild { background: conic-gradient(#c62828 0 25%, #1565c0 0 50%, #2e7d32 0 75%, #c79100 0); font-size: 18px; }
 .card.none { background: none; border: 2px dashed var(--line); box-shadow: none; color: var(--muted); font-size: 12px; font-weight: 400; }
-.card.small { width: 48px; height: 70px; font-size: 22px; border-width: 2px; border-radius: 7px; padding: 0; }
-.card.small.wild { font-size: 11px; }
+.card.small { width: 62px; height: 90px; font-size: 30px; border-width: 3px; border-radius: 9px; padding: 0; }
+.card.small.wild { font-size: 13px; }
+.card.back { font-size: 15px; } .card.wild { font-size: 22px; } .card.none { font-size: 13px; }
 button.card.small { cursor: pointer; font-family: inherit; }
 button.card.small:disabled { cursor: default; opacity: .38; filter: grayscale(.6); }
-button.card.small:not(:disabled):hover { transform: translateY(-4px); }
+@media (hover: hover) { button.card.small:not(:disabled):hover { transform: translateY(-5px); } }
+button.card.small:not(:disabled) { box-shadow: 0 0 0 2px var(--accent), 0 2px 6px #0006; }
 .hand { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-.hand .lbl { color: var(--muted); font-size: 13px; min-width: 62px; }
+.hand .lbl { color: var(--muted); font-size: 13px; flex-basis: 100%; }
 .pips { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
 .pip { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); }
 .pip.done { background: var(--accent); }
@@ -73,7 +74,7 @@ button.card.small:not(:disabled):hover { transform: translateY(-4px); }
 button.b { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
 button.b.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button.b:disabled { opacity: .45; cursor: default; }
-#log { max-height: 260px; overflow: auto; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+#log { max-height: 190px; overflow: auto; font-size: 13.5px; font-variant-numeric: tabular-nums; }
 #log div { padding: 2px 0; border-bottom: 1px dotted var(--line); }
 #log .t { color: var(--muted); display: inline-block; min-width: 2.2em; }
 #log .cd { font-weight: 700; }
@@ -87,18 +88,38 @@ a { color: var(--accent); }
 .right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 details summary { cursor: pointer; color: var(--muted); }
 details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
+/* ---- narrow screens (kept last so it overrides the rules above) ---- */
+@media (max-width: 860px) {
+  /* phone / narrow: one column — cards first, then the board, then log and settings */
+  main { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; }
+  .right { display: contents; }
+  #play { order: 1; } #boardsec { order: 2; } #logp { order: 3; } .right > .panel:not(#play):not(#logp) { order: 4; }
+  header { padding: 10px 12px 0; } header span { display: none; }
+  .panel { padding: 10px 12px; }
+  #board { margin: 6px 0; }
+  .sq { font-size: min(9.6vw, 56px); }
+  .card { width: 64px; height: 92px; font-size: 30px; border-width: 3px; border-radius: 9px; }
+  .card.back { font-size: 12px; } .card.wild { font-size: 14px; } .card.none { font-size: 11px; }
+  .cards { gap: 10px; margin: 8px 0 4px; }
+  .card.small { width: calc((100% - 36px) / 7); max-width: 64px; height: auto; aspect-ratio: 62 / 90; font-size: clamp(18px, 6.2vw, 30px); }
+  .card.small.wild { font-size: 10px; }
+  button.b, select { min-height: 40px; }
+  .pool button { width: 38px; height: 38px; }
+  #log { max-height: 150px; }
+}
+@media (max-width: 480px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 2px 0; } .grid label { margin-top: 6px; font-size: 13px; color: var(--muted); } }
 </style>
 </head>
 <body>
 <header><h1>Chess à la Carte</h1><span>classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back</span></header>
 <main>
-  <section>
+  <section id="boardsec">
     <div class="player" id="ptop"></div>
     <div id="board" aria-label="chess board"></div>
     <div class="player" id="pbot"></div>
   </section>
   <section class="right">
-    <div class="panel">
+    <div class="panel" id="play">
       <div id="status" aria-live="polite"></div>
       <div id="hint"></div>
       <div class="cards">
@@ -113,7 +134,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <div style="color:var(--muted);font-size:12.5px;margin-top:4px">The link contains the whole game, including the order of the cards. Play with people you trust.</div>
       </div>
     </div>
-    <div class="panel"><h2>Game log</h2><div id="log"></div></div>
+    <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
     <div class="panel">
       <h2>Game</h2>
       <div class="grid">
