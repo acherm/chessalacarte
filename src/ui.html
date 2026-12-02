@@ -34,6 +34,18 @@ header #langs { order: 3; margin-left: auto; display: flex; gap: 4px; }
 #turn .disc { width: 22px; height: 22px; }
 .card.none { text-align: center; }
 #tour { border-color: var(--accent); margin-bottom: 14px; }
+.stack { display: flex; align-items: flex-end; } #card { position: relative; z-index: 1; }
+.card.mini { width: 66px; height: 95px; font-size: 30px; border-width: 3px; border-radius: 9px; margin-right: -24px; transform: rotate(-7deg); filter: saturate(.7) brightness(.9); }
+.card.mini.wild { font-size: 13px; }
+#cardBy { font-size: 12px; color: var(--muted); text-align: right; min-height: 16px; margin-top: 3px; }
+.card.deal { animation: deal .4s ease-out; } .card.mini.deal { animation: undeal .4s ease-out; }
+@keyframes deal { from { transform: translateX(-90px) rotate(-12deg) scale(.6); opacity: .1; } }
+@keyframes undeal { from { transform: translateX(40px) rotate(0) scale(1.5); } }
+#say { margin: 8px 0 2px; padding: 8px 11px; border-radius: 8px; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+#say.auto { border-left-color: #c79100; background: color-mix(in srgb, #c79100 17%, transparent); }
+#say:empty { display: none; } #say.pop { animation: saypop .5s ease-out; }
+@keyframes saypop { from { transform: translateY(-6px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .card.deal, .card.mini.deal, #say.pop { animation: none; } }
 select.tourset { outline: 2px solid var(--accent); outline-offset: 1px; }
 #adv.flash { animation: advflash 1.6s 1; border-radius: 8px; }
 @keyframes advflash { 0%, 60% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); } 100% { box-shadow: 0 0 0 4px transparent; } }
@@ -117,6 +129,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   .sq { font-size: min(9.6vw, 56px); }
   .card { width: 84px; height: 120px; font-size: 40px; border-width: 3px; border-radius: 10px; }
   .card.back { font-size: 14px; } .card.wild { font-size: 18px; } .card.none { font-size: 12px; }
+  .card.mini { width: 50px; height: 72px; font-size: 24px; margin-right: -18px; } .card.mini.wild { font-size: 10px; }
   .cards { gap: 10px; margin: 8px 0 4px; }
   .card.small { max-width: 96px; font-size: clamp(18px, 7cqw, 46px); }
   .card.small.wild { font-size: 10px; }
@@ -126,6 +139,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 }
 @media (max-width: 480px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 2px 0; } .grid label { margin-top: 6px; font-size: 13px; color: var(--muted); } }
 </style>
+<style>/*__FILMCSS__*/</style>
 </head>
 <body>
 <header><h1>Chess à la Carte</h1><span id="langs" role="group" aria-label="Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></span><span>classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back</span></header>
@@ -144,6 +158,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <div class="btns">
         <button class="b primary" id="new">New game</button>
         <button class="b" id="demo" title="Replays the game shown in the video (which uses number cards up to 4)">Replay the video game</button>
+        <button class="b" id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">▶ Watch the film</button>
         <button class="b" id="tourBtn" title="A guided tour: each rule variant explained and shown on the board">Tour of the variants</button>
         <a id="video" href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener" style="align-self:center;font-size:14px;white-space:nowrap">Watch the video ↗</a>
       </div>
@@ -209,9 +224,10 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <div id="turn"></div>
       <div id="status" aria-live="polite"></div>
       <div id="hint"></div>
+      <div id="say" role="status" aria-live="polite"></div>
       <div class="cards">
         <button class="card back" id="deck" title="Draw a card">draw<br>a card</button>
-        <div class="card none" id="card">no card yet</div>
+        <div><div class="stack"><div class="card mini" id="prevCard" hidden></div><div class="card none" id="card">no card yet</div></div><div id="cardBy"></div></div>
         <div><div class="pips" id="pips"></div><div class="btns" id="choices"></div></div>
       </div>
       <div id="hands"></div>
@@ -242,6 +258,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 <footer><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/*__ENGINE__*/</script>
 <script>/*__AI__*/</script>
+<script>/*__FILM__*/</script>
 <script>
 (function () {
   'use strict';
@@ -249,6 +266,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const GLYPH = ['', '♟︎', '♞︎', '♝︎', '♜︎', '♛︎', '♚︎'];
   const CNAME = ['White', 'Black'];
   let G, kinds, agents, sel = null, timer = null, script = null, trail = [], promo = null, remote = false, me = 0;
+  let say = null, sayShown = 0, holdUntil = 0, shownCards = 0; // what the last card did, in words; automation waits until holdUntil so that it can be read
   let tour = null; // { i, saved } while the guided tour of the variants is open
   let live = false; // true while a peer-to-peer session exists (host or guest)
   const NET = { peer: null, conn: null, code: null, host: false, status: 'off', info: '' };
@@ -354,6 +372,37 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "A link that opens this page with the rules chosen here": "Un lien qui ouvre cette page avec les règles choisies ici",
     "Source code on GitHub ↗": "Code source sur GitHub ↗",
     "Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.": "Projet indépendant d'amateur, sans lien avec Mattel ni approuvé par Mattel. UNO est une marque de Mattel.",
+    "▶ Watch the film": "▶ Voir le film",
+    "An animation of the game shown in the video: the same cards, the same moves": "Une animation de la partie montrée dans la vidéo : les mêmes cartes, les mêmes coups",
+    "The film": "Le film",
+    "Close the film": "Fermer le film",
+    "Previous scene": "Scène précédente",
+    "Next scene": "Scène suivante",
+    "Scene {0}": "Scène {0}",
+    "Play": "Lecture",
+    "Pause": "Pause",
+    "Speed": "Vitesse",
+    "Play a game": "Jouer une partie",
+    "Watch again": "Revoir",
+    "To be continued…": "À suivre…",
+    "Chess, but every turn starts with a card drawn from a shared pile. Here is the game from the video: the same cards, the same moves.": "Les échecs, mais chaque tour commence par une carte tirée d'une pioche commune. Voici la partie de la vidéo : les mêmes cartes, les mêmes coups.",
+    "One Reverse card was enough to hand over the winning position. Your turn!": "Une seule carte Inversion a suffi pour offrir la position gagnante. À vous de jouer !",
+    "{0} draws a card": "{0} pioche une carte",
+    "{0} plays without a card: one classical move": "{0} joue sans carte : un coup classique",
+    "0: no move": "0 : aucun coup",
+    "1: one move": "1 : un coup",
+    "{0}: {0} moves in a row": "{0} : {0} coups à la suite",
+    "Skip: the turn is lost": "Passe : le tour est perdu",
+    "Reverse: the two players swap colours": "Inversion : les deux joueurs échangent leurs couleurs",
+    "+2: up to 2 captured pieces come back": "+2 : jusqu'à 2 pièces capturées reviennent",
+    "+4: up to 4 captured pieces come back": "+4 : jusqu'à 4 pièces capturées reviennent",
+    "In check: this card cannot answer it. It is void, draw again.": "En échec : cette carte ne permet pas d'y répondre. Elle est sans effet, on repioche.",
+    "{0} does not play this turn": "{0} ne joue pas ce tour-ci",
+    "Check! The series stops here: {0} moves are lost": "Échec ! La série s'arrête là : {0} coups sont perdus",
+    "Check! The series stops here: {0} move is lost": "Échec ! La série s'arrête là : {0} coup est perdu",
+    "{0} puts a captured piece back": "{0} remet une pièce capturée",
+    "{0} stops here": "{0} s'arrête là",
+    "{0} now plays White, {1} plays Black": "{0} joue maintenant les Blancs, {1} les Noirs",
     "Tour of the variants": "Visite guidée des variantes",
     "Tour of the variants — {0} / {1}": "Visite guidée des variantes — {0} / {1}",
     "◀ Previous": "◀ Précédent",
@@ -390,6 +439,26 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Set in “Configure the rules”, in the Game panel under the board:": "Se règle dans « Configurer les règles », dans le panneau Partie sous l'échiquier :",
     "These are the default rules. Every variant of this tour is an option of “Configure the rules”, in the Game panel under the board.": "Ce sont les règles par défaut. Chaque variante de cette visite est une option de « Configurer les règles », dans le panneau Partie sous l'échiquier.",
     "Show or hide this panel": "Afficher ou masquer ce panneau",
+    "You": "Vous",
+    "{0} — card {1}: one move.": "{0} — carte {1} : un coup.",
+    "{0} — card {1}: {1} moves in a row.": "{0} — carte {1} : {1} coups à la suite.",
+    "{0} — Skip: turn lost, nothing moves.": "{0} — Passe : tour perdu, rien ne bouge.",
+    "{0} — card 0: no move this turn.": "{0} — carte 0 : aucun coup ce tour-ci.",
+    "{0} — Reverse: the players swap colours and the board turns.": "{0} — Inversion : les joueurs échangent leurs couleurs et l'échiquier se retourne.",
+    " {0} now plays {1}, and plays next.": " {0} joue maintenant les {1}, et c'est son tour.",
+    " You now play {1}, and it is your turn.": " Vous jouez maintenant les {1}, et c'est à vous.",
+    "{0} — +{1}: up to {1} captured pieces come back on the board, instead of a move.": "{0} — +{1} : jusqu'à {1} pièces capturées reviennent sur l'échiquier, à la place d'un coup.",
+    "{0} — +{1}: no captured piece to bring back, nothing happens.": "{0} — +{1} : aucune pièce capturée à faire revenir, il ne se passe rien.",
+    "{0} — Wild: choose what it becomes.": "{0} — Joker : il faut choisir ce qu'il devient.",
+    "{0} — no card: one classical move.": "{0} — sans carte : un coup classique.",
+    "{0} — draws a card instead of playing one.": "{0} — pioche d'une carte au lieu d'en jouer une.",
+    "{0} — in check, and {1} cannot answer it: the card is void, a new card is drawn.": "{0} — en échec, et {1} ne permet pas d'y répondre : la carte est sans effet, on en tire une nouvelle.",
+    " No move is possible: the turn passes.": " Aucun coup n'est possible : le tour passe.",
+    " {0} to play.": " Au tour de {0}.",
+    " Your turn.": " À vous de jouer.",
+    "Previous card: {0}": "Carte précédente : {0}",
+    "drawn by {0}": "tirée par {0}",
+    "played by {0}": "jouée par {0}",
     "Back to the default rules": "Revenir aux règles par défaut",
     "After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected here": "Après 3 : e4 Fc4 Dh5, les Noirs tirent un 4 et tentent e6 Df6 Dxf2 Dxe1, avec les règles choisies ici",
     "Try Giri's line": "Essayer la ligne de Giri",
@@ -586,7 +655,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     agents = kinds.map(k => k === 'human' || k === 'remote' ? null : AI.makeAgent(k, Math.random, AI_OPTS));
     script = scriptSteps ? { steps: scriptSteps.slice(), note: null } : null;
     $('pending').textContent = '';
-    sel = null; trail = []; promo = null;
+    sel = null; trail = []; promo = null; say = null; holdUntil = 0; shownCards = -1;
     render(); tick();
     if (live && NET.host) sendInit(); // the host's game is the reference: a new or reopened game is pushed to the guest
   }
@@ -758,7 +827,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (a.t === 'draw') trail = [];
     if (a.t === 'move') trail.push(E.mFrom(a.m), E.mTo(a.m));
     if (a.t === 'drop') trail.push(a.sq);
+    const n0 = G.log.length;
     E.apply(G, a);
+    explain(G.log.slice(n0));
     if (live && !fromNet) netSend({ t: 'act', n: G.history.length - 1, a: G.history[G.history.length - 1] });
     sel = null; promo = null;
     if (G.history.length === 1) track('game_start', { mode: modeName(), max_number: String(G.cfg.maxNumber || 4), custom_rules: $('custom').textContent ? 'yes' : 'no', lang });
@@ -766,13 +837,41 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     save();
     render(); tick();
   }
+  /** Put into words what the card just drawn or played does, and give time to read it before anything automatic happens. */
+  function explain(entries) {
+    const c = entries.find(l => l.type === 'card'); if (!c) return;
+    const who = { p: c.who, c: c.color }, k = c.card, parts = [];
+    const over = !!G.result, passed = !over && (G.phase === 'draw' || G.phase === 'choose'); // the turn is already finished: the card did everything by itself
+    const redraw = entries.find(l => l.type === 'redraw');
+    if (redraw) parts.push(['{0} — in check, and {1} cannot answer it: the card is void, a new card is drawn.', who, { card: k }]);
+    else if (k === 'no card') parts.push(['{0} — no card: one classical move.', who]);
+    else if (k === 'draws, passes') parts.push(['{0} — draws a card instead of playing one.', who]);
+    else if (k === 'skip') parts.push(['{0} — Skip: turn lost, nothing moves.', who]);
+    else if (k === '0') parts.push(['{0} — card 0: no move this turn.', who]);
+    else if (k === 'reverse') parts.push(['{0} — Reverse: the players swap colours and the board turns.', who]);
+    else if (k === 'wild') parts.push(['{0} — Wild: choose what it becomes.', who]);
+    else if (k === '+2' || k === '+4') parts.push([passed ? '{0} — +{1}: no captured piece to bring back, nothing happens.' : '{0} — +{1}: up to {1} captured pieces come back on the board, instead of a move.', who, k[1]]);
+    else if (E.isNumber(k)) { parts.push([k === '1' ? '{0} — card {1}: one move.' : '{0} — card {1}: {1} moves in a row.', who, k]); if (passed) parts.push([' No move is possible: the turn passes.']); }
+    else return;
+    const auto = !!redraw || (passed && k !== 'no card');
+    if (passed && !redraw) { // say who is next when the turn went by without anything to do
+      const nx = { p: E.actor(G), c: G.pos.stm };
+      if (k === 'reverse') parts.push([isMe(nx.p) ? ' You now play {1}, and it is your turn.' : ' {0} now plays {1}, and plays next.', { p: nx.p, plain: true }, { col: nx.c }]);
+      else parts.push([isMe(nx.p) ? ' Your turn.' : ' {0} to play.', nx]);
+    }
+    say = { parts, auto, id: (say ? say.id : 0) + 1 };
+    const f = Math.min(2, Number($('speed').value) / 550); // follows the "AI delay" setting; 0 = no pause at all
+    holdUntil = Date.now() + (auto ? 2600 : 1200) * f;
+  }
+  const isMe = person => kinds[person] === 'human' && kinds[1 - person] !== 'human';
+  const sayArg = a => a && a.col !== undefined ? tr(CNAME[a.col]) : a && a.card ? cardL(a.card)[0].toUpperCase() + cardL(a.card).slice(1) : a && a.p !== undefined ? (isMe(a.p) ? tr('You') : a.plain ? pn(a.p) : pn(a.p) + ' (' + tr(CNAME[a.c]) + ')') : a;
   function tick() {
     clearTimeout(timer);
     if (G.result) return;
-    const delay = Number($('speed').value);
-    if (script) { timer = setTimeout(scriptStep, tour ? 800 : Math.max(delay, 350)); return; }
+    const delay = Number($('speed').value), wait = Math.max(0, holdUntil - Date.now());
+    if (script) { timer = setTimeout(scriptStep, Math.max(wait, tour ? 800 : Math.max(delay, 350))); return; }
     const ag = agents[E.actor(G)];
-    if (ag) timer = setTimeout(() => act(ag.act(G)), G.phase === 'draw' || G.phase === 'choose' ? delay : Math.max(60, delay * 0.8));
+    if (ag) timer = setTimeout(() => act(ag.act(G)), Math.max(wait, G.phase === 'draw' || G.phase === 'choose' ? delay : Math.max(60, delay * 0.8)));
   }
   function scriptStep() {
     const s = script.steps.shift();
@@ -882,9 +981,18 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     deck.classList.toggle('can', canPile); deck.disabled = !canPile;
     deck.innerHTML = handMode ? tr('pile') + '<br>' + G.deck.length : tr('draw<br>a card');
     deck.title = tr(handMode ? 'Draw a card instead of playing one' : 'Draw a card');
-    const cd = $('card'), shown = handMode ? G.top : (G.card ? { k: G.card, c: -2 } : null);
-    if (!shown) { cd.className = 'card none'; cd.textContent = tr(handMode ? 'no card played yet' : 'no card yet'); cd.title = ''; }
-    else paintCard(cd, shown, '');
+    // the last card stays on the table (with who it was for) and the one before peeks out behind it
+    const real = G.log.filter(l => l.type === 'card' && l.card !== 'no card' && l.card !== 'draws, passes');
+    const asCard = e => ({ k: e.card, c: e.col === undefined ? -2 : e.col }), byL = e => pn(e.who) + ' (' + tr(CNAME[e.color]) + ')';
+    const cd = $('card'), pc = $('prevCard'), cur = real[real.length - 1], prv = real[real.length - 2];
+    if (!cur) { cd.className = 'card none'; cd.textContent = tr(handMode ? 'no card played yet' : 'no card yet'); cd.title = ''; }
+    else paintCard(cd, asCard(cur), '');
+    pc.hidden = !prv; if (prv) { paintCard(pc, asCard(prv), 'mini '); pc.title = tr('Previous card: {0}', pc.title) + ' — ' + byL(prv); }
+    $('cardBy').textContent = cur ? tr(handMode ? 'played by {0}' : 'drawn by {0}', byL(cur)) : '';
+    if (shownCards >= 0 && real.length > shownCards && cur) { cd.classList.add('deal'); if (prv) pc.classList.add('deal'); }
+    shownCards = real.length;
+    const sy = $('say'); sy.textContent = say ? say.parts.map(p => tr.apply(null, [p[0]].concat(p.slice(1).map(sayArg)))).join('') : '';
+    sy.className = say && say.auto ? 'auto' : ''; if (say && say.id !== sayShown) { sy.classList.add('pop'); sayShown = say.id; } if (!say) sayShown = 0;
     // hands
     const hands = $('hands'); hands.innerHTML = '';
     if (handMode) for (const person of [1 - me, me]) {
@@ -1078,9 +1186,14 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   $('tourBtn').onclick = tourOpen; $('tourClose').onclick = () => tourEnd(false); $('tourPlay').onclick = () => tourEnd(true);
   $('tourPrev').onclick = () => tourGo(tour.i - 1); $('tourNext').onclick = () => tourGo(tour.i + 1); $('tourReplay').onclick = () => tourGo(tour.i);
   $('demo').onclick = () => start(DEMO);
+  // the film: the video's game (shared pile, number cards up to 4), run by the engine and shown as an animation
+  const FILM = ChessALaCarteFilm({ E, tr, pn, sanL, paintCard, GLYPH, CNAME });
+  const FILM_DEMO = { t: "The original game", lead: "Chess, but every turn starts with a card drawn from a shared pile. Here is the game from the video: the same cards, the same moves.", outro: "One Reverse card was enough to hand over the winning position. Your turn!", cfg: { maxNumber: 4 }, script: DEMO, video: $('video').href };
+  const filmOpen = () => { track('film_open'); FILM.open(FILM_DEMO, { onPlay: () => start() }); };
+  $('filmBtn').onclick = filmOpen;
   $('video').onclick = () => track('video_link');
   $('giri').onclick = () => start(GIRI);
-  window.__chessalacarte = { get game() { return G; }, act, setLang, missing, get lang() { return lang; } }; // debugging / test hook
+  window.__chessalacarte = { get game() { return G; }, film: FILM, act, setLang, missing, get lang() { return lang; } }; // debugging / test hook
   // optional deep links: chessalacarte.html#demo , #giri , #p0=smart&p1=smart&deck=tame&speed=0
   const h = location.hash.slice(1);
   for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }
@@ -1093,7 +1206,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     $('liveIn').value = joinCode[1].toUpperCase(); liveJoin(joinCode[1]);
   } else
   if (openLink()) { /* a game link was opened */ } else
-  if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)demo/.test(h)) start(DEMO); else if (/(^|&)giri/.test(h)) start(GIRI); else start();
+  if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)film/.test(h)) { start(); filmOpen(); } else if (/(^|&)demo/.test(h)) start(DEMO); else if (/(^|&)giri/.test(h)) start(GIRI); else start();
 })();
 </script>
 </body>

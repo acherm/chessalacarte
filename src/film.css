@@ -1,0 +1,106 @@
+/* ---- the film: a scripted game shown as an animation (src/film.js). The stage has a fixed design size and is scaled to fit. ---- */
+#film { border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; background: #14110e; color: #f3ede2; }
+#film[open] { display: flex; flex-direction: column; }
+#film::backdrop { background: #000; }
+.fbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex: none; }
+.fbar .ft { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fbar button { font: inherit; font-weight: 700; min-width: 40px; min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 1px solid #5a534a; background: #2a2622; color: #f3ede2; cursor: pointer; }
+.fbar button:hover { background: #3a342e; }
+.fbar button:focus-visible, .fend button:focus-visible, .fend a:focus-visible { outline: 3px solid #f6e36b; outline-offset: 2px; }
+.fprog { flex: 1; display: flex; gap: 3px; align-items: center; min-width: 0; height: 40px; }
+.fprog button { flex: 1; min-width: 0; min-height: 0; height: 10px; padding: 0; border: 0; border-radius: 5px; background: #4a443c; }
+.fprog button.done { background: #8fd0ad; } .fprog button.cur { background: #f6e36b; height: 14px; }
+.fwrap { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.fstage { --fk: 1; --rx: 464px; --ry: 4px; --rs: .9; position: absolute; left: 50%; top: 50%; width: 960px; height: 540px; overflow: hidden; border-radius: 12px; background: #2b2622; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; user-select: none; }
+.fstage.pt { --rx: 102px; --ry: 0px; --rs: .62; width: 540px; height: 960px; }
+.fshot { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .22s, visibility .22s; }
+.fshot.on { opacity: 1; visibility: visible; }
+
+/* one scene: the player behind the desk, the pile, and the board next to them */
+.fwall { position: absolute; inset: 0; background: radial-gradient(circle at 70% 30%, #fff6 0, #fff0 60%), var(--wall, #cfe1d9); transition: background-color .5s; }
+.fstage.pt .fwall { background: radial-gradient(circle at 50% 15%, #fff6 0, #fff0 50%), var(--wall, #cfe1d9); }
+.frig { position: absolute; left: var(--rx); top: var(--ry); width: 540px; height: 540px; transform-origin: 0 0; transform: scale(var(--rs)); }
+.frig svg { position: absolute; inset: 0; width: 540px; height: 540px; overflow: visible; }
+.fover { pointer-events: none; }
+.fwho2 { position: absolute; inset: 0; transition: opacity .24s, transform .24s; }
+.fstage.swap .fwho2 { opacity: 0; transform: translateY(26px); }
+.fstage.swap .fname { opacity: 0; }
+.fdesk { position: absolute; left: -3000px; width: 6540px; top: 428px; height: 3000px; background: linear-gradient(#a06c48, #7a4c30 120px, #6d432a); box-shadow: inset 0 7px 0 #b98359, 0 -6px 14px #0003; }
+.fdeck { position: absolute; left: 452px; top: 424px; width: 74px; height: 46px; border-radius: 8px; border: 3px solid #ddd; background: repeating-linear-gradient(45deg, #2b2b33, #2b2b33 5px, #3a3a46 5px, #3a3a46 10px); box-shadow: 0 2px 0 #bbb, 0 4px 0 #8d8d8d, 0 6px 0 #bbb, 0 8px 0 #777, 0 12px 10px #0007; }
+.fch .mo { display: none; }
+.fch[data-mood="neutral"] .m-neutral, .fch[data-mood="happy"] .m-happy, .fch[data-mood="sad"] .m-sad, .fch[data-mood="wow"] .m-wow { display: inline; }
+.fch .fbrow { transition: transform .2s; }
+.fch[data-mood="wow"] .fbrow, .fch[data-mood="happy"] .fbrow { transform: translateY(-6px); }
+.fch[data-mood="sad"] .fbrow { transform: translateY(3px); }
+.fch .feye { transform-box: fill-box; transform-origin: center; animation: fblink 4.2s infinite; }
+.fch .fpup { transform: translate(var(--px, 0px), var(--py, 0px)); transition: transform .25s; }
+.fch .fhead { transform-box: fill-box; transform-origin: 50% 100%; }
+.fch.shake .fhead { animation: fshake .45s 3; }
+.fch.nod .fhead { animation: fnod .45s 2; }
+@keyframes fblink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes fshake { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes fnod { 50% { transform: translateY(7px); } }
+.fname { position: absolute; right: 14px; top: 12px; display: flex; align-items: center; gap: 9px; padding: 6px 14px 6px 10px; border-radius: 22px; background: #000a; color: #fff; font-weight: 700; font-size: 19px; transition: opacity .24s; }
+.fstage.pt .fname { right: auto; left: 12px; }
+.fstage .disc { width: 18px; height: 18px; }
+
+/* the card that is drawn, shown, held, then put back */
+.fcard { position: absolute; left: 0; top: 0; width: 200px; height: 288px; transform-origin: 50% 50%; will-change: transform; filter: drop-shadow(0 6px 10px #0007); }
+.fcard[hidden], .fstage .fface[hidden], .fstage .fdiscard[hidden] { display: none; }
+.fstage .card.fdiscard { position: absolute; left: 452px; top: 477px; width: 74px; height: 46px; font-size: 30px; border-width: 3px; border-radius: 8px; box-shadow: 0 2px 0 #999, 0 5px 6px #0006; }
+.fstage .card.fdiscard.wild { font-size: 12px; }
+.farms .fa { filter: drop-shadow(0 1px 1.5px #0007); }
+.fstage .card.fface { position: absolute; inset: 0; width: auto; height: auto; font-size: 118px; border-width: 10px; border-radius: 24px; cursor: default; animation: none; }
+.fstage .card.fface.wild { font-size: 40px; }
+.fstamp { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 230px; font-weight: 900; color: #fff; text-shadow: 0 0 12px #000; }
+.fstamp[hidden] { display: none; }
+.fcap { position: absolute; left: 0; right: 0; bottom: 0; min-height: 50px; display: flex; align-items: center; justify-content: center; padding: 6px 22px; background: #000b; color: #fff; font-weight: 650; font-size: 21px; line-height: 1.25; text-align: center; text-wrap: balance; }
+.fcap:empty { display: none; }
+.fstage.pt .fcap { min-height: 84px; font-size: 25px; }
+
+/* the board */
+.fbd { position: absolute; left: 24px; top: 42px; width: 410px; height: 410px; }
+.fbdin { position: absolute; inset: 0; transform: rotate(var(--rot, 0deg)) scale(var(--sc, 1)); box-shadow: 0 0 0 5px #4a2f1e, 0 10px 26px #0008; border-radius: 3px; }
+.fgrid { position: absolute; inset: 0; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); border-radius: 3px; overflow: hidden; }
+.fsq { position: relative; } .fsq.l { background: #ecdcb9; } .fsq.d { background: #a9825a; }
+.fsq.tr::before { content: ""; position: absolute; inset: 0; background: rgba(246, 227, 107, .6); }
+.fsq.ck::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, #e53935 0%, #e5393500 75%); }
+.fsq i { position: absolute; font-style: normal; font-size: 11px; font-weight: 600; opacity: .65; color: #2a2118; }
+.fsq i.f { left: 3px; bottom: 1px; } .fsq i.r { right: 3px; top: 1px; }
+.fbd.turning .fsq i { opacity: 0; }
+.fpcs { position: absolute; inset: 0; }
+.fpc { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; display: flex; align-items: center; justify-content: center; font-size: 42px; line-height: 1; transition: transform calc(.42s * var(--fk)) cubic-bezier(.3, .1, .2, 1), opacity calc(.2s * var(--fk)); }
+.fstage.pt .fpc { font-size: 50px; }
+.fpc.mv { z-index: 3; } .fpc.gone { opacity: 0; }
+.fpc .pc { display: block; transform: rotate(calc(var(--rot, 0deg) * -1)); }
+.fpc.pop .pc { animation: fpop calc(.5s * var(--fk)) cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes fpop { from { transform: translateY(-46px) scale(2.1); opacity: 0; } }
+.fstrip { position: absolute; left: 19px; width: 420px; height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 8px; background: #000a; color: #fff; font-size: 16px; white-space: nowrap; border: 2px solid transparent; transition: border-color .2s; }
+.fstrip.act { border-color: #f6e36b; }
+.fs1 { top: 6px; } .fs0 { top: 460px; }
+.fstrip .fres { display: flex; align-items: center; font-size: 20px; line-height: 1; }
+.fstrip .fres small { font-size: 11px; opacity: .7; margin-right: 4px; }
+.fstrip .fdisc.swap { animation: fswap .7s; }
+@keyframes fswap { 50% { transform: scale(1.9); } }
+.fpips { display: flex; gap: 6px; margin-left: auto; }
+.fpip { width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid #8fd0ad; }
+.fpip.done { background: #8fd0ad; } .fpip.x { border-color: #777; background: linear-gradient(45deg, #0000 43%, #999 43%, #999 57%, #0000 57%); }
+.fban { position: absolute; left: 50%; top: 50%; width: 90%; transform: translate(-50%, -50%); padding: 16px 14px; border-radius: 14px; background: #1f6f4a; color: #fff; font-weight: 800; font-size: 26px; line-height: 1.2; text-align: center; box-shadow: 0 8px 30px #000a; animation: fban calc(.45s * var(--fk)) cubic-bezier(.3, 1.5, .5, 1) both; z-index: 5; }
+.fban[hidden] { display: none; }
+@keyframes fban { from { transform: translate(-50%, -50%) scale(.4); opacity: 0; } }
+.fstage.pt .fbd { left: 27px; top: 354px; width: 486px; height: 486px; }
+.fstage.pt .fstrip { left: 20px; width: 500px; } .fstage.pt .fs1 { top: 320px; } .fstage.pt .fs0 { top: 846px; }
+.fstage.pt .fs0, .fstage.pt .fs1 { font-size: 18px; }
+
+/* title and end */
+.ftitle, .fend { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 30px 40px 70px; text-align: center; color: #fff; background: radial-gradient(circle at 50% 35%, #2f5a48, #17231d); }
+.fend { background: #000c; padding-bottom: 30px; }
+.ftitle h2, .fend h2 { all: unset; display: block; font-size: 46px; font-weight: 800; letter-spacing: .01em; }
+.ftitle p, .fend p { margin: 0; font-size: 23px; line-height: 1.35; max-width: 640px; text-wrap: balance; }
+.ftitle .fsub { font-size: 17px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f6e36b; }
+.frow { display: flex; gap: 12px; }
+.fstage .frow .card { width: 66px; height: 96px; font-size: 34px; border-width: 4px; border-radius: 10px; }
+.frow .card:nth-child(odd) { transform: rotate(-5deg); } .frow .card:nth-child(even) { transform: rotate(4deg) translateY(-6px); }
+.fend .fbtns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.fend button, .fend a { font: inherit; font-size: 20px; font-weight: 700; padding: 10px 18px; border-radius: 10px; border: 2px solid #fff8; background: #ffffff1a; color: #fff; cursor: pointer; text-decoration: none; }
+.fend button.pri { background: #1f6f4a; border-color: #1f6f4a; }

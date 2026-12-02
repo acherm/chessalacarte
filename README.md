@@ -16,6 +16,7 @@ to compare a rule with the card game it was borrowed from.
 | `chessalacarte.uvl` | Feature model of the variation points (implemented or only identified). Not yet checked with a UVL parser. |
 | `lean/` | Lean 4 formalization (see `lean/README.md` or the section below). |
 | `src/engine.js`, `src/ai.js`, `src/ui.html`, `build.js` | Sources; `node build.js` regenerates `chessalacarte.html`. |
+| `src/film.js`, `src/film.css` | "Watch the film" (`chessalacarte.html#film`): the video's game as an animation in plain HTML/CSS/JS. One scene: the player whose turn it is sits behind the desk, facing the viewer, draws a card, shows it and keeps it in hand while the board next to them plays it. The script is run by the engine, so the film shows only what the rules accept. |
 | `test/test.js` | `node test/test.js`: perft checks of the move generator, the video game, Giri's line under each variant, cards drawn while in check. |
 | `sim/` | `node sim/analysis.js` (exhaustive first-turn facts), `sh sim/all.sh 400` (AI-vs-AI campaign → `results.json`, `results.md`; about one hour on 16 cores). |
 
