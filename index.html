@@ -1208,7 +1208,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   function attach(c) {
     if (NET.conn && NET.conn !== c) { try { NET.conn.close(); } catch (e) { /* replaced */ } }
     NET.conn = c;
-    const opened = () => { if (NET.conn !== c) return; setLive('connected'); if (NET.host) sendInit(); };
+    const opened = () => { if (NET.conn !== c) return; track('live_connected', { role: NET.host ? 'host' : 'guest' }); setLive('connected'); if (NET.host) sendInit(); };
     c.on('open', opened); if (c.open) opened();
     c.on('data', d => { if (NET.conn === c) onNetData(d); });
     c.on('close', () => { if (NET.conn === c && live) setLive(NET.host ? 'hosting' : 'lost'); });
@@ -1331,6 +1331,16 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     return true;
   }
 
+  // ---------- usage statistics (Google Analytics 4). Nothing is loaded or sent while GA_ID is empty. ----------
+  const GA_ID = ''; // e.g. 'G-XXXXXXXXXX'
+  function track(name, params) { try { if (window.gtag) window.gtag('event', name, params || {}); } catch (e) {} }
+  if (GA_ID && /^https?:$/.test(location.protocol) && !window.__chessalacarteNoStats) {
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID, { page_location: location.origin + location.pathname }); // never the #g=… / #join=… part
+    const gs = document.createElement('script'); gs.async = true; gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(gs);
+  }
+  const modeName = () => script ? 'video replay' : live ? 'live' : remote ? 'link' : kinds[0] !== 'human' ? 'ai vs ai' : kinds[1] === 'human' ? 'two humans' : kinds[1] + ' ai';
   function act(a, fromNet) {
     if (a.t === 'draw') trail = [];
     if (a.t === 'move') trail.push(E.mFrom(a.m), E.mTo(a.m));
@@ -1338,6 +1348,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     E.apply(G, a);
     if (live && !fromNet) netSend({ t: 'act', n: G.history.length - 1, a: G.history[G.history.length - 1] });
     sel = null; promo = null;
+    if (G.history.length === 1) track('game_start', { mode: modeName(), max_number: String(G.cfg.maxNumber || 4), custom_rules: $('custom').textContent ? 'yes' : 'no' });
+    if (G.result) track('game_over', { mode: modeName(), reason: G.result.reason, turns: G.turn, winner: G.result.winner === null ? 'draw' : (kinds[G.result.winner] === 'human' ? (remote ? 'me' : 'human') : remote ? 'friend' : 'ai') });
     save();
     render(); tick();
   }
