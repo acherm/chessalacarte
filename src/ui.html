@@ -23,6 +23,12 @@ header span { color: var(--muted); font-size: 13px; }
 .player { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid transparent; }
 .player.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .player .who { font-weight: 600; white-space: nowrap; }
+.disc { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #8a8272; vertical-align: -3px; flex: none; }
+.disc.w { background: #fdfdfd; } .disc.b { background: #1c1a17; }
+.player .tomove { background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+#turn { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+#turn .disc { width: 22px; height: 22px; }
+#turn small { font-size: 13px; font-weight: 400; color: var(--muted); }
 .player .kind { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .pool { display: flex; flex-wrap: wrap; gap: 2px; margin-left: auto; align-items: center; min-height: 34px; }
 .pool .lbl { color: var(--muted); font-size: 12px; margin-right: 4px; }
@@ -120,6 +126,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   </section>
   <section class="right">
     <div class="panel" id="play">
+      <div id="turn"></div>
       <div id="status" aria-live="polite"></div>
       <div id="hint"></div>
       <div class="cards">
@@ -507,6 +514,15 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (remote && !G.result && E.actor(G) !== me) hint = 'Waiting for your friend to play.';
     if (live && NET.status !== 'connected' && !G.result) hint = NET.status === 'hosting' ? 'The game starts when your friend has joined.' : 'Not connected.';
     if (script && !G.result) hint = 'Replaying a scripted line…';
+    const tb = $('turn'); tb.innerHTML = ''; tb.style.display = G.result ? 'none' : 'flex';
+    if (!G.result) {
+      const a = E.actor(G), d = document.createElement('span'); d.className = 'disc ' + (color ? 'b' : 'w');
+      const t = document.createElement('span'); t.textContent = CNAME[color] + ' to play';
+      const s2 = document.createElement('small');
+      s2.textContent = kinds[a] !== 'human' ? '— ' + { remote: 'your friend', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[kinds[a]]
+        : (kinds[1 - a] !== 'human' || live) ? '— your turn' : '— P' + a;
+      tb.append(d, t, s2);
+    }
     $('hint').textContent = hint;
     // cards
     const deck = $('deck'), handMode = G.cfg.cardSource === 'hand';
@@ -597,7 +613,10 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       if (sel && sel.pool === t && canDrop) b.classList.add('sel');
       pool.appendChild(b);
     }
-    el.append(who, kind, pool);
+    const disc = document.createElement('span'); disc.className = 'disc ' + (color ? 'b' : 'w'); el.append(disc);
+    el.append(who, kind);
+    if (active) { const tm = document.createElement('span'); tm.className = 'tomove'; tm.textContent = 'to play'; el.append(tm); }
+    el.append(pool);
   }
   function onSquare(s, targets) {
     if (!humanToAct()) return;
