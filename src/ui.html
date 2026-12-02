@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess à la Carte</title>
+<style>
+:root {
+  --bg: #f4f1ea; --panel: #fffdf8; --ink: #23201b; --muted: #6f685c; --line: #d9d2c3;
+  --light: #ecdcb9; --dark: #a9825a; --sel: #f6e36b; --trail: rgba(246, 227, 107, .55); --target: rgba(30, 110, 60, .55);
+  --accent: #1f6f4a; --danger: #b3261e; --wp: #fdfdfd; --bp: #1c1a17;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1b1a18; --panel: #262422; --ink: #ece7dc; --muted: #a39b8c; --line: #3b3834; --light: #c9b892; --dark: #7d5f43; --accent: #58b889; --danger: #ff8a80; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+h1 { font-size: 20px; margin: 0; letter-spacing: .02em; }
+header { max-width: 1120px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+header span { color: var(--muted); font-size: 13px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.player { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid transparent; }
+.player.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.player .who { font-weight: 600; white-space: nowrap; }
+.player .kind { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.pool { display: flex; flex-wrap: wrap; gap: 2px; margin-left: auto; align-items: center; min-height: 34px; }
+.pool .lbl { color: var(--muted); font-size: 12px; margin-right: 4px; }
+.pool button { font-size: 24px; line-height: 1; width: 34px; height: 34px; padding: 0; border-radius: 6px; border: 1px solid var(--line); background: var(--dark); cursor: default; position: relative; }
+.pool button.can { cursor: pointer; outline: 2px solid var(--accent); }
+.pool button.sel { background: var(--sel); }
+.pool button sup { position: absolute; right: 1px; top: 0; font-size: 10px; color: #fff; background: #0008; border-radius: 6px; padding: 0 3px; }
+#board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); aspect-ratio: 1; border: 2px solid var(--dark); border-radius: 4px; overflow: hidden; margin: 8px 0; user-select: none; touch-action: manipulation; }
+.sq { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: min(8.2vw, 50px); line-height: 1; cursor: default; }
+.sq.l { background: var(--light); } .sq.d { background: var(--dark); }
+.sq.trail::before { content: ""; position: absolute; inset: 0; background: var(--trail); }
+.sq.sel::before { content: ""; position: absolute; inset: 0; background: var(--sel); opacity: .85; }
+.sq.check::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, #e53935 0%, #e5393500 75%); }
+.sq.target { cursor: pointer; }
+.sq.target::after { content: ""; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: var(--target); }
+.sq.target.occ::after { width: 86%; height: 86%; background: none; border: 4px solid var(--target); }
+.sq.mine { cursor: pointer; }
+.pc { position: relative; z-index: 1; font-family: "Arial Unicode MS", "Segoe UI Symbol", "Noto Sans Symbols2", "DejaVu Sans", sans-serif; }
+.pc.w { color: var(--wp); text-shadow: 0 0 1.5px #000, 0 0 1.5px #000, 0 0 1.5px #000, 0 1px 2px #0008; }
+.pc.b { color: var(--bp); text-shadow: 0 0 1px #fff8; }
+.coord { position: absolute; font-size: 10px; opacity: .6; color: #2a2118; z-index: 1; }
+.coord.f { right: 3px; bottom: 1px; } .coord.r { left: 3px; top: 1px; }
+#status { font-weight: 600; min-height: 22px; }
+#status.over { color: var(--accent); font-size: 17px; }
+#hint { color: var(--muted); font-size: 13px; min-height: 20px; }
+.cards { display: flex; gap: 16px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+.card { width: 74px; height: 108px; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 1px 4px #0006; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 34px; color: #fff; background: #555; flex: none; }
+.card.back { background: repeating-linear-gradient(45deg, #2b2b33, #2b2b33 6px, #3a3a46 6px, #3a3a46 12px); font-size: 13px; text-align: center; cursor: default; border-color: #888; }
+button.card.back.can { cursor: pointer; border-color: var(--accent); animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); } }
+@media (prefers-reduced-motion: reduce) { button.card.back.can { animation: none; } }
+.card.c1 { background: #c62828; } .card.c2 { background: #1565c0; } .card.c3 { background: #2e7d32; } .card.c0 { background: #c79100; }
+.card.skip { background: #6a1b9a; } .card.reverse { background: #00838f; } .card.plus { background: #ad1457; }
+.card.wild { background: conic-gradient(#c62828 0 25%, #1565c0 0 50%, #2e7d32 0 75%, #c79100 0); font-size: 18px; }
+.card.none { background: none; border: 2px dashed var(--line); box-shadow: none; color: var(--muted); font-size: 12px; font-weight: 400; }
+.card.small { width: 48px; height: 70px; font-size: 22px; border-width: 2px; border-radius: 7px; padding: 0; }
+.card.small.wild { font-size: 11px; }
+button.card.small { cursor: pointer; font-family: inherit; }
+button.card.small:disabled { cursor: default; opacity: .38; filter: grayscale(.6); }
+button.card.small:not(:disabled):hover { transform: translateY(-4px); }
+.hand { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.hand .lbl { color: var(--muted); font-size: 13px; min-width: 62px; }
+.pips { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.pip { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); }
+.pip.done { background: var(--accent); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+button.b { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+button.b.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.b:disabled { opacity: .45; cursor: default; }
+#log { max-height: 260px; overflow: auto; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+#log div { padding: 2px 0; border-bottom: 1px dotted var(--line); }
+#log .t { color: var(--muted); display: inline-block; min-width: 2.2em; }
+#log .cd { font-weight: 700; }
+#log .note { color: var(--muted); font-style: italic; }
+#log .res { color: var(--accent); font-weight: 700; border: 0; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
+.grid { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr); gap: 6px 10px; align-items: center; }
+select, input[type=range] { font: inherit; max-width: 100%; width: 100%; min-width: 0; }
+select { padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+a { color: var(--accent); }
+.right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+details summary { cursor: pointer; color: var(--muted); }
+details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
+</style>
+</head>
+<body>
+<header><h1>Chess à la Carte</h1><span>classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back</span></header>
+<main>
+  <section>
+    <div class="player" id="ptop"></div>
+    <div id="board" aria-label="chess board"></div>
+    <div class="player" id="pbot"></div>
+  </section>
+  <section class="right">
+    <div class="panel">
+      <div id="status" aria-live="polite"></div>
+      <div id="hint"></div>
+      <div class="cards">
+        <button class="card back" id="deck" title="Draw a card">draw<br>a card</button>
+        <div class="card none" id="card">no card yet</div>
+        <div><div class="pips" id="pips"></div><div class="btns" id="choices"></div></div>
+      </div>
+      <div id="hands"></div>
+      <div id="share" hidden style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+        <div id="shareMsg" style="font-weight:600"></div>
+        <div style="display:flex;gap:8px;margin-top:6px"><input id="shareLink" readonly aria-label="Link to this game" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b primary" id="copy">Copy link</button></div>
+        <div style="color:var(--muted);font-size:12.5px;margin-top:4px">The link contains the whole game, including the order of the cards. Play with people you trust.</div>
+      </div>
+    </div>
+    <div class="panel"><h2>Game log</h2><div id="log"></div></div>
+    <div class="panel">
+      <h2>Game</h2>
+      <div class="grid">
+        <label for="p1">Opponent</label><select id="p1"><option value="human">Another person, same screen</option><option value="remote">A friend, by link (remote)</option><option value="random">Random AI (plays anything)</option><option value="greedy">Greedy AI (grabs material)</option><option value="smart" selected>Smart AI (looks for mates)</option></select>
+      </div>
+      <div class="btns">
+        <button class="b primary" id="new">New game</button>
+        <button class="b" id="demo" title="Replays the game shown in the video (which uses number cards up to 4)">Replay the video game</button>
+      </div>
+      <div id="pending" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
+      <details id="savedBox" style="margin-top:4px"><summary>Saved games <span id="savedN"></span></summary>
+        <div id="saved" style="font-size:13.5px;margin-top:6px"></div>
+        <div class="btns"><button class="b" id="copyAny">Copy a link to the current game</button></div>
+        <div style="color:var(--muted);font-size:12.5px;margin-top:4px">Games are saved automatically in this browser only. A link carries a game to another device or person.</div>
+      </details>
+      <details style="margin-top:4px"><summary>Rules</summary>
+        <ul>
+          <li>Ordinary chess, but each turn starts by drawing a card. The idea comes from <a href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener">the video</a> this game replays.</li>
+          <li><b>Number n</b> (1 to 3; <a href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener">the video</a> also has 4s, see Advanced options): play n chess moves in a row. Giving check ends your series.</li>
+          <li><b>Skip</b>: you lose your turn.</li>
+          <li><b>Reverse</b>: the two players swap colours (the board turns); the other player then moves the colour you had.</li>
+          <li><b>+2</b>: instead of moving, put back up to 2 of your captured pieces on empty squares.</li>
+          <li>Kings are never captured: the game is won by checkmate. In check, a card that cannot answer it is void and you draw again.</li>
+          <li>"P0" and "P1" are the two people; colours can change hands.</li>
+        </ul>
+      </details>
+      <details id="adv" style="margin-top:6px"><summary>Advanced options <span id="custom" style="color:var(--accent);font-weight:600"></span></summary>
+        <p style="margin:8px 0;font-size:13px;color:var(--muted)">By default the game follows <a href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener">the video</a>, except that number cards stop at 3 instead of 4 (with a 4, the first card can win the game by force). Each option is explained in RULES.md and AMBIGUITIES.md.</p>
+        <div class="grid">
+        <label for="p0">First player (P0)</label><select id="p0"><option value="human">Human</option><option value="random">Random AI</option><option value="greedy">Greedy AI</option><option value="smart">Smart AI</option></select>
+        <label for="max">Highest number card</label><select id="max">
+          <option value="1">1 — one move per card</option><option value="2">2</option><option value="3" selected>3 — default</option><option value="4">4 — as in the video</option>
+          <option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9 — the full range</option></select>
+        <label for="deckSel">Other cards</label><select id="deckSel">
+          <option value="demo">Skip, Reverse, +2</option>
+          <option value="fullUno">Skip, Reverse, +2, and also 0, Wild, Wild +4</option>
+          <option value="tame">Weighted deck: mostly 1s, some 2s and 3s (ignores the highest number)</option></select>
+        <label for="src">Cards</label><select id="src">
+          <option value="pile">One card drawn from the pile each turn</option>
+          <option value="refill">Hand of 7: choose a card, then draw back to 7</option>
+          <option value="uno">Hand of 7, matching rule: match colour or symbol</option>
+          <option value="unowin">Hand of 7, matching rule, emptying your hand also wins</option></select>
+        <label for="free">Without a card</label><select id="free"><option value="none">Not allowed: a card every turn</option><option value="oneMove">Allowed: one classical move</option></select>
+        <label for="esc">When checkmated</label><select id="esc"><option value="none">The game is over</option><option value="card">Last chance: a card with 2+ moves or +2 may save the king</option></select>
+        <label for="win">Win by</label><select id="win"><option value="checkmate">Checkmate (kings cannot be captured)</option><option value="kingCapture">Capturing the king (Giri's reading)</option></select>
+        <label for="chk">Check in a series</label><select id="chk"><option value="endsSeries">A check ends your series</option><option value="lastOnly">Only the last move may check</option><option value="free">Checks do not stop the series</option></select>
+        <label for="eva">Skip / +2 when in check</label><select id="eva"><option value="redraw">Card is void, draw again</option><option value="lose">You lose ("card mate")</option></select>
+        <label for="all">Series length</label><select id="all"><option value="1">Must play all n moves</option><option value="0">May stop early (at least 1)</option></select>
+        <label for="speed">AI delay</label><input type="range" id="speed" min="0" max="1500" step="50" value="550">
+        </div>
+        <div class="btns">
+          <button class="b" id="reset">Back to the default rules</button>
+          <button class="b" id="giri" title="After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected here">Try Giri's line</button>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+<script>/*__ENGINE__*/</script>
+<script>/*__AI__*/</script>
+<script>
+(function () {
+  'use strict';
+  const E = ChessALaCarte, AI = ChessALaCarteAI, $ = id => document.getElementById(id);
+  const GLYPH = ['', '♟︎', '♞︎', '♝︎', '♜︎', '♛︎', '♚︎'];
+  const CNAME = ['White', 'Black'];
+  let G, kinds, agents, sel = null, timer = null, script = null, trail = [], promo = null, remote = false, me = 0;
+  const AI_OPTS = { winNodes: 30000, riskLen: 3, riskNodes: 1200 };
+
+  function cfgFromForm() {
+    const src = $('src').value;
+    return { cardSource: src === 'pile' ? 'pile' : 'hand', handPolicy: src === 'pile' || src === 'refill' ? 'refill' : 'uno', unoWin: src === 'unowin', cardless: $('free').value, mateEscape: $('esc').value,
+      deck: $('deckSel').value, maxNumber: $('deckSel').value === 'tame' ? undefined : Number($('max').value), winCondition: $('win').value, checkInSeries: $('chk').value, checkEvasion: $('eva').value, mustPlayAll: $('all').value === '1' };
+  }
+  function start(scriptSteps, loaded) { // loaded = { G, kinds } when resuming a saved or linked game
+    clearTimeout(timer);
+    if (loaded) { G = loaded.G; kinds = loaded.kinds; }
+    else {
+      G = E.newGame(scriptSteps ? Object.assign(cfgFromForm(), { cardSource: 'pile', maxNumber: Math.max(4, Number($('max').value)) }) : cfgFromForm());
+      kinds = scriptSteps ? ['human', 'human'] : $('p1').value === 'remote' ? ['human', 'remote'] : [$('p0').value, $('p1').value];
+      if (location.hash.includes('g=')) history.replaceState(null, '', location.pathname + location.search);
+    }
+    remote = kinds.includes('remote'); me = remote ? Math.max(0, kinds.indexOf('human')) : 0;
+    if (loaded) { $('p1').value = remote ? 'remote' : kinds[1]; if (!remote) $('p0').value = kinds[0]; } // the form shows who is playing
+    agents = kinds.map(k => k === 'human' || k === 'remote' ? null : AI.makeAgent(k, Math.random, AI_OPTS));
+    script = scriptSteps ? { steps: scriptSteps.slice(), note: null } : null;
+    $('pending').textContent = '';
+    sel = null; trail = []; promo = null;
+    render(); tick();
+  }
+  const humanToAct = () => !G.result && !script && kinds[E.actor(G)] === 'human';
+
+  // ---------- saved games (this browser) and links ----------
+  const KEY = 'chessalacarte.games';
+  const gameId = () => G.seed + (remote ? 'r' + me : '');
+  const linkFor = (code, as) => location.href.split('#')[0] + '#g=' + code + (as === undefined ? '' : '&as=' + as);
+  function readSaved() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+  function writeSaved(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 30))); } catch (e) { /* storage unavailable: games are simply not kept */ } }
+  function save() {
+    if (script || !G.history.length) return;
+    const list = readSaved().filter(x => x.id !== gameId());
+    list.unshift({ id: gameId(), code: E.serialize(G), kinds, t: Date.now(), turn: G.turn, over: G.result ? (G.result.winner === null ? 'draw' : 'P' + G.result.winner + ' won') : '' });
+    writeSaved(list); renderSaved();
+  }
+  function renderSaved() {
+    const list = readSaved(), box = $('saved'); box.innerHTML = '';
+    $('savedN').textContent = list.length ? '(' + list.length + ')' : '';
+    if (!list.length) box.textContent = 'No saved game yet.';
+    const label = k => ({ human: 'human', remote: 'friend by link', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[k] || k);
+    for (const x of list) {
+      const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px dotted var(--line)';
+      const txt = document.createElement('span'); txt.style.flex = '1';
+      txt.textContent = new Date(x.t).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + label(x.kinds[0]) + ' vs ' + label(x.kinds[1]) + ' · ' + (x.over || 'turn ' + (x.turn + 1));
+      const open = document.createElement('button'); open.className = 'b'; open.textContent = 'Open';
+      open.onclick = () => { try { start(null, { G: E.deserialize(x.code), kinds: x.kinds }); } catch (e) { $('pending').textContent = 'This saved game cannot be read: ' + e.message; } };
+      const del = document.createElement('button'); del.className = 'b'; del.textContent = 'Delete'; del.setAttribute('aria-label', 'Delete this saved game');
+      del.onclick = () => { writeSaved(readSaved().filter(y => y.id !== x.id)); renderSaved(); };
+      row.append(txt, open, del); box.appendChild(row);
+    }
+  }
+  function copyText(text, btn) {
+    const done = () => { const old = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = old; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => { $('shareLink').select(); });
+    else { const i = $('shareLink'); i.value = text; i.select(); try { document.execCommand('copy'); done(); } catch (e) { /* the user can copy the selected text */ } }
+  }
+  /** Open a game received as a link: #g=<game>&as=<my seat>. Returns false if the hash holds no game. */
+  function openLink() {
+    const m = /(?:^|[#&])g=([A-Za-z0-9_-]+)/.exec(location.hash), as = /(?:^|[#&])as=([01])/.exec(location.hash);
+    if (!m) return false;
+    try {
+      let g = E.deserialize(m[1]), note = '';
+      const k = as ? (as[1] === '0' ? ['human', 'remote'] : ['remote', 'human']) : ['human', 'human'];
+      if (as) { // do not go back in time if this browser already holds a later state of the same game
+        const mine = readSaved().find(x => x.id === g.seed + 'r' + as[1]);
+        if (mine) { const h = E.deserialize(mine.code); if (h.history.length > g.history.length && h.history.slice(0, g.history.length).join(' ') === g.history.join(' ')) { g = h; note = 'This link is older than the game saved here: showing the latest state.'; } }
+      }
+      start(null, { G: g, kinds: k }); save();
+      $('pending').textContent = note;
+    } catch (e) { start(); $('pending').textContent = 'Could not open the game link: ' + e.message; }
+    return true;
+  }
+
+  function act(a) {
+    if (a.t === 'draw') trail = [];
+    if (a.t === 'move') trail.push(E.mFrom(a.m), E.mTo(a.m));
+    if (a.t === 'drop') trail.push(a.sq);
+    E.apply(G, a);
+    sel = null; promo = null;
+    save();
+    render(); tick();
+  }
+  function tick() {
+    clearTimeout(timer);
+    if (G.result) return;
+    const delay = Number($('speed').value);
+    if (script) { timer = setTimeout(scriptStep, Math.max(delay, 350)); return; }
+    const ag = agents[E.actor(G)];
+    if (ag) timer = setTimeout(() => act(ag.act(G)), G.phase === 'draw' || G.phase === 'choose' ? delay : Math.max(60, delay * 0.8));
+  }
+  function scriptStep() {
+    const s = script.steps.shift();
+    if (s === undefined) { script = null; render(); tick(); return; }
+    try {
+      if (s.card) act({ t: 'draw', card: s.card });
+      else { const a = E.actions(G).find(x => x.san && E.stripSan(x.san) === E.stripSan(s)); if (!a) throw new Error(s + ' is not allowed here'); act(a); }
+    } catch (e) {
+      G.log.push({ type: 'note', text: 'Scripted line stops: ' + e.message + ' under the selected rules.' });
+      script = null; render(); tick();
+    }
+  }
+
+  // ---------- rendering ----------
+  function bottomColor() { return G.whiteHolder === me ? 0 : 1; } // "me" (P0 unless I joined a remote game as P1) sits at the bottom; the board turns on Reverse
+  function render() {
+    const acts = E.actions(G), human = humanToAct(), color = G.pos.stm, flip = bottomColor() === 1;
+    // board
+    const targets = new Map();
+    if (human && G.phase === 'series' && sel !== null && typeof sel === 'number')
+      for (const a of acts) if (a.t === 'move' && E.mFrom(a.m) === sel) targets.set(E.mTo(a.m), a);
+    if (human && G.phase === 'drop' && sel && sel.pool)
+      for (const a of acts) if (a.t === 'drop' && a.type === sel.pool) targets.set(a.sq, a);
+    const movable = new Set();
+    if (human && G.phase === 'series') for (const a of acts) if (a.t === 'move') movable.add(E.mFrom(a.m));
+    // optional card: at the start of the turn a piece can be moved directly, without a card
+    const free = human && (G.phase === 'draw' || G.phase === 'choose') && acts.some(a => a.t === 'nocard') ? E.seriesOptions(G.cfg, G.pos, color, 0, 1) : [];
+    for (const o of free) { movable.add(E.mFrom(o.m)); if (sel === E.mFrom(o.m)) targets.set(E.mTo(o.m), { free: true }); }
+    const cm = G.cfg.winCondition === 'checkmate';
+    const board = $('board'); board.innerHTML = '';
+    for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+      const r = flip ? row : 7 - row, f = flip ? 7 - col : col, s = f + 8 * r, p = G.pos.b[s];
+      const d = document.createElement('div');
+      d.className = 'sq ' + ((f + r) % 2 ? 'l' : 'd');
+      if (trail.includes(s)) d.classList.add('trail');
+      if (sel === s) d.classList.add('sel');
+      if (targets.has(s)) { d.classList.add('target'); if (p) d.classList.add('occ'); }
+      if (movable.has(s)) d.classList.add('mine');
+      if (p && E.typeOf(p) === 6 && cm && E.inCheck(G.pos, E.colorOf(p))) d.classList.add('check');
+      if (p) { const sp = document.createElement('span'); sp.className = 'pc ' + (E.colorOf(p) ? 'b' : 'w'); sp.textContent = GLYPH[E.typeOf(p)]; d.appendChild(sp); }
+      if (col === 7) { const c = document.createElement('span'); c.className = 'coord r'; c.style.left = 'auto'; c.style.right = '3px'; c.textContent = r + 1; d.appendChild(c); }
+      if (row === 7) { const c = document.createElement('span'); c.className = 'coord f'; c.style.right = 'auto'; c.style.left = '3px'; c.textContent = 'abcdefgh'[f]; d.appendChild(c); }
+      d.dataset.sq = E.sqName(s);
+      d.onclick = () => onSquare(s, targets);
+      board.appendChild(d);
+    }
+    // players
+    renderPlayer($('pbot'), me, human, acts); renderPlayer($('ptop'), 1 - me, human, acts);
+    // remote game: the link to send
+    $('share').hidden = !remote;
+    if (remote) {
+      const mine = E.actor(G) === me;
+      $('shareMsg').textContent = G.result ? 'Game over. Send the final link to your friend:' : mine ? 'Your turn. (The link below already holds the current game.)' : 'Now send this link to your friend, and open the link they send back:';
+      $('shareLink').value = linkFor(E.serialize(G), 1 - me);
+      $('copy').className = 'b' + (mine && !G.result ? '' : ' primary');
+    }
+    // status
+    const who = 'P' + E.actor(G) + ' (' + CNAME[color] + ')';
+    const st = $('status'); st.className = '';
+    let hint = '';
+    if (G.result) {
+      st.className = 'over';
+      const why = { uno: 'played their last card', checkmate: 'checkmate', 'king-capture': 'the king was captured', 'card-mate': 'in check with a card that cannot answer it', stalemate: 'stalemate', 'turn-limit': 'turn limit reached' }[G.result.reason];
+      st.textContent = G.result.winner === null ? 'Draw — ' + why : 'P' + G.result.winner + ' wins — ' + why;
+      hint = 'Finished after ' + G.turn + ' turns.';
+    } else if (G.mated && (G.phase === 'draw' || G.phase === 'choose')) {
+      st.textContent = who + ' is checkmated — last chance: ' + (G.phase === 'draw' ? 'draw a card' : 'play a saving card');
+      hint = human ? 'A number of 2 or more, or a +2 that blocks, may save the king. Reverse, Skip and 1 do not.' : '';
+    } else if (G.phase === 'draw') { st.textContent = who + ' to draw a card'; hint = human ? (free.length ? 'Click the deck — or move a piece without a card (one move).' : 'Click the deck.') : ''; }
+    else if (G.phase === 'choose') {
+      st.textContent = who + ' to play a card';
+      const top = G.top, uno = G.cfg.handPolicy === 'uno';
+      hint = human ? 'Click a card of your hand' + (free.length ? ', or move a piece without a card (one move' + (uno ? ', and you draw a card' : '') + ').' : '.') + (uno && top && top.c >= 0 ? ' It must match the last card played: ' + COLOURS[top.c] + ' or "' + top.k + '".' : '') + (cm && E.inCheck(G.pos, color) ? ' You are in check: only cards that answer it.' : '') : '';
+    }
+    else if (G.phase === 'series') { st.textContent = who + ': move ' + (G.idx + 1) + ' of ' + G.n; hint = human ? 'Click a piece, then its destination.' + (G.rescue && E.inCheck(G.pos, color) ? ' Your king must be out of check by the end of the series.' : cm && E.inCheck(G.pos, color) ? ' You are in check.' : '') : ''; }
+    else if (G.phase === 'drop') { st.textContent = who + ': put back up to ' + G.left + ' captured piece' + (G.left > 1 ? 's' : ''); hint = human ? 'Click a piece in your reserve, then an empty square — or finish.' : ''; }
+    else if (G.phase === 'wild') { st.textContent = who + ': choose what the Wild card becomes'; }
+    if (remote && !G.result && E.actor(G) !== me) hint = 'Waiting for your friend to play.';
+    if (script && !G.result) hint = 'Replaying a scripted line…';
+    $('hint').textContent = hint;
+    // cards
+    const deck = $('deck'), handMode = G.cfg.cardSource === 'hand';
+    const canPile = human && (G.phase === 'draw' || (G.phase === 'choose' && acts.some(a => a.t === 'take')));
+    deck.classList.toggle('can', canPile); deck.disabled = !canPile;
+    deck.innerHTML = handMode ? 'pile<br>' + G.deck.length : 'draw<br>a card';
+    deck.title = handMode ? 'Draw a card instead of playing one' : 'Draw a card';
+    const cd = $('card'), shown = handMode ? G.top : (G.card ? { k: G.card, c: -2 } : null);
+    if (!shown) { cd.className = 'card none'; cd.textContent = handMode ? 'no card played yet' : 'no card yet'; cd.title = ''; }
+    else paintCard(cd, shown, '');
+    // hands
+    const hands = $('hands'); hands.innerHTML = '';
+    if (handMode) for (const person of [1 - me, me]) {
+      const row = document.createElement('div'); row.className = 'hand';
+      const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = 'P' + person + ' hand'; row.appendChild(lbl);
+      const mine = !G.result && human && E.actor(G) === person && G.phase === 'choose';
+      const faceUp = G.result || (kinds[person] === 'human' && (kinds[1 - person] !== 'human' || E.actor(G) === person));
+      if (!faceUp) { const n = document.createElement('span'); n.className = 'card small back'; n.textContent = G.hands[person].length; n.title = G.hands[person].length + ' cards'; row.appendChild(n); }
+      else G.hands[person].forEach((c, i) => {
+        const b = document.createElement('button'); paintCard(b, c, 'small ');
+        const ok = mine && acts.some(a => a.t === 'play' && a.card.k === c.k && a.card.c === c.c);
+        b.disabled = !ok; b.dataset.card = c.k; if (ok) b.onclick = () => act({ t: 'play', i });
+        row.appendChild(b);
+      });
+      if (!G.hands[person].length) { const n = document.createElement('span'); n.className = 'lbl'; n.textContent = 'empty'; row.appendChild(n); }
+      hands.appendChild(row);
+    }
+    const pips = $('pips'); pips.innerHTML = '';
+    const total = G.phase === 'series' ? G.n : G.phase === 'drop' ? G.left : 0, done = G.phase === 'series' ? G.idx : 0;
+    for (let i = 0; i < total; i++) { const s = document.createElement('span'); s.className = 'pip' + (i < done ? ' done' : ''); pips.appendChild(s); }
+    const ch = $('choices'); ch.innerHTML = '';
+    const btn = (label, fn, primary) => { const b = document.createElement('button'); b.className = 'b' + (primary ? ' primary' : ''); b.textContent = label; b.onclick = fn; ch.appendChild(b); };
+    if (human) {
+      if (promo) for (const a of promo) btn('Promote to ' + ['', '', 'knight', 'bishop', 'rook', 'queen'][E.mPromo(a.m)], () => act(a));
+      else if (G.phase === 'wild') for (const a of acts) btn(E.isNumber(a.as) ? a.as + ' move' + (a.as === '1' ? '' : 's') : a.as === '+2' ? '+2 pieces' : a.as[0].toUpperCase() + a.as.slice(1), () => act(a));
+      else if (G.phase === 'draw' || G.phase === 'choose') {
+        const uno = handMode && G.cfg.handPolicy === 'uno';
+        if (acts.some(a => a.t === 'nocard')) btn(uno ? 'No card: draw one, play one move' : 'No card: play one move', () => act({ t: 'nocard' }));
+        if (acts.some(a => a.t === 'take')) btn(cm && E.inCheck(G.pos, color) ? 'No playable card: draw one' : 'Draw a card and pass', () => act({ t: 'take' }));
+        if (acts.some(a => a.t === 'mulligan')) btn('No card answers the check: replace my hand', () => act({ t: 'mulligan' }), true);
+      }
+      else { const end = acts.find(a => a.t === 'end'); if (end) btn(G.phase === 'drop' ? 'Finish (no more pieces)' : 'Stop my series here', () => act(end), true); }
+    }
+    // log
+    const log = $('log'); log.innerHTML = '';
+    let line = null, t = 0;
+    for (const l of G.log) {
+      if (l.type === 'card') {
+        line = document.createElement('div'); t++;
+        line.innerHTML = '<span class="t">' + t + '.</span> P' + l.who + ' ' + CNAME[l.color] + ' <span class="cd">[' + l.card + ']</span> ';
+        log.appendChild(line);
+        if (l.card === 'reverse') line.append('— colours swapped');
+      } else if (l.type === 'move' || l.type === 'drop') line.append(' ' + l.san);
+      else if (l.type === 'wild') line.append(' → ' + l.as + ' ');
+      else if (l.type === 'redraw') { const s = document.createElement('span'); s.className = 'note'; s.textContent = ' in check: card void, draws again'; line.appendChild(s); }
+      else if (l.type === 'note') { const d = document.createElement('div'); d.className = 'note'; d.textContent = l.text; log.appendChild(d); }
+      else if (l.type === 'result') { const d = document.createElement('div'); d.className = 'res'; d.textContent = $('status').textContent; log.appendChild(d); }
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+  const COLOURS = ['red', 'blue', 'green', 'yellow'];
+  function paintCard(el, card, extra) { // card = {k, c}; c: 0..3 colour, -1 wild, -2 pile mode (colour is decorative)
+    const k = card.k, c = card.c === -2 ? (E.isNumber(k) ? (Number(k) + 3) % 4 : -3) : card.c;
+    const special = k === 'skip' ? 'skip' : k === 'reverse' ? 'reverse' : k === 'wild' || k === '+4' ? 'wild' : 'plus';
+    el.className = 'card ' + extra + (c >= 0 ? 'c' + ((c + 1) % 4) : special);
+    el.textContent = k === 'skip' ? String.fromCharCode(0x2298) : k === 'reverse' ? String.fromCharCode(0x21C4) : k === 'wild' ? 'WILD' : k;
+    el.title = (c >= 0 && card.c !== -2 ? COLOURS[c] + ' ' : '') + k;
+  }
+  function renderPlayer(el, seat, human, acts) {
+    // seat 0 = bottom = P0, seat 1 = top = P1
+    const person = seat, color = G.whiteHolder === person ? 0 : 1, active = !G.result && E.actor(G) === person;
+    el.className = 'player' + (active ? ' active' : '');
+    el.innerHTML = '';
+    const who = document.createElement('span'); who.className = 'who'; who.textContent = 'P' + person + ' · ' + CNAME[color];
+    const kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = { remote: 'friend, by link', human: remote ? 'you' : 'human', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[kinds[person]];
+    const pool = document.createElement('span'); pool.className = 'pool';
+    const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = 'reserve'; pool.appendChild(lbl);
+    const canDrop = human && active && G.phase === 'drop';
+    for (let t = 5; t >= 1; t--) {
+      const n = G.pos.pool[color][t];
+      if (!n) continue;
+      const b = document.createElement('button');
+      b.innerHTML = '<span class="pc ' + (color ? 'b' : 'w') + '">' + GLYPH[t] + '</span>' + (n > 1 ? '<sup>' + n + '</sup>' : '');
+      b.title = n + ' captured ' + ['', 'pawn', 'knight', 'bishop', 'rook', 'queen'][t] + (n > 1 ? 's' : '');
+      b.dataset.piece = E.LETTER[t];
+      const usable = canDrop && acts.some(a => a.t === 'drop' && a.type === t);
+      if (usable) { b.classList.add('can'); b.onclick = () => { sel = { pool: t }; render(); }; } else b.disabled = !canDrop;
+      if (sel && sel.pool === t && canDrop) b.classList.add('sel');
+      pool.appendChild(b);
+    }
+    el.append(who, kind, pool);
+  }
+  function onSquare(s, targets) {
+    if (!humanToAct()) return;
+    if (targets.has(s)) {
+      if (targets.get(s).free) { const from = sel; act({ t: 'nocard' }); sel = from; } // declare "no card", then play the move
+      if (G.phase === 'series') {
+        const opts = E.actions(G).filter(a => a.t === 'move' && E.mFrom(a.m) === sel && E.mTo(a.m) === s);
+        if (opts.length > 1) { promo = opts; render(); return; }
+        return act(opts[0]);
+      }
+      return act(targets.get(s));
+    }
+    if (G.phase === 'series' || G.phase === 'draw' || G.phase === 'choose') { const p = G.pos.b[s]; sel = p && E.colorOf(p) === G.pos.stm && sel !== s ? s : null; promo = null; render(); }
+  }
+
+  const DEMO = [{ card: '3' }, 'e4', 'Bc4', 'Qh5', { card: '4' }, 'Nf6', 'Nxh5', 'b5', 'bxc4', { card: '+2' }, 'B@d5', 'Q@f3', { card: 'reverse' }, { card: 'skip' }, { card: '1' }, 'Qxf7'];
+  const GIRI = [{ card: '3' }, 'e4', 'Bc4', 'Qh5', { card: '4' }, 'e6', 'Qf6', 'Qxf2', 'Qxe1'];
+  $('deck').onclick = () => {
+    if (!humanToAct()) return;
+    if (G.phase === 'draw') act({ t: 'draw' }); else if (G.phase === 'choose' && E.actions(G).some(a => a.t === 'take')) act({ t: 'take' });
+  };
+  $('new').onclick = () => start();
+  $('copy').onclick = () => copyText($('shareLink').value, $('copy'));
+  $('copyAny').onclick = () => copyText(linkFor(E.serialize(G), remote ? 1 - me : undefined), $('copyAny'));
+  window.addEventListener('hashchange', () => { if (location.hash.includes('g=')) openLink(); });
+  const RULE_IDS = ['max', 'deckSel', 'src', 'free', 'esc', 'win', 'chk', 'eva', 'all'];
+  const isDefault = id => $(id).options[$(id).selectedIndex].defaultSelected || ($(id).selectedIndex === 0 && !Array.from($(id).options).some(o => o.defaultSelected));
+  const toDefault = id => { const o = Array.from($(id).options); $(id).selectedIndex = Math.max(0, o.findIndex(x => x.defaultSelected)); };
+  const showCustom = () => { const n = RULE_IDS.filter(id => !isDefault(id)).length; $('custom').textContent = n ? '· ' + n + ' rule variant' + (n > 1 ? 's' : '') + ' active' : ''; };
+  $('reset').onclick = () => { for (const id of RULE_IDS) toDefault(id); $('p0').value = 'human'; showCustom(); start(); };
+  // a changed setting takes effect at once if the game has not started, otherwise at the next game
+  for (const id of ['p0', 'p1', 'max', 'deckSel', 'src', 'free', 'esc', 'win', 'chk', 'eva', 'all']) $(id).onchange = () => {
+    showCustom();
+    if (!G.log.length) start(); else { $('pending').textContent = 'Changed settings apply to the next game — click "New game".'; }
+  };
+  $('demo').onclick = () => start(DEMO);
+  $('giri').onclick = () => start(GIRI);
+  window.__chessalacarte = { get game() { return G; }, act }; // debugging / test hook
+  // optional deep links: chessalacarte.html#demo , #giri , #p0=smart&p1=smart&deck=tame&speed=0
+  const h = location.hash.slice(1);
+  for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }
+  showCustom(); if ($('custom').textContent || $('p0').value !== 'human') $('adv').open = true;
+  renderSaved();
+  if (openLink()) { /* a game link was opened */ } else
+  if (/(^|&)demo/.test(h)) start(DEMO); else if (/(^|&)giri/.test(h)) start(GIRI); else start();
+})();
+</script>
+</body>
+</html>

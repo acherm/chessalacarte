@@ -1,0 +1,9 @@
+name = "ChessALaCarte"
+defaultTargets = ["ChessALaCarte"]
+
+[[lean_lib]]
+name = "ChessALaCarte"
+
+[[lean_exe]]
+name = "playout"
+root = "Main"

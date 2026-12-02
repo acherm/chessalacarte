@@ -1,0 +1,9 @@
+# downloaded copy of the original video: third-party content, not ours to redistribute
+*.mp4
+reel-*/
+# build and run by-products
+lean/.lake/
+sim/parts/
+sim/all.log
+.DS_Store
+node_modules/

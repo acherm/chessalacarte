@@ -1,0 +1,241 @@
+# Chess à la Carte
+
+Classical chess where each turn starts by drawing a card: a number `n` gives `n` moves in a row,
+Skip loses the turn, Reverse swaps the players' colours, +2 puts two captured pieces back on the board.
+
+The idea comes from [a video](https://www.instagram.com/reel/Ddg737mMDe8/) in which chess is played with UNO® cards;
+its demonstration game is the reference test case here. UNO is a trademark of Mattel;
+this project is not affiliated with or endorsed by Mattel. Where the documents below mention Uno, it is
+to compare a rule with the card game it was borrowed from.
+
+| File | What |
+|---|---|
+| `chessalacarte.html` | The game, one self-contained page (open it in a browser). By default it plays the video's rules with number cards capped at 3 (the video has 4s) and only asks for the opponent (another person, or a random / greedy / smart AI); every rule variant is under a collapsed "Advanced options" section, "Replay the video game" and "Try Giri's line" buttons. Deep links: `chessalacarte.html#demo`, `#giri&win=kingCapture`, `#p0=smart&p1=smart&deck=tame`. |
+| `RULES.md` | Normative rules, shared by the JS engine and the Lean model, with the reference traces (§7). |
+| `AMBIGUITIES.md` | Every question the video leaves open, the options, the choice made. |
+| `chessalacarte.uvl` | Feature model of the variation points (implemented or only identified). Not yet checked with a UVL parser. |
+| `lean/` | Lean 4 formalization (see `lean/README.md` or the section below). |
+| `src/engine.js`, `src/ai.js`, `src/ui.html`, `build.js` | Sources; `node build.js` regenerates `chessalacarte.html`. |
+| `test/test.js` | `node test/test.js`: perft checks of the move generator, the video game, Giri's line under each variant, cards drawn while in check. |
+| `sim/` | `node sim/analysis.js` (exhaustive first-turn facts), `sh sim/all.sh 400` (AI-vs-AI campaign → `results.json`, `results.md`; about one hour on 16 cores). |
+
+## Saved games and remote play (works on GitHub Pages, no server)
+
+A game is fully determined by its settings, its shuffle seed and its list of actions; the engine can
+turn that into a short URL-safe text and rebuild the game from it (`serialize` / `deserialize`).
+
+- **Saved games**: every game is saved automatically in the browser (last 30), listed under
+  "Saved games" with Open / Delete. This storage is per browser; nothing is uploaded.
+- **Links**: "Copy a link to the current game" gives a URL that reopens the game anywhere.
+- **Remote play, turn by turn**: choose the opponent "A friend, by link". After your turn the page
+  shows a link to send (mail, chat…); your friend opens it, sees the board from their side, plays,
+  and sends back the link the page gives them. Opening an outdated link does not rewind a game the
+  browser already knows.
+- **Limit**: a link contains the whole game, including the order of the pile (and both hands in the
+  hand variants), so a curious player can look ahead. Preventing that needs a server that deals the cards.
+- **Publishing**: `node build.js` also writes `index.html` (identical to `chessalacarte.html`); commit it
+  to a repository with GitHub Pages enabled and the game is online, links included.
+
+Checked: exact round trips in `test/test.js`, and a game exchanged between two separate headless
+Chrome profiles (P0 plays, P1 opens the link and plays, P0 opens the reply, a stale link is ignored).
+Real-time play would need either a WebRTC broker or a hosted backend; not implemented.
+
+## The video game as a test case
+
+`3: e4 Bc4 Qh5 · 4: Nf6 Nxh5 b5 bxc4 · +2: B@d5 Q@f3 · Reverse · Skip · 1: Qxf7#` is accepted by the
+engine under the default rules and ends with P1 (who started as Black) winning by checkmate. It is
+checked in `test/test.js`, replayable in the page, and was also played through real click events in
+headless Chrome.
+
+## Giri's remark
+
+"With 4 moves Black could just take the king" is true only if kings can be captured.
+Exhaustive search (`sim/analysis.js`):
+
+- Video position, Black to play a "4": **no forced checkmate** under any checkmate-based reading;
+  a king capture exists (`e6 Qf6 Qxf2 Qxe1`, also `c6 Qb6 Qe3 Qxe1`).
+- "King capture is forbidden" alone does not settle it: after `Qxf2+` Black still has a move to
+  play while White is in check, which classical chess never allows. One more rule is needed; three are
+  implemented (a check ends the series — default; only the last move may check; checks do not stop
+  the series). See `AMBIGUITIES.md` §1.
+- From the initial position the first card wins by force iff it is ≥ 4, whatever the reading:
+  `e3 Qf3 Bc4 Qxf7#`, or `Nc3 Nd5 Nf6 Nxe8` with king capture. No forced win with 1, 2 or 3 (proved).
+
+## Do games end too quickly?
+
+Depends entirely on who plays. Turns = cards applied; 400 games per row for random/greedy,
+200 for smart (100 with the full deck). Full table: `sim/results.md`.
+
+| Players | Deck | Win rule | Median turns | Over within 4 turns | Draws (300-turn cap) |
+|---|---|---|---|---|---|
+| random vs random | 1–4 (video-like) | checkmate | 194 | 0% | 27% |
+| random vs random | 1–4 | king capture | 62 | 0% | 1% |
+| greedy vs greedy | 1–4 | checkmate | 41 | 0.3% | 1% |
+| greedy vs greedy | 1–4 | king capture | 13 | 4% | 0% |
+| **smart vs smart** | **1–4** | **checkmate** | **6** | **43%** | 0% |
+| smart vs smart | 1–4 | king capture | 4 | 52% | 0% |
+| smart vs smart | full Uno 0–9 + wilds | checkmate | 2 | 89% | 0% |
+| smart vs smart | tame (mostly 1s, few 2s/3s) | checkmate | 19 | 1% | 0% |
+| smart vs smart | 1–2 only | checkmate | 23 | 0% | 0% |
+| smart vs random | 1–4 | checkmate | 11 | 27% | 0% (smart wins 200/200) |
+
+What the numbers say:
+
+1. **Random players never finish**: they cannot mate. So random play is useless for answering the question.
+2. **Players who look for mates finish almost at once.** With the video-like deck, smart vs smart
+   lasts a median of 6 turns; 166 of 200 games were decided by a "4" card, 27 by a +2 (drop mate).
+   In that sample 19% ended on the very first card (expected value 1/7 ≈ 14%; the excess is sampling
+   noise — the shuffle is uniform over 20 000 seeds).
+3. **The check rule hardly matters** (median 5–6 turns for the three checkmate readings and for
+   "card mate"); king capture is a little faster (4).
+4. **A full Uno deck is not a game**: 47% of games end on card one, median 2 turns, and the first
+   player wins 68%.
+5. **Capping the numbers at 2–3 gives real games** (median ~20 turns) — but then the **+2 becomes
+   the killer card**: 186 of 200 "1–2 only" games ended with a drop mate. Dropping a queen next to the
+   king, supported by a second dropped piece, is a mate that needs no preparation.
+6. First-player advantage with the video-like deck: 56%–44% (smart vs smart).
+
+Caveats on these numbers. The smart AI's *attack* is exact within its node budget: if a forced
+mate (or king capture) exists in the current series, it plays it. Its *defence* is heuristic: it
+avoids positions where the opponent has a forced win with a number card up to 4 moves long (3 with
+the full deck), within a node budget, and it does not look for the opponent's drop mates at all.
+A perfect defender would last longer, especially against +2; how much longer is not measured.
+The bound from the exhaustive analysis still stands: only 5 of White's 20 first moves, and 167 of 380
+two-move openings, survive a Black "4".
+
+Suggested fixes, by expected effect (only the first is measured):
+- no card above 3, or above 2 (measured: median 19–23 turns);
+- restrict +2: drops may not give check, or only on your own half (not implemented);
+- first turn limited to one move, as in progressive chess (not implemented).
+
+## Optional card, hands of 7, Uno rules and Uno win (second iteration)
+
+Three further variation points (`RULES.md` §6, `AMBIGUITIES.md` §12), selectable in the page under
+"Cards" and "Without a card": the card is optional (else one ordinary move); each player holds 7 cards
+and chooses; with hands, Uno's matching rule applies and emptying the hand is a second way to win.
+
+Smart vs smart, default chess rules, 200 games per row:
+
+| Cards | Deck 1–4: median turns | P0 wins | Tame deck: median turns | Ended by Uno win |
+|---|---|---|---|---|
+| pile, card mandatory (base game) | 6 | 56% | 19 | — |
+| pile, card optional | 6 | 56% | 19 | — |
+| hand of 7, refill | **1** | 75% | 10 | — |
+| hand of 7, refill, card optional | 1 | 76% | 11 | — |
+| hand of 7, Uno matching | 1 | 76% | 20 | — |
+| hand of 7, Uno matching + Uno win | 1 | 76% | 15 | 40% (tame), 3% (1–4) |
+| hand of 7, Uno matching + Uno win, card optional | 1 | 78% | 17 | 27% (tame), 3% (1–4) |
+
+- **Hands make the "too quick" problem much worse if the deck has 4s.** A first card of 4 wins by
+  force, and a 7-card hand contains a 4 about two times out of three: 68% of the refill games ended
+  on turn 1, and the first player won 75% overall. With a pile, a turn-1 win needs the 1-in-7 draw.
+- **With a tame deck (nothing above 3) hands give playable games**, shorter than with a pile under
+  refill (10 vs 19 turns: you choose when to use your +2) and about as long under Uno matching (20),
+  where the right card is often not playable.
+- **Uno win is a real second victory route only with a tame deck**: 40% of games end by emptying the
+  hand, against 3% with the 1–4 deck where the board is decided first.
+- **Making the card optional slows the Uno race** (27% instead of 40%): declining a card under Uno
+  rules means drawing one.
+- **"Pile, card optional" shows no effect here, by construction**: the smart AI always draws unless it
+  already has a mate in one, so its games are identical to the base game. Whether a strong player
+  should decline more often is not measured.
+- **Dead cards probably clog a refilled hand.** Greedy players with "refill, card optional" never play
+  a Skip or Reverse when they can move without a card, and 18% of their games reach the 300-turn cap
+  (none do with a mandatory card). I did not inspect the hands to confirm that this is the cause.
+
+The smart AI's card choice is heuristic (it plays a winning card if one exists, otherwise compares
+the positions each card leads to, with a small cost for spending big numbers and a bonus for shedding
+cards in a Uno race). It does not model the opponent's hand beyond its size.
+
+## Is checkmate final? (third iteration)
+
+Optional rule "When checkmated → last chance" (`RULES.md` §6.4, `AMBIGUITIES.md` §13): the mated player
+still gets a card. A number ≥ 2 may save the king — the king may stay in check between the moves and
+must be safe at the end — and so may a +2 that interposes a returned piece. 1, Skip and **Reverse never
+save**: a checkmate is not handed over to the opponent.
+
+| Smart vs smart, pile, card mandatory | Checkmate final | Checkmate escapable |
+|---|---|---|
+| Deck 1–4: median turns | 6 | 11 |
+| Deck 1–4: over within 4 turns | 43% | 21% |
+| Tame deck: median turns | 19 | 24 |
+
+Games roughly double in length with the 1–4 deck. In all 200 games of each deck, the card on which the
+mated player finally lost was a 1, Skip, Reverse or +2 — never a 2, 3 or 4: with two or more moves a
+rescue was always found. A mate is thus a win with the probability of those cards (about 4/7 with the
+1–4 deck), and the AIs — which still value a mate as a win — are not tuned for this rule.
+
+## Highest number card (fourth iteration)
+
+Advanced option "Highest number card", 1 to 9 (`RULES.md` §6.5). The video uses 4; **the page defaults to 3**, the highest value for which the first card cannot win by force (table below): the deck has 8 copies of
+each number up to it, plus 8 Skip, 8 Reverse, 8 +2. Smart vs smart, video rules otherwise, 200 games per value:
+
+| Highest number | Median turns | 10%–90% | Over on turn 1 | Over within 4 turns | First player wins |
+|---|---|---|---|---|---|
+| 1 | 126 | 75–213 | 0% | 0% | 54% |
+| 2 | 30 | 19–46 | 0% | 0% | 46% |
+| 3 | 17 | 9–32 | 0% | 2% | 47% |
+| **4 (video)** | **6** | 1–18 | 19% | 43% | 56% |
+| 5 | 3 | 1–10 | 29% | 67% | 57% |
+| 6 | 2 | 1–9 | 36% | 71% | 62% |
+| 7 | 2 | 1–8 | 42% | 78% | 66% |
+| 8 | 2 | 1–6 | 47% | 84% | 67% |
+| 9 | 1 | 1–6 | 51% | 86% | 69% |
+
+- **The cliff is between 3 and 4.** Up to 3 no game ends on the first card and the first player has no
+  measurable advantage; from 4 on, the first card wins by force whenever it is ≥ 4 — probability
+  (max − 3)/(max + 3) with this deck, i.e. 14% at 4 and 50% at 9, which the turn-1 column tracks
+  (the 19% at 4 is sampling noise, see above).
+- **From 4 upwards almost every game is decided by a card ≥ 4**; with 1 to 3 most games end on a +2
+  drop mate instead (171, 161 and 133 of 200).
+- **With 1** the game is slow (median 126 turns) but still decisive: only 1% draws.
+- Greedy players are much less sensitive (median 113 turns at 1, about 40 from 4 to 9): the effect
+  comes from players who actually search for mates.
+
+Same caveats as before: the smart AI's defence is heuristic and it does not anticipate drop mates.
+For values above 5 it also searched less deeply (node budget), so those games may be slightly longer than optimal play.
+
+## Lean formalization (`lean/`, Lean 4.29, no Mathlib)
+
+`cd lean && lake build` succeeds with no `sorry` and no declared axiom. `step : Config → State → Action → Except String State`
+is the executable transition function; the deck is not modelled (the trace supplies each drawn card, so results hold for any deck).
+
+- **Checked by evaluation (`native_decide`, `Traces.lean`)**: the video game (`demo_accepted_P1_wins`,
+  `demo_is_checkmate`); the four rows of Giri's table (`giri_kingCapture`, `giri_endsSeries`,
+  `giri_lastOnly_rejected`, `giri_lastOnly_as_last`, `giri_free`); `scholars_mate` in all 12 checkmate
+  configurations; Skip / 0 / +2 / Reverse drawn while in check; e.p., castling, Wild.
+- **Proved for all configurations, states and actions (`Theorems.lean`)**:
+  persons strictly alternate (`step_turn`, `reachable_toAct`); Reverse changes neither board nor side
+  to move (`reverse_board`); in checkmate mode both kings stay on the board (`reachable_kings`), the
+  side not to move is never in check at a turn boundary (`nonmover_not_in_check`), and the side to
+  move always has a legal move, i.e. mate/stalemate is never detected late (`reachable_live`);
+  under king capture a win is always a king-capturing move by the winner (`kingCapture_win`).
+  The "kings stay" result for chess moves holds because legality is *defined* to require it; the
+  no-check invariant is a genuine induction over the rules.
+- **Not proved** (comments marked UNPROVED): "exactly one king left after a king-capture win";
+  completeness of the pruning used to decide whether drops can resolve a check.
+- The JS engine and the Lean model were written independently from `RULES.md` and agree on the shared
+  reference traces; they are not otherwise cross-tested, and differ on one excluded configuration
+  (`lastOnly` with optional series length).
+
+Formalizing turned up 13 spec issues (`lean/SPEC_ISSUES.md`). Two were real contradictions and are now fixed:
+- *Reverse and en passant*: clearing the e.p. right on Reverse would let a Reverse **checkmate the person
+  who just gave check** when the only answer was an e.p. capture. Reverse now leaves the position untouched.
+- *A drop that gives check while the dropper is still in check*: "check ends the drop phase" contradicted
+  "the phase cannot end in check"; the JS engine could in principle have ended such a turn with the
+  player still in check. The phase now continues until the dropper's check is resolved.
+
+## More than two players?
+
+Not implemented. Two designs that fit the rules are sketched in `AMBIGUITIES.md` §11 and in the UVL
+model: two teams alternating, or — closer to Uno — an odd number of players with colours rotating
+each turn and "whoever delivers mate wins", where Reverse and Skip get their Uno meaning back.
+
+## AIs
+
+- **random**: uniform over legal actions.
+- **greedy**: plays a mate-in-one / king capture if a single action gives it, else the biggest capture, else random.
+- **smart**: exact depth-first search for a win inside the current series (transposition set, node
+  budget); otherwise beam search over the series, scoring final positions by material, hanging pieces
+  and the probability that the opponent's next card gives a forced win. Looks for one- and two-drop
+  mates on +2. Picks Reverse on a Wild when far behind.

@@ -1,0 +1,3959 @@
+[
+ {
+  "label": "random vs random | deck=classical | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "classical"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.0675,
+  "p1Wins": 0.0875,
+  "draws": 0.845,
+  "medianTurns": 300,
+  "meanTurns": 274.27,
+  "q10": 173,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0.005,
+  "meanMoves": 274.27,
+  "reasons": {
+   "turn-limit": 324,
+   "checkmate": 62,
+   "stalemate": 14
+  },
+  "lastCards": {
+   "1": 62
+  },
+  "hist": {
+   "10": 2,
+   ">100": 381,
+   "51-100": 14,
+   "21-50": 3
+  },
+  "seconds": 2.913
+ },
+ {
+  "label": "random vs random | deck=classical | kingCapture (Giri)",
+  "cfg": {
+   "deck": "classical",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.485,
+  "p1Wins": 0.495,
+  "draws": 0.02,
+  "medianTurns": 101,
+  "meanTurns": 112.675,
+  "q10": 44,
+  "q90": 188,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 112.675,
+  "reasons": {
+   "king-capture": 392,
+   "turn-limit": 8
+  },
+  "lastCards": {
+   "1": 392
+  },
+  "hist": {
+   "51-100": 138,
+   ">100": 201,
+   "21-50": 56,
+   "11-20": 5
+  },
+  "seconds": 0.812
+ },
+ {
+  "label": "random vs random | deck=demo | card-mate (skip in check loses)",
+  "cfg": {
+   "deck": "demo",
+   "checkEvasion": "lose"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.515,
+  "p1Wins": 0.485,
+  "draws": 0,
+  "medianTurns": 45,
+  "meanTurns": 52.345,
+  "q10": 19,
+  "q90": 93,
+  "within4": 0,
+  "within10": 0.0225,
+  "meanMoves": 71.93,
+  "reasons": {
+   "card-mate": 382,
+   "checkmate": 18
+  },
+  "lastCards": {
+   "1": 2,
+   "2": 2,
+   "3": 6,
+   "4": 4,
+   "+2": 144,
+   "skip": 242
+  },
+  "hist": {
+   "6": 3,
+   "7": 1,
+   "8": 1,
+   "9": 2,
+   "10": 2,
+   "21-50": 184,
+   "51-100": 138,
+   "11-20": 37,
+   ">100": 32
+  },
+  "seconds": 0.932
+ },
+ {
+  "label": "random vs random | deck=demo | checkmate can be escaped by a card",
+  "cfg": {
+   "deck": "demo",
+   "mateEscape": "card"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.2425,
+  "p1Wins": 0.27,
+  "draws": 0.4875,
+  "medianTurns": 295,
+  "meanTurns": 235.8225,
+  "q10": 112,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 327.6225,
+  "reasons": {
+   "checkmate": 205,
+   "turn-limit": 194,
+   "stalemate": 1
+  },
+  "lastCards": {
+   "1": 47,
+   "reverse": 70,
+   "skip": 54,
+   "+2": 34
+  },
+  "hist": {
+   ">100": 370,
+   "51-100": 27,
+   "11-20": 2,
+   "21-50": 1
+  },
+  "seconds": 7.538
+ },
+ {
+  "label": "random vs random | deck=demo | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "demo"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.3475,
+  "p1Wins": 0.3875,
+  "draws": 0.265,
+  "medianTurns": 194,
+  "meanTurns": 198.8825,
+  "q10": 86,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 277.1,
+  "reasons": {
+   "checkmate": 294,
+   "turn-limit": 106
+  },
+  "lastCards": {
+   "1": 25,
+   "2": 41,
+   "3": 63,
+   "4": 96,
+   "+2": 69
+  },
+  "hist": {
+   ">100": 336,
+   "51-100": 57,
+   "21-50": 5,
+   "11-20": 2
+  },
+  "seconds": 5.849
+ },
+ {
+  "label": "random vs random | deck=demo | free checks",
+  "cfg": {
+   "deck": "demo",
+   "checkInSeries": "free"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.4575,
+  "p1Wins": 0.4,
+  "draws": 0.1425,
+  "medianTurns": 160,
+  "meanTurns": 168.115,
+  "q10": 63,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 248.1225,
+  "reasons": {
+   "checkmate": 343,
+   "turn-limit": 56,
+   "stalemate": 1
+  },
+  "lastCards": {
+   "1": 15,
+   "2": 48,
+   "3": 82,
+   "4": 141,
+   "+2": 57
+  },
+  "hist": {
+   ">100": 297,
+   "21-50": 19,
+   "51-100": 81,
+   "11-20": 3
+  },
+  "seconds": 6.305
+ },
+ {
+  "label": "random vs random | deck=demo | hand of 7, refill",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.325,
+  "p1Wins": 0.37,
+  "draws": 0.305,
+  "medianTurns": 202,
+  "meanTurns": 202.345,
+  "q10": 88,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 274.795,
+  "reasons": {
+   "turn-limit": 121,
+   "checkmate": 278,
+   "stalemate": 1
+  },
+  "lastCards": {
+   "1": 16,
+   "2": 47,
+   "3": 79,
+   "4": 84,
+   "+2": 52
+  },
+  "hist": {
+   ">100": 344,
+   "51-100": 39,
+   "21-50": 17
+  },
+  "seconds": 7.029
+ },
+ {
+  "label": "random vs random | deck=demo | hand of 7, refill, card optional",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.3325,
+  "p1Wins": 0.3675,
+  "draws": 0.3,
+  "medianTurns": 207,
+  "meanTurns": 204.2775,
+  "q10": 86,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 265.815,
+  "reasons": {
+   "checkmate": 280,
+   "turn-limit": 118,
+   "stalemate": 2
+  },
+  "lastCards": {
+   "1": 18,
+   "2": 47,
+   "3": 57,
+   "4": 68,
+   "+2": 56,
+   "no card": 34
+  },
+  "hist": {
+   ">100": 348,
+   "51-100": 44,
+   "21-50": 8
+  },
+  "seconds": 6.538
+ },
+ {
+  "label": "random vs random | deck=demo | hand of 7, Uno matching",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.1875,
+  "p1Wins": 0.195,
+  "draws": 0.6175,
+  "medianTurns": 300,
+  "meanTurns": 255.5725,
+  "q10": 135,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 186.7575,
+  "reasons": {
+   "checkmate": 153,
+   "turn-limit": 247
+  },
+  "lastCards": {
+   "1": 12,
+   "2": 22,
+   "3": 34,
+   "4": 59,
+   "+2": 26
+  },
+  "hist": {
+   "51-100": 12,
+   ">100": 385,
+   "21-50": 2,
+   "11-20": 1
+  },
+  "seconds": 4.121
+ },
+ {
+  "label": "random vs random | deck=demo | hand of 7, Uno matching + Uno win",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "unoWin": true
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.425,
+  "p1Wins": 0.405,
+  "draws": 0.17,
+  "medianTurns": 152,
+  "meanTurns": 165.885,
+  "q10": 48,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 123.5475,
+  "reasons": {
+   "checkmate": 82,
+   "uno": 250,
+   "turn-limit": 68
+  },
+  "lastCards": {
+   "1": 33,
+   "2": 57,
+   "3": 54,
+   "4": 74,
+   "+2": 45,
+   "skip": 39,
+   "reverse": 30
+  },
+  "hist": {
+   "51-100": 83,
+   ">100": 271,
+   "21-50": 38,
+   "11-20": 8
+  },
+  "seconds": 2.499
+ },
+ {
+  "label": "random vs random | deck=demo | hand of 7, Uno matching + Uno win, card optional",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "unoWin": true,
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.38,
+  "p1Wins": 0.4625,
+  "draws": 0.1575,
+  "medianTurns": 142,
+  "meanTurns": 154.1925,
+  "q10": 43,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 181.865,
+  "reasons": {
+   "uno": 204,
+   "checkmate": 133,
+   "turn-limit": 59,
+   "stalemate": 4
+  },
+  "lastCards": {
+   "1": 38,
+   "2": 46,
+   "3": 54,
+   "4": 46,
+   "skip": 31,
+   "+2": 52,
+   "no card": 42,
+   "reverse": 28
+  },
+  "hist": {
+   ">100": 263,
+   "21-50": 48,
+   "51-100": 85,
+   "11-20": 4
+  },
+  "seconds": 3.622
+ },
+ {
+  "label": "random vs random | deck=demo | hand of 7, Uno matching, card optional",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.26,
+  "p1Wins": 0.295,
+  "draws": 0.445,
+  "medianTurns": 271,
+  "meanTurns": 226.205,
+  "q10": 103,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 265.8025,
+  "reasons": {
+   "checkmate": 222,
+   "turn-limit": 170,
+   "stalemate": 8
+  },
+  "lastCards": {
+   "1": 12,
+   "2": 23,
+   "3": 35,
+   "4": 39,
+   "no card": 74,
+   "+2": 39
+  },
+  "hist": {
+   ">100": 361,
+   "21-50": 7,
+   "51-100": 32
+  },
+  "seconds": 5.713
+ },
+ {
+  "label": "random vs random | deck=demo | kingCapture (Giri)",
+  "cfg": {
+   "deck": "demo",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.5025,
+  "p1Wins": 0.49,
+  "draws": 0.0075,
+  "medianTurns": 62,
+  "meanTurns": 72.7325,
+  "q10": 29,
+  "q90": 128,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 103.4725,
+  "reasons": {
+   "king-capture": 397,
+   "turn-limit": 3
+  },
+  "lastCards": {
+   "1": 29,
+   "2": 71,
+   "3": 113,
+   "4": 184
+  },
+  "hist": {
+   "21-50": 127,
+   ">100": 75,
+   "51-100": 184,
+   "11-20": 14
+  },
+  "seconds": 0.82
+ },
+ {
+  "label": "random vs random | deck=demo | lastOnly (Italian)",
+  "cfg": {
+   "deck": "demo",
+   "checkInSeries": "lastOnly"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.2575,
+  "p1Wins": 0.2975,
+  "draws": 0.445,
+  "medianTurns": 262,
+  "meanTurns": 227.8475,
+  "q10": 97,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 332.605,
+  "reasons": {
+   "turn-limit": 176,
+   "checkmate": 222,
+   "stalemate": 2
+  },
+  "lastCards": {
+   "1": 34,
+   "2": 34,
+   "3": 32,
+   "4": 49,
+   "+2": 73
+  },
+  "hist": {
+   ">100": 354,
+   "51-100": 42,
+   "21-50": 4
+  },
+  "seconds": 7.525
+ },
+ {
+  "label": "random vs random | deck=demo | pile, card optional (else 1 move)",
+  "cfg": {
+   "deck": "demo",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.3025,
+  "p1Wins": 0.3075,
+  "draws": 0.39,
+  "medianTurns": 234,
+  "meanTurns": 218.49,
+  "q10": 100,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 257.825,
+  "reasons": {
+   "turn-limit": 148,
+   "checkmate": 244,
+   "stalemate": 8
+  },
+  "lastCards": {
+   "1": 8,
+   "2": 30,
+   "3": 31,
+   "4": 52,
+   "no card": 91,
+   "+2": 32
+  },
+  "hist": {
+   ">100": 359,
+   "51-100": 37,
+   "21-50": 4
+  },
+  "seconds": 5.374
+ },
+ {
+  "label": "random vs random | deck=fullUno | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "fullUno"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.445,
+  "p1Wins": 0.3625,
+  "draws": 0.1925,
+  "medianTurns": 112,
+  "meanTurns": 136.43,
+  "q10": 41,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0.0025,
+  "meanMoves": 414.0675,
+  "reasons": {
+   "stalemate": 37,
+   "checkmate": 323,
+   "turn-limit": 40
+  },
+  "lastCards": {
+   "1": 9,
+   "2": 14,
+   "3": 19,
+   "4": 27,
+   "5": 32,
+   "6": 41,
+   "7": 47,
+   "8": 55,
+   "9": 26,
+   "wild": 9,
+   "+2": 18,
+   "+4": 26
+  },
+  "hist": {
+   "6": 1,
+   ">100": 220,
+   "21-50": 49,
+   "51-100": 121,
+   "11-20": 9
+  },
+  "seconds": 7.204
+ },
+ {
+  "label": "random vs random | deck=fullUno | kingCapture (Giri)",
+  "cfg": {
+   "deck": "fullUno",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.4875,
+  "p1Wins": 0.5125,
+  "draws": 0,
+  "medianTurns": 28,
+  "meanTurns": 32.7375,
+  "q10": 11,
+  "q90": 60,
+  "within4": 0.0125,
+  "within10": 0.0875,
+  "meanMoves": 110.255,
+  "reasons": {
+   "king-capture": 400
+  },
+  "lastCards": {
+   "1": 9,
+   "2": 19,
+   "3": 21,
+   "4": 38,
+   "5": 48,
+   "6": 39,
+   "7": 40,
+   "8": 83,
+   "9": 84,
+   "wild": 19
+  },
+  "hist": {
+   "1": 1,
+   "2": 1,
+   "4": 3,
+   "5": 8,
+   "6": 2,
+   "7": 3,
+   "8": 3,
+   "9": 6,
+   "10": 8,
+   "11-20": 93,
+   "21-50": 204,
+   "51-100": 61,
+   ">100": 7
+  },
+  "seconds": 0.911
+ },
+ {
+  "label": "random vs random | deck=tame | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "tame"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.335,
+  "p1Wins": 0.305,
+  "draws": 0.36,
+  "medianTurns": 243,
+  "meanTurns": 220.395,
+  "q10": 101,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 219.7075,
+  "reasons": {
+   "checkmate": 256,
+   "turn-limit": 144
+  },
+  "lastCards": {
+   "1": 62,
+   "2": 82,
+   "3": 54,
+   "+2": 58
+  },
+  "hist": {
+   ">100": 360,
+   "11-20": 2,
+   "51-100": 34,
+   "21-50": 4
+  },
+  "seconds": 5.148
+ },
+ {
+  "label": "random vs random | deck=tame | kingCapture (Giri)",
+  "cfg": {
+   "deck": "tame",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.485,
+  "p1Wins": 0.495,
+  "draws": 0.02,
+  "medianTurns": 83,
+  "meanTurns": 98.4,
+  "q10": 36,
+  "q90": 178,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 98.2725,
+  "reasons": {
+   "king-capture": 392,
+   "turn-limit": 8
+  },
+  "lastCards": {
+   "1": 142,
+   "2": 149,
+   "3": 101
+  },
+  "hist": {
+   "21-50": 78,
+   ">100": 159,
+   "51-100": 154,
+   "11-20": 9
+  },
+  "seconds": 0.925
+ },
+ {
+  "label": "random vs random | deck=upTo2 | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "upTo2"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.3425,
+  "p1Wins": 0.3025,
+  "draws": 0.355,
+  "medianTurns": 240,
+  "meanTurns": 221.9075,
+  "q10": 106,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0.0025,
+  "meanMoves": 200.97,
+  "reasons": {
+   "checkmate": 258,
+   "turn-limit": 142
+  },
+  "lastCards": {
+   "1": 71,
+   "2": 126,
+   "+2": 61
+  },
+  "hist": {
+   "10": 1,
+   ">100": 368,
+   "51-100": 27,
+   "21-50": 4
+  },
+  "seconds": 4.661
+ },
+ {
+  "label": "random vs random | deck=upTo2 | kingCapture (Giri)",
+  "cfg": {
+   "deck": "upTo2",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "random",
+   "random"
+  ],
+  "games": 400,
+  "p0Wins": 0.455,
+  "p1Wins": 0.5375,
+  "draws": 0.0075,
+  "medianTurns": 96,
+  "meanTurns": 104.955,
+  "q10": 41,
+  "q90": 181,
+  "within4": 0,
+  "within10": 0.005,
+  "meanMoves": 94.3925,
+  "reasons": {
+   "king-capture": 397,
+   "turn-limit": 3
+  },
+  "lastCards": {
+   "1": 138,
+   "2": 259
+  },
+  "hist": {
+   "10": 2,
+   "51-100": 151,
+   "21-50": 56,
+   "11-20": 5,
+   ">100": 186
+  },
+  "seconds": 0.881
+ },
+ {
+  "label": "greedy vs greedy | deck=classical | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "classical"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.1175,
+  "p1Wins": 0.1025,
+  "draws": 0.78,
+  "medianTurns": 300,
+  "meanTurns": 244.7475,
+  "q10": 42,
+  "q90": 300,
+  "within4": 0,
+  "within10": 0.03,
+  "meanMoves": 244.7475,
+  "reasons": {
+   "turn-limit": 304,
+   "checkmate": 88,
+   "stalemate": 8
+  },
+  "lastCards": {
+   "1": 88
+  },
+  "hist": {
+   "5": 2,
+   "6": 3,
+   "7": 2,
+   "8": 2,
+   "9": 2,
+   "10": 1,
+   ">100": 335,
+   "21-50": 14,
+   "11-20": 20,
+   "51-100": 19
+  },
+  "seconds": 0.907
+ },
+ {
+  "label": "greedy vs greedy | deck=classical | kingCapture (Giri)",
+  "cfg": {
+   "deck": "classical",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.5525,
+  "p1Wins": 0.4475,
+  "draws": 0,
+  "medianTurns": 37,
+  "meanTurns": 37.9625,
+  "q10": 16,
+  "q90": 61,
+  "within4": 0,
+  "within10": 0.0325,
+  "meanMoves": 37.9625,
+  "reasons": {
+   "king-capture": 400
+  },
+  "lastCards": {
+   "1": 400
+  },
+  "hist": {
+   "5": 1,
+   "6": 2,
+   "7": 2,
+   "8": 3,
+   "9": 4,
+   "10": 1,
+   "11-20": 69,
+   "21-50": 219,
+   "51-100": 96,
+   ">100": 3
+  },
+  "seconds": 0.15
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | card-mate (skip in check loses)",
+  "cfg": {
+   "deck": "demo",
+   "checkEvasion": "lose"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.56,
+  "p1Wins": 0.44,
+  "draws": 0,
+  "medianTurns": 18,
+  "meanTurns": 21.6725,
+  "q10": 8,
+  "q90": 36,
+  "within4": 0.0125,
+  "within10": 0.1975,
+  "meanMoves": 28.3675,
+  "reasons": {
+   "card-mate": 281,
+   "checkmate": 119
+  },
+  "lastCards": {
+   "1": 1,
+   "2": 12,
+   "3": 9,
+   "4": 21,
+   "skip": 169,
+   "+2": 188
+  },
+  "hist": {
+   "2": 1,
+   "3": 1,
+   "4": 3,
+   "5": 9,
+   "6": 4,
+   "7": 6,
+   "8": 18,
+   "9": 16,
+   "10": 21,
+   "21-50": 151,
+   "11-20": 154,
+   "51-100": 15,
+   ">100": 1
+  },
+  "seconds": 0.318
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | checkmate can be escaped by a card",
+  "cfg": {
+   "deck": "demo",
+   "mateEscape": "card"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.4725,
+  "p1Wins": 0.495,
+  "draws": 0.0325,
+  "medianTurns": 62,
+  "meanTurns": 79.0925,
+  "q10": 22,
+  "q90": 162,
+  "within4": 0,
+  "within10": 0.015,
+  "meanMoves": 108.0375,
+  "reasons": {
+   "checkmate": 387,
+   "stalemate": 10,
+   "turn-limit": 3
+  },
+  "lastCards": {
+   "1": 97,
+   "2": 2,
+   "skip": 120,
+   "reverse": 117,
+   "+2": 51
+  },
+  "hist": {
+   "5": 1,
+   "8": 2,
+   "9": 3,
+   "21-50": 122,
+   ">100": 113,
+   "51-100": 130,
+   "11-20": 29
+  },
+  "seconds": 2.041
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "demo"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.5325,
+  "p1Wins": 0.465,
+  "draws": 0.0025,
+  "medianTurns": 40,
+  "meanTurns": 50.1775,
+  "q10": 15,
+  "q90": 99,
+  "within4": 0.0025,
+  "within10": 0.025,
+  "meanMoves": 68.94,
+  "reasons": {
+   "checkmate": 399,
+   "stalemate": 1
+  },
+  "lastCards": {
+   "1": 17,
+   "2": 33,
+   "3": 28,
+   "4": 52,
+   "+2": 269
+  },
+  "hist": {
+   "4": 1,
+   "5": 2,
+   "7": 2,
+   "8": 3,
+   "9": 2,
+   "21-50": 183,
+   "51-100": 102,
+   ">100": 39,
+   "11-20": 66
+  },
+  "seconds": 1.151
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | free checks",
+  "cfg": {
+   "deck": "demo",
+   "checkInSeries": "free"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.545,
+  "p1Wins": 0.45,
+  "draws": 0.005,
+  "medianTurns": 28,
+  "meanTurns": 33.46,
+  "q10": 10,
+  "q90": 64,
+  "within4": 0.0075,
+  "within10": 0.125,
+  "meanMoves": 48.985,
+  "reasons": {
+   "checkmate": 398,
+   "stalemate": 2
+  },
+  "lastCards": {
+   "1": 14,
+   "2": 32,
+   "3": 61,
+   "4": 88,
+   "+2": 203
+  },
+  "hist": {
+   "3": 1,
+   "4": 2,
+   "5": 4,
+   "6": 4,
+   "7": 7,
+   "8": 9,
+   "9": 13,
+   "10": 10,
+   "11-20": 105,
+   "21-50": 173,
+   "51-100": 64,
+   ">100": 8
+  },
+  "seconds": 0.838
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | hand of 7, refill",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.535,
+  "p1Wins": 0.455,
+  "draws": 0.01,
+  "medianTurns": 29,
+  "meanTurns": 36.0525,
+  "q10": 11,
+  "q90": 71,
+  "within4": 0.02,
+  "within10": 0.0925,
+  "meanMoves": 65.315,
+  "reasons": {
+   "checkmate": 396,
+   "stalemate": 4
+  },
+  "lastCards": {
+   "1": 13,
+   "2": 39,
+   "3": 47,
+   "4": 55,
+   "+2": 242
+  },
+  "hist": {
+   "3": 5,
+   "4": 3,
+   "5": 7,
+   "6": 3,
+   "7": 5,
+   "8": 6,
+   "9": 4,
+   "10": 4,
+   "51-100": 67,
+   "11-20": 90,
+   "21-50": 190,
+   ">100": 16
+  },
+  "seconds": 1.127
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | hand of 7, refill, card optional",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.395,
+  "p1Wins": 0.395,
+  "draws": 0.21,
+  "medianTurns": 29,
+  "meanTurns": 78.2975,
+  "q10": 11,
+  "q90": 300,
+  "within4": 0.02,
+  "within10": 0.0875,
+  "meanMoves": 101.4625,
+  "reasons": {
+   "stalemate": 13,
+   "checkmate": 316,
+   "turn-limit": 71
+  },
+  "lastCards": {
+   "1": 7,
+   "2": 31,
+   "3": 34,
+   "4": 34,
+   "+2": 175,
+   "no card": 35
+  },
+  "hist": {
+   "3": 5,
+   "4": 3,
+   "5": 7,
+   "6": 3,
+   "7": 4,
+   "8": 5,
+   "9": 4,
+   "10": 4,
+   "21-50": 173,
+   "11-20": 88,
+   "51-100": 25,
+   ">100": 79
+  },
+  "seconds": 0.978
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | hand of 7, Uno matching",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.5025,
+  "p1Wins": 0.4925,
+  "draws": 0.005,
+  "medianTurns": 52,
+  "meanTurns": 67.7975,
+  "q10": 14,
+  "q90": 142,
+  "within4": 0.015,
+  "within10": 0.0675,
+  "meanMoves": 61.1,
+  "reasons": {
+   "checkmate": 398,
+   "stalemate": 1,
+   "turn-limit": 1
+  },
+  "lastCards": {
+   "1": 29,
+   "2": 36,
+   "3": 45,
+   "4": 53,
+   "+2": 235
+  },
+  "hist": {
+   "3": 4,
+   "4": 2,
+   "5": 4,
+   "6": 1,
+   "7": 1,
+   "8": 6,
+   "9": 4,
+   "10": 5,
+   "21-50": 126,
+   ">100": 80,
+   "51-100": 127,
+   "11-20": 40
+  },
+  "seconds": 1
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | hand of 7, Uno matching + Uno win",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "unoWin": true
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.4925,
+  "p1Wins": 0.5075,
+  "draws": 0,
+  "medianTurns": 31,
+  "meanTurns": 38.335,
+  "q10": 14,
+  "q90": 81,
+  "within4": 0.015,
+  "within10": 0.0675,
+  "meanMoves": 38.08,
+  "reasons": {
+   "uno": 203,
+   "checkmate": 197
+  },
+  "lastCards": {
+   "1": 42,
+   "2": 42,
+   "3": 40,
+   "4": 40,
+   "reverse": 54,
+   "skip": 44,
+   "+2": 138
+  },
+  "hist": {
+   "3": 4,
+   "4": 2,
+   "5": 4,
+   "6": 1,
+   "7": 1,
+   "8": 6,
+   "9": 4,
+   "10": 5,
+   "21-50": 193,
+   "51-100": 78,
+   "11-20": 88,
+   ">100": 14
+  },
+  "seconds": 0.535
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | hand of 7, Uno matching + Uno win, card optional",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "unoWin": true,
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.5325,
+  "p1Wins": 0.45,
+  "draws": 0.0175,
+  "medianTurns": 43,
+  "meanTurns": 56.265,
+  "q10": 13,
+  "q90": 116,
+  "within4": 0.015,
+  "within10": 0.0725,
+  "meanMoves": 82.1075,
+  "reasons": {
+   "checkmate": 373,
+   "stalemate": 7,
+   "uno": 20
+  },
+  "lastCards": {
+   "1": 17,
+   "2": 24,
+   "3": 22,
+   "4": 23,
+   "+2": 234,
+   "no card": 73
+  },
+  "hist": {
+   "3": 4,
+   "4": 2,
+   "5": 4,
+   "6": 1,
+   "7": 5,
+   "8": 7,
+   "9": 3,
+   "10": 3,
+   "51-100": 112,
+   ">100": 61,
+   "21-50": 129,
+   "11-20": 69
+  },
+  "seconds": 1.114
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | hand of 7, Uno matching, card optional",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.535,
+  "p1Wins": 0.4425,
+  "draws": 0.0225,
+  "medianTurns": 47,
+  "meanTurns": 59.14,
+  "q10": 13,
+  "q90": 118,
+  "within4": 0.015,
+  "within10": 0.0725,
+  "meanMoves": 86.1325,
+  "reasons": {
+   "checkmate": 391,
+   "stalemate": 9
+  },
+  "lastCards": {
+   "1": 13,
+   "2": 22,
+   "3": 21,
+   "4": 22,
+   "+2": 237,
+   "no card": 76
+  },
+  "hist": {
+   "3": 4,
+   "4": 2,
+   "5": 4,
+   "6": 1,
+   "7": 5,
+   "8": 7,
+   "9": 3,
+   "10": 3,
+   "51-100": 124,
+   ">100": 65,
+   "21-50": 128,
+   "11-20": 54
+  },
+  "seconds": 1.152
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | kingCapture (Giri)",
+  "cfg": {
+   "deck": "demo",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.5175,
+  "p1Wins": 0.4825,
+  "draws": 0,
+  "medianTurns": 13,
+  "meanTurns": 14.5475,
+  "q10": 6,
+  "q90": 26,
+  "within4": 0.0375,
+  "within10": 0.3775,
+  "meanMoves": 20.2675,
+  "reasons": {
+   "king-capture": 400
+  },
+  "lastCards": {
+   "1": 29,
+   "2": 67,
+   "3": 124,
+   "4": 180
+  },
+  "hist": {
+   "1": 1,
+   "3": 7,
+   "4": 7,
+   "5": 12,
+   "6": 18,
+   "7": 22,
+   "8": 24,
+   "9": 34,
+   "10": 26,
+   "11-20": 180,
+   "21-50": 67,
+   "51-100": 2
+  },
+  "seconds": 0.11
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | lastOnly (Italian)",
+  "cfg": {
+   "deck": "demo",
+   "checkInSeries": "lastOnly"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.4875,
+  "p1Wins": 0.4925,
+  "draws": 0.02,
+  "medianTurns": 39,
+  "meanTurns": 49.8675,
+  "q10": 15,
+  "q90": 96,
+  "within4": 0,
+  "within10": 0.025,
+  "meanMoves": 73.515,
+  "reasons": {
+   "checkmate": 392,
+   "stalemate": 7,
+   "turn-limit": 1
+  },
+  "lastCards": {
+   "1": 24,
+   "2": 29,
+   "3": 36,
+   "4": 39,
+   "+2": 264
+  },
+  "hist": {
+   "5": 1,
+   "7": 2,
+   "8": 2,
+   "9": 2,
+   "10": 3,
+   "21-50": 175,
+   ">100": 34,
+   "51-100": 112,
+   "11-20": 69
+  },
+  "seconds": 1.126
+ },
+ {
+  "label": "greedy vs greedy | deck=demo | pile, card optional (else 1 move)",
+  "cfg": {
+   "deck": "demo",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.5325,
+  "p1Wins": 0.465,
+  "draws": 0.0025,
+  "medianTurns": 40,
+  "meanTurns": 50.1775,
+  "q10": 15,
+  "q90": 99,
+  "within4": 0.0025,
+  "within10": 0.025,
+  "meanMoves": 68.94,
+  "reasons": {
+   "checkmate": 399,
+   "stalemate": 1
+  },
+  "lastCards": {
+   "1": 17,
+   "2": 33,
+   "3": 28,
+   "4": 52,
+   "+2": 269
+  },
+  "hist": {
+   "4": 1,
+   "5": 2,
+   "7": 2,
+   "8": 3,
+   "9": 2,
+   "21-50": 183,
+   "51-100": 102,
+   ">100": 39,
+   "11-20": 66
+  },
+  "seconds": 1.094
+ },
+ {
+  "label": "greedy vs greedy | deck=fullUno | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "fullUno"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.4825,
+  "p1Wins": 0.505,
+  "draws": 0.0125,
+  "medianTurns": 29,
+  "meanTurns": 39.41,
+  "q10": 8,
+  "q90": 85,
+  "within4": 0.03,
+  "within10": 0.1725,
+  "meanMoves": 128.02,
+  "reasons": {
+   "checkmate": 395,
+   "stalemate": 5
+  },
+  "lastCards": {
+   "1": 9,
+   "2": 12,
+   "3": 13,
+   "4": 17,
+   "5": 21,
+   "6": 20,
+   "7": 13,
+   "8": 26,
+   "9": 22,
+   "+2": 123,
+   "+4": 105,
+   "wild": 14
+  },
+  "hist": {
+   "2": 3,
+   "3": 5,
+   "4": 4,
+   "5": 5,
+   "6": 10,
+   "7": 10,
+   "8": 14,
+   "9": 11,
+   "10": 7,
+   "21-50": 150,
+   ">100": 24,
+   "51-100": 88,
+   "11-20": 69
+  },
+  "seconds": 1.239
+ },
+ {
+  "label": "greedy vs greedy | deck=fullUno | kingCapture (Giri)",
+  "cfg": {
+   "deck": "fullUno",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.545,
+  "p1Wins": 0.455,
+  "draws": 0,
+  "medianTurns": 5,
+  "meanTurns": 5.6,
+  "q10": 2,
+  "q90": 10,
+  "within4": 0.4325,
+  "within10": 0.91,
+  "meanMoves": 18.0375,
+  "reasons": {
+   "king-capture": 400
+  },
+  "lastCards": {
+   "1": 6,
+   "2": 11,
+   "3": 16,
+   "4": 22,
+   "5": 38,
+   "6": 56,
+   "7": 73,
+   "8": 63,
+   "9": 77,
+   "wild": 38
+  },
+  "hist": {
+   "1": 24,
+   "2": 36,
+   "3": 59,
+   "4": 54,
+   "5": 57,
+   "6": 36,
+   "7": 38,
+   "8": 32,
+   "9": 20,
+   "10": 8,
+   "11-20": 36
+  },
+  "seconds": 0.093
+ },
+ {
+  "label": "greedy vs greedy | deck=max 1 | highest number card",
+  "cfg": {
+   "maxNumber": 1
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.465,
+  "p1Wins": 0.51,
+  "draws": 0.025,
+  "medianTurns": 113,
+  "meanTurns": 126.545,
+  "q10": 57,
+  "q90": 226,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 33.565,
+  "reasons": {
+   "checkmate": 390,
+   "turn-limit": 10
+  },
+  "lastCards": {
+   "1": 124,
+   "+2": 266
+  },
+  "hist": {
+   ">100": 230,
+   "21-50": 28,
+   "51-100": 140,
+   "11-20": 2
+  },
+  "seconds": 1.426
+ },
+ {
+  "label": "greedy vs greedy | deck=max 2 | highest number card",
+  "cfg": {
+   "maxNumber": 2
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.5125,
+  "p1Wins": 0.4875,
+  "draws": 0,
+  "medianTurns": 53,
+  "meanTurns": 60.1575,
+  "q10": 22,
+  "q90": 107,
+  "within4": 0,
+  "within10": 0.0075,
+  "meanMoves": 37.05,
+  "reasons": {
+   "checkmate": 400
+  },
+  "lastCards": {
+   "1": 41,
+   "2": 86,
+   "+2": 273
+  },
+  "hist": {
+   "7": 1,
+   "10": 2,
+   "51-100": 166,
+   "21-50": 160,
+   "11-20": 26,
+   ">100": 45
+  },
+  "seconds": 1.55
+ },
+ {
+  "label": "greedy vs greedy | deck=max 3 | highest number card",
+  "cfg": {
+   "maxNumber": 3
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.48,
+  "p1Wins": 0.5125,
+  "draws": 0.0075,
+  "medianTurns": 48,
+  "meanTurns": 53.985,
+  "q10": 18,
+  "q90": 97,
+  "within4": 0,
+  "within10": 0.0275,
+  "meanMoves": 53.98,
+  "reasons": {
+   "checkmate": 397,
+   "stalemate": 3
+  },
+  "lastCards": {
+   "1": 23,
+   "2": 49,
+   "3": 73,
+   "+2": 252
+  },
+  "hist": {
+   "5": 1,
+   "7": 3,
+   "8": 2,
+   "9": 4,
+   "10": 1,
+   "21-50": 156,
+   "51-100": 152,
+   "11-20": 47,
+   ">100": 34
+  },
+  "seconds": 1.987
+ },
+ {
+  "label": "greedy vs greedy | deck=max 4 | highest number card",
+  "cfg": {
+   "maxNumber": 4
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.5325,
+  "p1Wins": 0.465,
+  "draws": 0.0025,
+  "medianTurns": 40,
+  "meanTurns": 50.1775,
+  "q10": 15,
+  "q90": 99,
+  "within4": 0.0025,
+  "within10": 0.025,
+  "meanMoves": 68.94,
+  "reasons": {
+   "checkmate": 399,
+   "stalemate": 1
+  },
+  "lastCards": {
+   "1": 17,
+   "2": 33,
+   "3": 28,
+   "4": 52,
+   "+2": 269
+  },
+  "hist": {
+   "4": 1,
+   "5": 2,
+   "7": 2,
+   "8": 3,
+   "9": 2,
+   "21-50": 183,
+   "51-100": 102,
+   ">100": 39,
+   "11-20": 66
+  },
+  "seconds": 2.109
+ },
+ {
+  "label": "greedy vs greedy | deck=max 5 | highest number card",
+  "cfg": {
+   "maxNumber": 5
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.54,
+  "p1Wins": 0.4425,
+  "draws": 0.0175,
+  "medianTurns": 42,
+  "meanTurns": 49.38,
+  "q10": 12,
+  "q90": 100,
+  "within4": 0.0125,
+  "within10": 0.075,
+  "meanMoves": 87.835,
+  "reasons": {
+   "checkmate": 393,
+   "stalemate": 7
+  },
+  "lastCards": {
+   "1": 15,
+   "2": 19,
+   "3": 35,
+   "4": 39,
+   "5": 62,
+   "+2": 223
+  },
+  "hist": {
+   "2": 1,
+   "3": 3,
+   "4": 1,
+   "5": 5,
+   "6": 3,
+   "7": 1,
+   "8": 4,
+   "9": 9,
+   "10": 3,
+   "21-50": 144,
+   ">100": 39,
+   "11-20": 64,
+   "51-100": 123
+  },
+  "seconds": 2.197
+ },
+ {
+  "label": "greedy vs greedy | deck=max 6 | highest number card",
+  "cfg": {
+   "maxNumber": 6
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.5525,
+  "p1Wins": 0.4375,
+  "draws": 0.01,
+  "medianTurns": 37,
+  "meanTurns": 50.135,
+  "q10": 9,
+  "q90": 107,
+  "within4": 0.025,
+  "within10": 0.1275,
+  "meanMoves": 108.7875,
+  "reasons": {
+   "checkmate": 396,
+   "stalemate": 4
+  },
+  "lastCards": {
+   "1": 8,
+   "2": 37,
+   "3": 20,
+   "4": 36,
+   "5": 36,
+   "6": 50,
+   "+2": 209
+  },
+  "hist": {
+   "2": 1,
+   "3": 3,
+   "4": 6,
+   "5": 5,
+   "6": 4,
+   "7": 2,
+   "8": 8,
+   "9": 14,
+   "10": 8,
+   "21-50": 144,
+   ">100": 44,
+   "11-20": 54,
+   "51-100": 107
+  },
+  "seconds": 2.284
+ },
+ {
+  "label": "greedy vs greedy | deck=max 7 | highest number card",
+  "cfg": {
+   "maxNumber": 7
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.475,
+  "p1Wins": 0.5,
+  "draws": 0.025,
+  "medianTurns": 39,
+  "meanTurns": 53.91,
+  "q10": 11,
+  "q90": 124,
+  "within4": 0.01,
+  "within10": 0.0925,
+  "meanMoves": 138.5025,
+  "reasons": {
+   "checkmate": 390,
+   "stalemate": 9,
+   "turn-limit": 1
+  },
+  "lastCards": {
+   "1": 9,
+   "2": 21,
+   "3": 17,
+   "4": 31,
+   "5": 41,
+   "6": 26,
+   "7": 26,
+   "+2": 219
+  },
+  "hist": {
+   "2": 1,
+   "4": 3,
+   "5": 3,
+   "6": 7,
+   "7": 5,
+   "8": 6,
+   "9": 5,
+   "10": 7,
+   "21-50": 142,
+   "51-100": 97,
+   "11-20": 65,
+   ">100": 59
+  },
+  "seconds": 2.551
+ },
+ {
+  "label": "greedy vs greedy | deck=max 8 | highest number card",
+  "cfg": {
+   "maxNumber": 8
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.485,
+  "p1Wins": 0.4925,
+  "draws": 0.0225,
+  "medianTurns": 38,
+  "meanTurns": 53.98,
+  "q10": 11,
+  "q90": 125,
+  "within4": 0.015,
+  "within10": 0.095,
+  "meanMoves": 160.8975,
+  "reasons": {
+   "checkmate": 391,
+   "stalemate": 8,
+   "turn-limit": 1
+  },
+  "lastCards": {
+   "1": 6,
+   "2": 13,
+   "3": 19,
+   "4": 27,
+   "5": 29,
+   "6": 21,
+   "7": 32,
+   "8": 40,
+   "+2": 204
+  },
+  "hist": {
+   "2": 1,
+   "3": 5,
+   "5": 5,
+   "6": 2,
+   "7": 8,
+   "8": 9,
+   "9": 2,
+   "10": 6,
+   "21-50": 141,
+   ">100": 58,
+   "51-100": 99,
+   "11-20": 64
+  },
+  "seconds": 2.531
+ },
+ {
+  "label": "greedy vs greedy | deck=max 9 | highest number card",
+  "cfg": {
+   "maxNumber": 9
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.4725,
+  "p1Wins": 0.4925,
+  "draws": 0.035,
+  "medianTurns": 40,
+  "meanTurns": 59.055,
+  "q10": 8,
+  "q90": 133,
+  "within4": 0.035,
+  "within10": 0.1275,
+  "meanMoves": 200.3975,
+  "reasons": {
+   "checkmate": 386,
+   "turn-limit": 1,
+   "stalemate": 13
+  },
+  "lastCards": {
+   "1": 7,
+   "2": 13,
+   "3": 20,
+   "4": 18,
+   "5": 27,
+   "6": 22,
+   "7": 22,
+   "8": 45,
+   "9": 36,
+   "+2": 176
+  },
+  "hist": {
+   "2": 4,
+   "3": 8,
+   "4": 2,
+   "5": 5,
+   "6": 8,
+   "7": 9,
+   "8": 6,
+   "9": 4,
+   "10": 5,
+   "21-50": 119,
+   "11-20": 64,
+   "51-100": 91,
+   ">100": 75
+  },
+  "seconds": 2.752
+ },
+ {
+  "label": "greedy vs greedy | deck=tame | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "tame"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.515,
+  "p1Wins": 0.485,
+  "draws": 0,
+  "medianTurns": 44,
+  "meanTurns": 48.94,
+  "q10": 17,
+  "q90": 89,
+  "within4": 0.0025,
+  "within10": 0.025,
+  "meanMoves": 48.355,
+  "reasons": {
+   "checkmate": 400
+  },
+  "lastCards": {
+   "1": 45,
+   "2": 53,
+   "3": 52,
+   "+2": 250
+  },
+  "hist": {
+   "4": 1,
+   "6": 1,
+   "7": 3,
+   "8": 3,
+   "9": 2,
+   "11-20": 53,
+   "21-50": 173,
+   "51-100": 137,
+   ">100": 27
+  },
+  "seconds": 0.939
+ },
+ {
+  "label": "greedy vs greedy | deck=tame | kingCapture (Giri)",
+  "cfg": {
+   "deck": "tame",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.505,
+  "p1Wins": 0.495,
+  "draws": 0,
+  "medianTurns": 20,
+  "meanTurns": 22.735,
+  "q10": 9,
+  "q90": 39,
+  "within4": 0.0075,
+  "within10": 0.13,
+  "meanMoves": 22.7525,
+  "reasons": {
+   "king-capture": 400
+  },
+  "lastCards": {
+   "1": 116,
+   "2": 144,
+   "3": 140
+  },
+  "hist": {
+   "3": 2,
+   "4": 1,
+   "5": 9,
+   "6": 6,
+   "7": 10,
+   "8": 7,
+   "9": 9,
+   "10": 8,
+   "11-20": 153,
+   "21-50": 178,
+   "51-100": 17
+  },
+  "seconds": 0.148
+ },
+ {
+  "label": "greedy vs greedy | deck=upTo2 | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "upTo2"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.5025,
+  "p1Wins": 0.495,
+  "draws": 0.0025,
+  "medianTurns": 42,
+  "meanTurns": 48.86,
+  "q10": 16,
+  "q90": 88,
+  "within4": 0.0025,
+  "within10": 0.03,
+  "meanMoves": 44.47,
+  "reasons": {
+   "checkmate": 399,
+   "stalemate": 1
+  },
+  "lastCards": {
+   "1": 37,
+   "2": 82,
+   "+2": 280
+  },
+  "hist": {
+   "4": 1,
+   "6": 1,
+   "7": 4,
+   "9": 2,
+   "10": 4,
+   "21-50": 178,
+   "51-100": 133,
+   ">100": 28,
+   "11-20": 49
+  },
+  "seconds": 0.892
+ },
+ {
+  "label": "greedy vs greedy | deck=upTo2 | kingCapture (Giri)",
+  "cfg": {
+   "deck": "upTo2",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "greedy",
+   "greedy"
+  ],
+  "games": 400,
+  "p0Wins": 0.49,
+  "p1Wins": 0.51,
+  "draws": 0,
+  "medianTurns": 23,
+  "meanTurns": 24.5,
+  "q10": 10,
+  "q90": 42,
+  "within4": 0.0025,
+  "within10": 0.105,
+  "meanMoves": 22.225,
+  "reasons": {
+   "king-capture": 400
+  },
+  "lastCards": {
+   "1": 117,
+   "2": 283
+  },
+  "hist": {
+   "3": 1,
+   "5": 3,
+   "6": 5,
+   "7": 5,
+   "8": 12,
+   "9": 11,
+   "10": 5,
+   "11-20": 128,
+   "21-50": 215,
+   "51-100": 15
+  },
+  "seconds": 0.148
+ },
+ {
+  "label": "smart vs smart | deck=demo | card-mate (skip in check loses)",
+  "cfg": {
+   "deck": "demo",
+   "checkEvasion": "lose"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.545,
+  "p1Wins": 0.455,
+  "draws": 0,
+  "medianTurns": 5,
+  "meanTurns": 7.095,
+  "q10": 1,
+  "q90": 16,
+  "within4": 0.43,
+  "within10": 0.755,
+  "meanMoves": 10.115,
+  "reasons": {
+   "checkmate": 190,
+   "card-mate": 10
+  },
+  "lastCards": {
+   "3": 7,
+   "4": 161,
+   "skip": 7,
+   "+2": 25
+  },
+  "hist": {
+   "1": 38,
+   "2": 23,
+   "3": 14,
+   "4": 11,
+   "5": 15,
+   "6": 13,
+   "7": 9,
+   "8": 10,
+   "9": 12,
+   "10": 6,
+   "11-20": 41,
+   "21-50": 8
+  },
+  "seconds": 80.355
+ },
+ {
+  "label": "smart vs smart | deck=demo | checkmate can be escaped by a card",
+  "cfg": {
+   "deck": "demo",
+   "mateEscape": "card"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.55,
+  "p1Wins": 0.45,
+  "draws": 0,
+  "medianTurns": 11,
+  "meanTurns": 14.03,
+  "q10": 3,
+  "q90": 29,
+  "within4": 0.205,
+  "within10": 0.47,
+  "meanMoves": 19.115,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "1": 49,
+   "skip": 60,
+   "reverse": 51,
+   "+2": 40
+  },
+  "hist": {
+   "2": 17,
+   "3": 13,
+   "4": 11,
+   "5": 11,
+   "6": 11,
+   "7": 4,
+   "8": 5,
+   "9": 8,
+   "10": 14,
+   "21-50": 42,
+   "11-20": 61,
+   "51-100": 3
+  },
+  "seconds": 136.138
+ },
+ {
+  "label": "smart vs smart | deck=demo | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "demo"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.555,
+  "p1Wins": 0.445,
+  "draws": 0,
+  "medianTurns": 6,
+  "meanTurns": 7.325,
+  "q10": 1,
+  "q90": 18,
+  "within4": 0.43,
+  "within10": 0.745,
+  "meanMoves": 10.485,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "3": 7,
+   "4": 166,
+   "+2": 27
+  },
+  "hist": {
+   "1": 38,
+   "2": 23,
+   "3": 14,
+   "4": 11,
+   "5": 13,
+   "6": 13,
+   "7": 9,
+   "8": 9,
+   "9": 12,
+   "10": 7,
+   "11-20": 41,
+   "21-50": 10
+  },
+  "seconds": 83.778
+ },
+ {
+  "label": "smart vs smart | deck=demo | free checks",
+  "cfg": {
+   "deck": "demo",
+   "checkInSeries": "free"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.565,
+  "p1Wins": 0.435,
+  "draws": 0,
+  "medianTurns": 5,
+  "meanTurns": 6.875,
+  "q10": 1,
+  "q90": 16,
+  "within4": 0.475,
+  "within10": 0.765,
+  "meanMoves": 9.875,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "3": 8,
+   "4": 169,
+   "+2": 23
+  },
+  "hist": {
+   "1": 38,
+   "2": 23,
+   "3": 20,
+   "4": 14,
+   "5": 11,
+   "6": 10,
+   "7": 11,
+   "8": 14,
+   "9": 8,
+   "10": 4,
+   "11-20": 37,
+   "21-50": 10
+  },
+  "seconds": 80.628
+ },
+ {
+  "label": "smart vs smart | deck=demo | hand of 7, refill",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.745,
+  "p1Wins": 0.255,
+  "draws": 0,
+  "medianTurns": 1,
+  "meanTurns": 1.965,
+  "q10": 1,
+  "q90": 4,
+  "within4": 0.92,
+  "within10": 0.975,
+  "meanMoves": 5.29,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "4": 188,
+   "+2": 12
+  },
+  "hist": {
+   "1": 137,
+   "2": 38,
+   "3": 3,
+   "4": 6,
+   "5": 1,
+   "6": 1,
+   "7": 3,
+   "8": 3,
+   "9": 2,
+   "10": 1,
+   "11-20": 5
+  },
+  "seconds": 82.851
+ },
+ {
+  "label": "smart vs smart | deck=demo | hand of 7, refill, card optional",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.755,
+  "p1Wins": 0.245,
+  "draws": 0,
+  "medianTurns": 1,
+  "meanTurns": 2.135,
+  "q10": 1,
+  "q90": 5,
+  "within4": 0.89,
+  "within10": 0.975,
+  "meanMoves": 5.55,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "4": 187,
+   "+2": 13
+  },
+  "hist": {
+   "1": 137,
+   "2": 33,
+   "4": 8,
+   "5": 4,
+   "6": 4,
+   "7": 2,
+   "8": 2,
+   "9": 4,
+   "10": 1,
+   "11-20": 5
+  },
+  "seconds": 124.263
+ },
+ {
+  "label": "smart vs smart | deck=demo | hand of 7, Uno matching",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.755,
+  "p1Wins": 0.245,
+  "draws": 0,
+  "medianTurns": 1,
+  "meanTurns": 4.245,
+  "q10": 1,
+  "q90": 16,
+  "within4": 0.79,
+  "within10": 0.87,
+  "meanMoves": 6.64,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "3": 6,
+   "4": 176,
+   "+2": 18
+  },
+  "hist": {
+   "1": 137,
+   "2": 15,
+   "3": 2,
+   "4": 4,
+   "5": 1,
+   "6": 5,
+   "7": 1,
+   "8": 6,
+   "10": 3,
+   "21-50": 11,
+   "11-20": 15
+  },
+  "seconds": 110.182
+ },
+ {
+  "label": "smart vs smart | deck=demo | hand of 7, Uno matching + Uno win",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "unoWin": true
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.755,
+  "p1Wins": 0.245,
+  "draws": 0,
+  "medianTurns": 1,
+  "meanTurns": 3.9,
+  "q10": 1,
+  "q90": 14,
+  "within4": 0.79,
+  "within10": 0.87,
+  "meanMoves": 6.345,
+  "reasons": {
+   "checkmate": 195,
+   "uno": 5
+  },
+  "lastCards": {
+   "2": 1,
+   "3": 8,
+   "4": 175,
+   "+2": 14,
+   "skip": 1,
+   "reverse": 1
+  },
+  "hist": {
+   "1": 137,
+   "2": 15,
+   "3": 2,
+   "4": 4,
+   "5": 1,
+   "6": 5,
+   "7": 1,
+   "8": 6,
+   "10": 3,
+   "11-20": 19,
+   "21-50": 7
+  },
+  "seconds": 105.581
+ },
+ {
+  "label": "smart vs smart | deck=demo | hand of 7, Uno matching + Uno win, card optional",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "unoWin": true,
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.775,
+  "p1Wins": 0.225,
+  "draws": 0,
+  "medianTurns": 1,
+  "meanTurns": 3.795,
+  "q10": 1,
+  "q90": 14,
+  "within4": 0.785,
+  "within10": 0.87,
+  "meanMoves": 7.225,
+  "reasons": {
+   "checkmate": 194,
+   "uno": 6
+  },
+  "lastCards": {
+   "2": 1,
+   "3": 4,
+   "4": 171,
+   "+2": 20,
+   "skip": 2,
+   "reverse": 2
+  },
+  "hist": {
+   "1": 137,
+   "2": 13,
+   "4": 7,
+   "6": 6,
+   "7": 2,
+   "9": 2,
+   "10": 7,
+   "11-20": 23,
+   "21-50": 3
+  },
+  "seconds": 181.411
+ },
+ {
+  "label": "smart vs smart | deck=demo | hand of 7, Uno matching, card optional",
+  "cfg": {
+   "deck": "demo",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.755,
+  "p1Wins": 0.245,
+  "draws": 0,
+  "medianTurns": 1,
+  "meanTurns": 2.645,
+  "q10": 1,
+  "q90": 7,
+  "within4": 0.89,
+  "within10": 0.92,
+  "meanMoves": 6.075,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "3": 1,
+   "4": 186,
+   "+2": 13
+  },
+  "hist": {
+   "1": 137,
+   "2": 33,
+   "3": 1,
+   "4": 7,
+   "6": 2,
+   "7": 2,
+   "8": 2,
+   "11-20": 13,
+   "21-50": 3
+  },
+  "seconds": 146.198
+ },
+ {
+  "label": "smart vs smart | deck=demo | kingCapture (Giri)",
+  "cfg": {
+   "deck": "demo",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.52,
+  "p1Wins": 0.48,
+  "draws": 0,
+  "medianTurns": 4,
+  "meanTurns": 5.23,
+  "q10": 1,
+  "q90": 10,
+  "within4": 0.52,
+  "within10": 0.905,
+  "meanMoves": 7.24,
+  "reasons": {
+   "king-capture": 200
+  },
+  "lastCards": {
+   "2": 3,
+   "3": 33,
+   "4": 164
+  },
+  "hist": {
+   "1": 38,
+   "2": 26,
+   "3": 22,
+   "4": 18,
+   "5": 12,
+   "6": 20,
+   "7": 12,
+   "8": 18,
+   "9": 9,
+   "10": 6,
+   "11-20": 18,
+   "21-50": 1
+  },
+  "seconds": 11.881
+ },
+ {
+  "label": "smart vs smart | deck=demo | lastOnly (Italian)",
+  "cfg": {
+   "deck": "demo",
+   "checkInSeries": "lastOnly"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.585,
+  "p1Wins": 0.415,
+  "draws": 0,
+  "medianTurns": 6,
+  "meanTurns": 7.445,
+  "q10": 1,
+  "q90": 18,
+  "within4": 0.43,
+  "within10": 0.72,
+  "meanMoves": 10.655,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "3": 7,
+   "4": 162,
+   "+2": 31
+  },
+  "hist": {
+   "1": 38,
+   "2": 23,
+   "3": 14,
+   "4": 11,
+   "5": 13,
+   "6": 12,
+   "7": 7,
+   "8": 8,
+   "9": 13,
+   "10": 5,
+   "11-20": 46,
+   "21-50": 10
+  },
+  "seconds": 101.445
+ },
+ {
+  "label": "smart vs smart | deck=demo | pile, card optional (else 1 move)",
+  "cfg": {
+   "deck": "demo",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.555,
+  "p1Wins": 0.445,
+  "draws": 0,
+  "medianTurns": 6,
+  "meanTurns": 7.325,
+  "q10": 1,
+  "q90": 18,
+  "within4": 0.43,
+  "within10": 0.745,
+  "meanMoves": 10.485,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "3": 7,
+   "4": 166,
+   "+2": 27
+  },
+  "hist": {
+   "1": 38,
+   "2": 23,
+   "3": 14,
+   "4": 11,
+   "5": 13,
+   "6": 13,
+   "7": 9,
+   "8": 9,
+   "9": 12,
+   "10": 7,
+   "11-20": 41,
+   "21-50": 10
+  },
+  "seconds": 84.48
+ },
+ {
+  "label": "smart vs smart | deck=fullUno | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "fullUno"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 100,
+  "p0Wins": 0.68,
+  "p1Wins": 0.32,
+  "draws": 0,
+  "medianTurns": 2,
+  "meanTurns": 2.54,
+  "q10": 1,
+  "q90": 6,
+  "within4": 0.89,
+  "within10": 0.97,
+  "meanMoves": 6.64,
+  "reasons": {
+   "checkmate": 100
+  },
+  "lastCards": {
+   "4": 16,
+   "5": 15,
+   "6": 12,
+   "7": 18,
+   "8": 20,
+   "9": 12,
+   "wild": 5,
+   "+2": 2
+  },
+  "hist": {
+   "1": 47,
+   "2": 23,
+   "3": 14,
+   "4": 5,
+   "5": 1,
+   "6": 1,
+   "7": 4,
+   "8": 2,
+   "11-20": 3
+  },
+  "seconds": 7.009
+ },
+ {
+  "label": "smart vs smart | deck=fullUno | kingCapture (Giri)",
+  "cfg": {
+   "deck": "fullUno",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 100,
+  "p0Wins": 0.61,
+  "p1Wins": 0.39,
+  "draws": 0,
+  "medianTurns": 2,
+  "meanTurns": 1.99,
+  "q10": 1,
+  "q90": 4,
+  "within4": 0.95,
+  "within10": 1,
+  "meanMoves": 4.74,
+  "reasons": {
+   "king-capture": 100
+  },
+  "lastCards": {
+   "4": 15,
+   "5": 14,
+   "6": 14,
+   "7": 17,
+   "8": 21,
+   "9": 13,
+   "wild": 6
+  },
+  "hist": {
+   "1": 47,
+   "2": 29,
+   "3": 11,
+   "4": 8,
+   "5": 3,
+   "6": 1,
+   "8": 1
+  },
+  "seconds": 1.065
+ },
+ {
+  "label": "smart vs smart | deck=max 1 | highest number card",
+  "cfg": {
+   "maxNumber": 1
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.535,
+  "p1Wins": 0.455,
+  "draws": 0.01,
+  "medianTurns": 126,
+  "meanTurns": 135.805,
+  "q10": 75,
+  "q90": 213,
+  "within4": 0,
+  "within10": 0,
+  "meanMoves": 34.845,
+  "reasons": {
+   "checkmate": 198,
+   "turn-limit": 2
+  },
+  "lastCards": {
+   "1": 27,
+   "+2": 171
+  },
+  "hist": {
+   ">100": 151,
+   "51-100": 44,
+   "21-50": 5
+  },
+  "seconds": 2.873
+ },
+ {
+  "label": "smart vs smart | deck=max 2 | highest number card",
+  "cfg": {
+   "maxNumber": 2
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.455,
+  "p1Wins": 0.545,
+  "draws": 0,
+  "medianTurns": 30,
+  "meanTurns": 31.215,
+  "q10": 19,
+  "q90": 46,
+  "within4": 0,
+  "within10": 0.015,
+  "meanMoves": 19.37,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "1": 3,
+   "2": 36,
+   "+2": 161
+  },
+  "hist": {
+   "5": 1,
+   "9": 1,
+   "10": 1,
+   "21-50": 154,
+   "11-20": 31,
+   "51-100": 12
+  },
+  "seconds": 12.38
+ },
+ {
+  "label": "smart vs smart | deck=max 3 | highest number card",
+  "cfg": {
+   "maxNumber": 3
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.465,
+  "p1Wins": 0.535,
+  "draws": 0,
+  "medianTurns": 17,
+  "meanTurns": 18.495,
+  "q10": 9,
+  "q90": 32,
+  "within4": 0.015,
+  "within10": 0.17,
+  "meanMoves": 19.1,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "1": 1,
+   "2": 6,
+   "3": 60,
+   "+2": 133
+  },
+  "hist": {
+   "3": 1,
+   "4": 2,
+   "5": 2,
+   "6": 2,
+   "8": 11,
+   "9": 7,
+   "10": 9,
+   "21-50": 65,
+   "11-20": 101
+  },
+  "seconds": 77.414
+ },
+ {
+  "label": "smart vs smart | deck=max 4 | highest number card",
+  "cfg": {
+   "maxNumber": 4
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.555,
+  "p1Wins": 0.445,
+  "draws": 0,
+  "medianTurns": 6,
+  "meanTurns": 7.325,
+  "q10": 1,
+  "q90": 18,
+  "within4": 0.43,
+  "within10": 0.745,
+  "meanMoves": 10.485,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "3": 7,
+   "4": 166,
+   "+2": 27
+  },
+  "hist": {
+   "1": 38,
+   "2": 23,
+   "3": 14,
+   "4": 11,
+   "5": 13,
+   "6": 13,
+   "7": 9,
+   "8": 9,
+   "9": 12,
+   "10": 7,
+   "11-20": 41,
+   "21-50": 10
+  },
+  "seconds": 95.375
+ },
+ {
+  "label": "smart vs smart | deck=max 5 | highest number card",
+  "cfg": {
+   "maxNumber": 5
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.575,
+  "p1Wins": 0.425,
+  "draws": 0,
+  "medianTurns": 3,
+  "meanTurns": 4.295,
+  "q10": 1,
+  "q90": 10,
+  "within4": 0.665,
+  "within10": 0.91,
+  "meanMoves": 7.85,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "2": 1,
+   "3": 3,
+   "4": 84,
+   "5": 102,
+   "+2": 10
+  },
+  "hist": {
+   "1": 58,
+   "2": 35,
+   "3": 26,
+   "4": 14,
+   "5": 11,
+   "6": 13,
+   "7": 4,
+   "8": 9,
+   "9": 6,
+   "10": 6,
+   "21-50": 1,
+   "11-20": 17
+  },
+  "seconds": 63.605
+ },
+ {
+  "label": "smart vs smart | deck=max 6 | highest number card",
+  "cfg": {
+   "maxNumber": 6
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.62,
+  "p1Wins": 0.38,
+  "draws": 0,
+  "medianTurns": 2,
+  "meanTurns": 3.7,
+  "q10": 1,
+  "q90": 9,
+  "within4": 0.71,
+  "within10": 0.935,
+  "meanMoves": 7.865,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "3": 1,
+   "4": 58,
+   "5": 65,
+   "6": 65,
+   "+2": 11
+  },
+  "hist": {
+   "1": 71,
+   "2": 39,
+   "3": 22,
+   "4": 10,
+   "5": 13,
+   "6": 10,
+   "7": 6,
+   "8": 8,
+   "9": 6,
+   "10": 2,
+   "11-20": 13
+  },
+  "seconds": 26.478
+ },
+ {
+  "label": "smart vs smart | deck=max 7 | highest number card",
+  "cfg": {
+   "maxNumber": 7
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.66,
+  "p1Wins": 0.34,
+  "draws": 0,
+  "medianTurns": 2,
+  "meanTurns": 3.49,
+  "q10": 1,
+  "q90": 8,
+  "within4": 0.775,
+  "within10": 0.94,
+  "meanMoves": 8.56,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "4": 37,
+   "5": 52,
+   "6": 55,
+   "7": 49,
+   "+2": 7
+  },
+  "hist": {
+   "1": 84,
+   "2": 35,
+   "3": 26,
+   "4": 10,
+   "5": 10,
+   "6": 9,
+   "7": 3,
+   "8": 4,
+   "9": 5,
+   "10": 2,
+   "11-20": 9,
+   "21-50": 3
+  },
+  "seconds": 26.038
+ },
+ {
+  "label": "smart vs smart | deck=max 8 | highest number card",
+  "cfg": {
+   "maxNumber": 8
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.665,
+  "p1Wins": 0.335,
+  "draws": 0,
+  "medianTurns": 2,
+  "meanTurns": 2.835,
+  "q10": 1,
+  "q90": 6,
+  "within4": 0.835,
+  "within10": 0.965,
+  "meanMoves": 7.74,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "4": 28,
+   "5": 39,
+   "6": 39,
+   "7": 45,
+   "8": 42,
+   "+2": 7
+  },
+  "hist": {
+   "1": 94,
+   "2": 37,
+   "3": 22,
+   "4": 14,
+   "5": 7,
+   "6": 9,
+   "7": 2,
+   "8": 1,
+   "9": 4,
+   "10": 3,
+   "11-20": 6,
+   "21-50": 1
+  },
+  "seconds": 23.266
+ },
+ {
+  "label": "smart vs smart | deck=max 9 | highest number card",
+  "cfg": {
+   "maxNumber": 9
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.69,
+  "p1Wins": 0.31,
+  "draws": 0,
+  "medianTurns": 1,
+  "meanTurns": 2.52,
+  "q10": 1,
+  "q90": 6,
+  "within4": 0.86,
+  "within10": 0.98,
+  "meanMoves": 7.305,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "4": 34,
+   "5": 28,
+   "6": 34,
+   "7": 30,
+   "8": 34,
+   "9": 34,
+   "+2": 6
+  },
+  "hist": {
+   "1": 102,
+   "2": 35,
+   "3": 23,
+   "4": 12,
+   "5": 7,
+   "6": 6,
+   "7": 1,
+   "8": 4,
+   "9": 3,
+   "10": 3,
+   "11-20": 4
+  },
+  "seconds": 22.065
+ },
+ {
+  "label": "smart vs smart | deck=tame | checkmate can be escaped by a card",
+  "cfg": {
+   "deck": "tame",
+   "mateEscape": "card"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.44,
+  "p1Wins": 0.56,
+  "draws": 0,
+  "medianTurns": 24,
+  "meanTurns": 25.27,
+  "q10": 13,
+  "q90": 39,
+  "within4": 0,
+  "within10": 0.06,
+  "meanMoves": 25.58,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "1": 105,
+   "skip": 22,
+   "+2": 48,
+   "reverse": 25
+  },
+  "hist": {
+   "5": 1,
+   "6": 1,
+   "7": 1,
+   "8": 4,
+   "9": 1,
+   "10": 4,
+   "11-20": 62,
+   "21-50": 120,
+   "51-100": 6
+  },
+  "seconds": 98.44
+ },
+ {
+  "label": "smart vs smart | deck=tame | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "tame"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.44,
+  "p1Wins": 0.56,
+  "draws": 0,
+  "medianTurns": 19,
+  "meanTurns": 19.88,
+  "q10": 10,
+  "q90": 31,
+  "within4": 0.01,
+  "within10": 0.11,
+  "meanMoves": 20.695,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "1": 1,
+   "2": 10,
+   "3": 40,
+   "+2": 149
+  },
+  "hist": {
+   "4": 2,
+   "5": 2,
+   "6": 1,
+   "7": 5,
+   "8": 2,
+   "9": 6,
+   "10": 4,
+   "11-20": 94,
+   "21-50": 82,
+   "51-100": 2
+  },
+  "seconds": 94.083
+ },
+ {
+  "label": "smart vs smart | deck=tame | hand of 7, refill",
+  "cfg": {
+   "deck": "tame",
+   "cardSource": "hand"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.53,
+  "p1Wins": 0.47,
+  "draws": 0,
+  "medianTurns": 10,
+  "meanTurns": 12.42,
+  "q10": 6,
+  "q90": 22,
+  "within4": 0.005,
+  "within10": 0.52,
+  "meanMoves": 15.93,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "1": 1,
+   "2": 2,
+   "3": 9,
+   "+2": 188
+  },
+  "hist": {
+   "4": 1,
+   "5": 7,
+   "6": 13,
+   "7": 26,
+   "8": 19,
+   "9": 22,
+   "10": 16,
+   "21-50": 26,
+   "11-20": 70
+  },
+  "seconds": 206.222
+ },
+ {
+  "label": "smart vs smart | deck=tame | hand of 7, refill, card optional",
+  "cfg": {
+   "deck": "tame",
+   "cardSource": "hand",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.505,
+  "p1Wins": 0.485,
+  "draws": 0.01,
+  "medianTurns": 11,
+  "meanTurns": 19.465,
+  "q10": 6,
+  "q90": 41,
+  "within4": 0.01,
+  "within10": 0.495,
+  "meanMoves": 22.305,
+  "reasons": {
+   "checkmate": 198,
+   "stalemate": 1,
+   "turn-limit": 1
+  },
+  "lastCards": {
+   "2": 6,
+   "3": 7,
+   "+2": 169,
+   "no card": 16
+  },
+  "hist": {
+   "4": 2,
+   "5": 7,
+   "6": 15,
+   "7": 23,
+   "8": 20,
+   "9": 15,
+   "10": 17,
+   "11-20": 65,
+   "51-100": 12,
+   "21-50": 20,
+   ">100": 4
+  },
+  "seconds": 1434.174
+ },
+ {
+  "label": "smart vs smart | deck=tame | hand of 7, Uno matching",
+  "cfg": {
+   "deck": "tame",
+   "cardSource": "hand",
+   "handPolicy": "uno"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.425,
+  "p1Wins": 0.575,
+  "draws": 0,
+  "medianTurns": 20,
+  "meanTurns": 24.465,
+  "q10": 7,
+  "q90": 46,
+  "within4": 0.01,
+  "within10": 0.215,
+  "meanMoves": 19.035,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "2": 14,
+   "3": 49,
+   "+2": 137
+  },
+  "hist": {
+   "4": 2,
+   "5": 2,
+   "6": 8,
+   "7": 9,
+   "8": 5,
+   "9": 6,
+   "10": 11,
+   "11-20": 58,
+   "21-50": 87,
+   "51-100": 11,
+   ">100": 1
+  },
+  "seconds": 210.742
+ },
+ {
+  "label": "smart vs smart | deck=tame | hand of 7, Uno matching + Uno win",
+  "cfg": {
+   "deck": "tame",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "unoWin": true
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.475,
+  "p1Wins": 0.525,
+  "draws": 0,
+  "medianTurns": 15,
+  "meanTurns": 16.97,
+  "q10": 7,
+  "q90": 28,
+  "within4": 0.01,
+  "within10": 0.215,
+  "meanMoves": 14.865,
+  "reasons": {
+   "checkmate": 121,
+   "uno": 79
+  },
+  "lastCards": {
+   "1": 19,
+   "2": 15,
+   "3": 31,
+   "+2": 96,
+   "reverse": 11,
+   "skip": 28
+  },
+  "hist": {
+   "4": 2,
+   "5": 2,
+   "6": 8,
+   "7": 9,
+   "8": 5,
+   "9": 6,
+   "10": 11,
+   "11-20": 108,
+   "21-50": 49
+  },
+  "seconds": 164.324
+ },
+ {
+  "label": "smart vs smart | deck=tame | hand of 7, Uno matching + Uno win, card optional",
+  "cfg": {
+   "deck": "tame",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "unoWin": true,
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.53,
+  "p1Wins": 0.47,
+  "draws": 0,
+  "medianTurns": 17,
+  "meanTurns": 18.47,
+  "q10": 9,
+  "q90": 32,
+  "within4": 0.005,
+  "within10": 0.155,
+  "meanMoves": 20.325,
+  "reasons": {
+   "checkmate": 146,
+   "uno": 54
+  },
+  "lastCards": {
+   "1": 17,
+   "2": 9,
+   "3": 11,
+   "+2": 142,
+   "no card": 3,
+   "skip": 15,
+   "reverse": 3
+  },
+  "hist": {
+   "4": 1,
+   "5": 3,
+   "6": 3,
+   "7": 6,
+   "8": 5,
+   "9": 9,
+   "10": 4,
+   "11-20": 102,
+   "21-50": 67
+  },
+  "seconds": 2394.502
+ },
+ {
+  "label": "smart vs smart | deck=tame | hand of 7, Uno matching, card optional",
+  "cfg": {
+   "deck": "tame",
+   "cardSource": "hand",
+   "handPolicy": "uno",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.54,
+  "p1Wins": 0.46,
+  "draws": 0,
+  "medianTurns": 16,
+  "meanTurns": 18.5,
+  "q10": 7,
+  "q90": 35,
+  "within4": 0.01,
+  "within10": 0.295,
+  "meanMoves": 22.05,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "2": 5,
+   "3": 21,
+   "+2": 171,
+   "no card": 3
+  },
+  "hist": {
+   "4": 2,
+   "5": 6,
+   "6": 8,
+   "7": 15,
+   "8": 11,
+   "9": 6,
+   "10": 11,
+   "11-20": 68,
+   "21-50": 72,
+   "51-100": 1
+  },
+  "seconds": 3336.666
+ },
+ {
+  "label": "smart vs smart | deck=tame | kingCapture (Giri)",
+  "cfg": {
+   "deck": "tame",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.475,
+  "p1Wins": 0.525,
+  "draws": 0,
+  "medianTurns": 12,
+  "meanTurns": 13.155,
+  "q10": 6,
+  "q90": 23,
+  "within4": 0.065,
+  "within10": 0.405,
+  "meanMoves": 13.355,
+  "reasons": {
+   "king-capture": 200
+  },
+  "lastCards": {
+   "1": 17,
+   "2": 40,
+   "3": 143
+  },
+  "hist": {
+   "3": 6,
+   "4": 7,
+   "5": 5,
+   "6": 9,
+   "7": 8,
+   "8": 16,
+   "9": 19,
+   "10": 11,
+   "11-20": 90,
+   "21-50": 29
+  },
+  "seconds": 16.819
+ },
+ {
+  "label": "smart vs smart | deck=tame | pile, card optional (else 1 move)",
+  "cfg": {
+   "deck": "tame",
+   "cardless": "oneMove"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.44,
+  "p1Wins": 0.56,
+  "draws": 0,
+  "medianTurns": 19,
+  "meanTurns": 19.87,
+  "q10": 10,
+  "q90": 31,
+  "within4": 0.01,
+  "within10": 0.11,
+  "meanMoves": 20.68,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "2": 9,
+   "3": 39,
+   "+2": 149,
+   "no card": 3
+  },
+  "hist": {
+   "4": 2,
+   "5": 2,
+   "6": 1,
+   "7": 5,
+   "8": 2,
+   "9": 6,
+   "10": 4,
+   "11-20": 94,
+   "21-50": 83,
+   "51-100": 1
+  },
+  "seconds": 98.331
+ },
+ {
+  "label": "smart vs smart | deck=upTo2 | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "upTo2"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.49,
+  "p1Wins": 0.51,
+  "draws": 0,
+  "medianTurns": 23,
+  "meanTurns": 24.38,
+  "q10": 13,
+  "q90": 39,
+  "within4": 0,
+  "within10": 0.035,
+  "meanMoves": 22.32,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "1": 3,
+   "2": 11,
+   "+2": 186
+  },
+  "hist": {
+   "8": 1,
+   "9": 4,
+   "10": 2,
+   "21-50": 119,
+   "11-20": 72,
+   "51-100": 2
+  },
+  "seconds": 8.957
+ },
+ {
+  "label": "smart vs smart | deck=upTo2 | kingCapture (Giri)",
+  "cfg": {
+   "deck": "upTo2",
+   "winCondition": "kingCapture"
+  },
+  "kinds": [
+   "smart",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0.44,
+  "p1Wins": 0.56,
+  "draws": 0,
+  "medianTurns": 18,
+  "meanTurns": 19.5,
+  "q10": 10,
+  "q90": 31,
+  "within4": 0.005,
+  "within10": 0.11,
+  "meanMoves": 17.78,
+  "reasons": {
+   "king-capture": 200
+  },
+  "lastCards": {
+   "1": 24,
+   "2": 176
+  },
+  "hist": {
+   "4": 1,
+   "5": 2,
+   "6": 2,
+   "7": 4,
+   "8": 8,
+   "9": 2,
+   "10": 3,
+   "11-20": 99,
+   "21-50": 79
+  },
+  "seconds": 3.28
+ },
+ {
+  "label": "smart vs random | deck=demo | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "demo"
+  },
+  "kinds": [
+   "smart",
+   "random"
+  ],
+  "games": 200,
+  "p0Wins": 1,
+  "p1Wins": 0,
+  "draws": 0,
+  "medianTurns": 11,
+  "meanTurns": 12.65,
+  "q10": 1,
+  "q90": 27,
+  "within4": 0.27,
+  "within10": 0.465,
+  "meanMoves": 17.86,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "2": 7,
+   "3": 29,
+   "4": 137,
+   "+2": 27
+  },
+  "hist": {
+   "1": 38,
+   "3": 16,
+   "5": 10,
+   "7": 13,
+   "9": 16,
+   "11-20": 61,
+   "21-50": 46
+  },
+  "seconds": 79.702
+ },
+ {
+  "label": "random vs smart | deck=demo | default (checkmate, check ends series)",
+  "cfg": {
+   "deck": "demo"
+  },
+  "kinds": [
+   "random",
+   "smart"
+  ],
+  "games": 200,
+  "p0Wins": 0,
+  "p1Wins": 1,
+  "draws": 0,
+  "medianTurns": 12,
+  "meanTurns": 13.85,
+  "q10": 2,
+  "q90": 26,
+  "within4": 0.195,
+  "within10": 0.465,
+  "meanMoves": 19.445,
+  "reasons": {
+   "checkmate": 200
+  },
+  "lastCards": {
+   "1": 2,
+   "2": 12,
+   "3": 42,
+   "4": 120,
+   "+2": 24
+  },
+  "hist": {
+   "2": 22,
+   "4": 17,
+   "6": 18,
+   "8": 25,
+   "10": 11,
+   "11-20": 64,
+   "21-50": 43
+  },
+  "seconds": 80.26
+ }
+]

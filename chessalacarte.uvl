@@ -1,0 +1,150 @@
+namespace ChessALaCarte
+
+// Variability model of Chess à la Carte (chess combined with a deck of action cards).
+// Attribute `implemented`: true  = selectable in src/engine.js / chessalacarte.html (and in the Lean model where applicable)
+//                          false = identified variation point, documented in AMBIGUITIES.md, not implemented yet.
+// The configuration used for the video demonstration is given at the end of the file.
+
+features
+    ChessALaCarte {abstract}
+        mandatory
+            WinCondition {abstract}
+                alternative
+                    Checkmate {implemented true}
+                        mandatory
+                            CheckInSeries {abstract}
+                                alternative
+                                    CheckEndsSeries {implemented true}
+                                    CheckOnlyOnLastMove {implemented true}
+                                    ChecksDoNotStopSeries {implemented true}
+                            CardCannotAnswerCheck {abstract}
+                                alternative
+                                    RedrawCard {implemented true}
+                                    CardMate {implemented true}
+                            CheckmateIs {abstract}
+                                alternative
+                                    FinalCheckmate {implemented true}
+                                    EscapableByCard {implemented true}
+                                        mandatory
+                                            RescueSeriesMayPassThroughCheck {implemented true}
+                                            ReverseNeverSaves {implemented true}
+                                        optional
+                                            DropsMaySave {implemented true}
+                            StalemateTest {abstract}
+                                alternative
+                                    BeforeDrawing {implemented true}
+                                    AfterDrawing {implemented false}
+                    KingCapture {implemented true}
+            SeriesLength {abstract}
+                alternative
+                    MustPlayAllMoves {implemented true}
+                    MayStopEarly {implemented true}
+            Deck {abstract}
+                mandatory
+                    HighestNumberCard {abstract}
+                        alternative
+                            Max1 {implemented true}
+                            Max2 {implemented true}
+                            Max3 {implemented true}
+                            Max4 {implemented true}
+                            Max5 {implemented true}
+                            Max6 {implemented true}
+                            Max7 {implemented true}
+                            Max8 {implemented true}
+                            Max9 {implemented true}
+                    CardSource {abstract}
+                        alternative
+                            SharedPile {implemented true}
+                            Hand {implemented true}
+                                mandatory
+                                    HandPolicy {abstract}
+                                        alternative
+                                            RefillHand {implemented true}
+                                            UnoRules {implemented true}
+                                                optional
+                                                    UnoWin {implemented true}
+                                                    PlayDrawnCardAtOnce {implemented false}
+                                                    WildNamesColour {implemented false}
+                                optional
+                                    OpenHands {implemented false}
+                optional
+                    Zero {implemented true}
+                    Skip {abstract}
+                        alternative
+                            SkipOwnTurn {implemented true}
+                            SkipNextPlayer {implemented false}
+                    Reverse {abstract}
+                        alternative
+                            SwapColours {implemented true}
+                            ReverseTurnOrder {implemented false}
+                    DrawTwo {abstract}
+                        mandatory
+                            DropTarget {abstract}
+                                alternative
+                                    OwnCapturedPieces {implemented true}
+                                    OpponentMustDraw {implemented false}
+                            DropSquares {abstract}
+                                alternative
+                                    AnyEmptySquare {implemented true}
+                                    OwnHalfOnly {implemented false}
+                        optional
+                            DropMayGiveCheck {implemented true}
+                            PromotedPieceRevertsToPawn {implemented false}
+                    Wild {implemented true}
+                    WildDrawFour {implemented true}
+            Players {abstract}
+                alternative
+                    TwoPlayers {implemented true}
+                    MoreThanTwoPlayers {abstract}
+                        alternative
+                            TwoTeamsAlternating {implemented false}
+                            RotatingColoursMaterWins {implemented false}
+            DrawRules {abstract}
+                mandatory
+                    Stalemate {implemented true}
+                optional
+                    TurnLimit {implemented true}
+                    Repetition {implemented false}
+                    FiftyMoveRule {implemented false}
+            EnPassant {abstract}
+                alternative
+                    OnlyAfterLastMoveOfSeries {implemented true}
+                    AnyDoubleStepOfPreviousSeries {implemented false}
+        optional
+            BoardTurnsOnReverse {implemented true}
+            CardlessMove {implemented true}
+            LookAtDrawnCardBeforeDeclining {implemented false}
+
+constraints
+    // "Only the last move may check" is meaningless if the player decides which move is the last one:
+    // it collapses to CheckEndsSeries.
+    CheckOnlyOnLastMove => MustPlayAllMoves
+    // Without a notion of check there is nothing a drop could violate.
+    KingCapture => DropMayGiveCheck
+    // Uno's original Reverse (direction of play) only differs from Skip with 3+ players.
+    ReverseTurnOrder => MoreThanTwoPlayers
+    // Swapping colours between persons needs exactly two sides owned by two persons.
+    SwapColours => TwoPlayers | TwoTeamsAlternating
+    // "the next player skips" with two players and strict alternation would mean playing twice in a row.
+    SkipNextPlayer => !CardMate
+    // Wild +4 is a bigger +2; Wild picks among the other cards.
+    WildDrawFour => DrawTwo
+    // The Uno meanings of Skip and +2 (they hit the opponent) need hands or more players to differ from a no-op.
+    SkipNextPlayer => Hand | MoreThanTwoPlayers
+    OpponentMustDraw => Hand
+    // Looking at the drawn card before declining it presupposes a pile and an optional card.
+    LookAtDrawnCardBeforeDeclining => SharedPile & CardlessMove
+    // Saving a mated king by interposing a returned piece needs the +2 card.
+    DropsMaySave => DrawTwo
+    // A mate can only be escaped with at least two moves in a row or a drop: otherwise EscapableByCard is void.
+    EscapableByCard => !Max1 | DrawTwo
+    // Derived (comment only): Hand & CardlessMove makes CardMate unreachable, since a card-less move always answers a check.
+    // A deck where 4 moves in a row can be drawn allows a forced win on the very first card
+    // (proved exhaustively, see sim/analysis.js): FirstCardCanWin <=> !(Max1 | Max2 | Max3) | Wild.
+    // Kept as a comment because it is a derived property, not a configuration constraint.
+
+// Default configuration of the page = the video demonstration below with Max3 instead of Max4.
+// Video demonstration = Checkmate, CheckEndsSeries (not observable in the video), RedrawCard (not observable),
+// FinalCheckmate, BeforeDrawing, MustPlayAllMoves, Max4, SharedPile (no CardlessMove), SkipOwnTurn, SwapColours,
+// DrawTwo{OwnCapturedPieces, AnyEmptySquare, DropMayGiveCheck}, TwoPlayers, Stalemate, TurnLimit,
+// OnlyAfterLastMoveOfSeries, BoardTurnsOnReverse.
