@@ -215,6 +215,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         </div>
         <div class="btns">
           <button class="b" id="reset">Back to the default rules</button>
+          <button class="b" id="copyRules" title="A link that opens this page with the rules chosen here">Copy a link to these rules</button>
           <button class="b" id="giri" title="After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected here">Try Giri's line</button>
         </div>
       </details>
@@ -330,6 +331,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Must play all n moves": "Il faut jouer les n coups",
     "May stop early (at least 1)": "On peut s'arrêter avant (au moins 1)",
     "AI delay": "Délai de l'IA",
+    "Copy a link to these rules": "Copier un lien vers ces règles",
+    "A link that opens this page with the rules chosen here": "Un lien qui ouvre cette page avec les règles choisies ici",
     "Back to the default rules": "Revenir aux règles par défaut",
     "After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected here": "Après 3 : e4 Fc4 Dh5, les Noirs tirent un 4 et tentent e6 Df6 Dxf2 Dxe1, avec les règles choisies ici",
     "Try Giri's line": "Essayer la ligne de Giri",
@@ -937,7 +940,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     row.querySelector('.pasteGo').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
   });
   $('copyAny').onclick = () => copyText(linkFor(E.serialize(G), remote ? 1 - me : undefined), $('copyAny'));
-  window.addEventListener('hashchange', () => { if (location.hash.includes('g=')) openLink(); });
+  window.addEventListener('hashchange', () => { if (location.hash.includes('g=')) openLink(); else if (/[#&](max|deck|src|free|esc|win|chk|eva|all|p0|p1)=/.test(location.hash)) location.reload(); }); // a rules link pasted into an open page
   const RULE_IDS = ['max', 'deckSel', 'src', 'free', 'esc', 'win', 'chk', 'eva', 'all'];
   const isDefault = id => $(id).options[$(id).selectedIndex].defaultSelected || ($(id).selectedIndex === 0 && !Array.from($(id).options).some(o => o.defaultSelected));
   const toDefault = id => { const o = Array.from($(id).options); $(id).selectedIndex = Math.max(0, o.findIndex(x => x.defaultSelected)); };
@@ -957,6 +960,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (!G.log.length) start(); else { $('pending').textContent = tr('Changed settings apply to the next game — click "New game".'); }
   };
   for (const b of document.querySelectorAll('#langs button')) b.onclick = () => setLang(b.dataset.lang);
+  // a link that carries the chosen rules (and an AI opponent): index.html#src=refill&max=4
+  const rulesLink = () => { const q = RULE_IDS.filter(id => !isDefault(id)).map(id => (id === 'deckSel' ? 'deck' : id) + '=' + $(id).value); if (['human', 'random', 'greedy'].includes($('p1').value)) q.push('p1=' + $('p1').value); return baseUrl() + (q.length ? '#' + q.join('&') : ''); };
+  $('copyRules').onclick = () => { track('rules_link', { rules: rulesLink().split('#')[1] || 'default' }); copyText(rulesLink(), $('copyRules')); };
   $('demo').onclick = () => start(DEMO);
   $('video').onclick = () => track('video_link');
   $('giri').onclick = () => start(GIRI);

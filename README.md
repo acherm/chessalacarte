@@ -270,3 +270,10 @@ the FR / EN switch in the header overrides this and is remembered in the browser
 `?lang=en` in the address forces a language (useful in a shared link). In French, moves are written
 with French piece letters (R D T F C). English is the source text in `src/ui.html`; the `FR` table
 maps each English string to its translation.
+
+## Sharing a set of rules
+
+"Copy a link to these rules" (Advanced options) gives an address that opens the page with the rules
+chosen there, e.g. `…/chessalacarte/#src=refill` for a hand of 7 cards, or `#src=refill&max=4&esc=card`.
+Keys: `max`, `deck`, `src`, `free`, `esc`, `win`, `chk`, `eva`, `all`, and `p1` for the opponent;
+values are those of the corresponding options. Add `?lang=fr` before the `#` to force French.
