@@ -277,3 +277,11 @@ maps each English string to its translation.
 chosen there, e.g. `…/chessalacarte/#src=refill` for a hand of 7 cards, or `#src=refill&max=4&esc=card`.
 Keys: `max`, `deck`, `src`, `free`, `esc`, `win`, `chk`, `eva`, `all`, and `p1` for the opponent;
 values are those of the corresponding options. Add `?lang=fr` before the `#` to force French.
+
+## Disclaimer
+
+Chess à la Carte is an independent, non-commercial fan project. UNO® is a registered trademark of
+Mattel, Inc.; this project is not affiliated with, sponsored by or endorsed by Mattel. "Uno" appears
+here only to describe the card mechanics the idea borrows (numbers, Skip, Reverse, +2, Wild). The
+page uses no Mattel artwork or logo. The idea comes from the video linked above, which is not part
+of this repository.

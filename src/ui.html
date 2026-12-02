@@ -19,6 +19,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; grid-tem
 h1 { font-size: 20px; margin: 0; letter-spacing: .02em; }
 header { max-width: 1120px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 header span { color: var(--muted); font-size: 13px; }
+footer { max-width: 1120px; margin: 0 auto; padding: 6px 16px 22px; display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
 header #langs { order: 3; margin-left: auto; display: flex; gap: 4px; }
 #langs button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
 #langs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -222,6 +223,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     </div>
   </section>
 </main>
+<footer><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/*__ENGINE__*/</script>
 <script>/*__AI__*/</script>
 <script>
@@ -333,6 +335,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "AI delay": "Délai de l'IA",
     "Copy a link to these rules": "Copier un lien vers ces règles",
     "A link that opens this page with the rules chosen here": "Un lien qui ouvre cette page avec les règles choisies ici",
+    "Source code on GitHub ↗": "Code source sur GitHub ↗",
+    "Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.": "Projet indépendant d'amateur, sans lien avec Mattel ni approuvé par Mattel. UNO est une marque de Mattel.",
     "Back to the default rules": "Revenir aux règles par défaut",
     "After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected here": "Après 3 : e4 Fc4 Dh5, les Noirs tirent un 4 et tentent e6 Df6 Dxf2 Dxe1, avec les règles choisies ici",
     "Try Giri's line": "Essayer la ligne de Giri",
@@ -963,6 +967,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   // a link that carries the chosen rules (and an AI opponent): index.html#src=refill&max=4
   const rulesLink = () => { const q = RULE_IDS.filter(id => !isDefault(id)).map(id => (id === 'deckSel' ? 'deck' : id) + '=' + $(id).value); if (['human', 'random', 'greedy'].includes($('p1').value)) q.push('p1=' + $('p1').value); return baseUrl() + (q.length ? '#' + q.join('&') : ''); };
   $('copyRules').onclick = () => { track('rules_link', { rules: rulesLink().split('#')[1] || 'default' }); copyText(rulesLink(), $('copyRules')); };
+  $('gh').onclick = () => track('github_link');
   $('demo').onclick = () => start(DEMO);
   $('video').onclick = () => track('video_link');
   $('giri').onclick = () => start(GIRI);
