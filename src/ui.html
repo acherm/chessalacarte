@@ -165,6 +165,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <div class="btns">
         <button class="b primary" id="new">New game</button>
         <button class="b" id="demo" title="Replays the game shown in the video (which uses number cards up to 4)">Replay the video game</button>
+        <a id="video" href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener" style="align-self:center;font-size:14px;white-space:nowrap">Watch the video ↗</a>
       </div>
       <div id="pending" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
       <details id="savedBox" style="margin-top:4px"><summary>Saved games <span id="savedN"></span></summary>
@@ -679,6 +680,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (!G.log.length) start(); else { $('pending').textContent = 'Changed settings apply to the next game — click "New game".'; }
   };
   $('demo').onclick = () => start(DEMO);
+  $('video').onclick = () => track('video_link');
   $('giri').onclick = () => start(GIRI);
   window.__chessalacarte = { get game() { return G; }, act }; // debugging / test hook
   // optional deep links: chessalacarte.html#demo , #giri , #p0=smart&p1=smart&deck=tame&speed=0
