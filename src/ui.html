@@ -19,6 +19,9 @@ main { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; grid-tem
 h1 { font-size: 20px; margin: 0; letter-spacing: .02em; }
 header { max-width: 1120px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 header span { color: var(--muted); font-size: 13px; }
+header #langs { order: 3; margin-left: auto; display: flex; gap: 4px; }
+#langs button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+#langs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
 .player { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid transparent; }
 .player.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -28,6 +31,7 @@ header span { color: var(--muted); font-size: 13px; }
 .player .tomove { background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
 #turn { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
 #turn .disc { width: 22px; height: 22px; }
+.card.none { text-align: center; }
 #turn small { font-size: 13px; font-weight: 400; color: var(--muted); }
 .player .kind { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .pool { display: flex; flex-wrap: wrap; gap: 2px; margin-left: auto; align-items: center; min-height: 34px; }
@@ -117,7 +121,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 </style>
 </head>
 <body>
-<header><h1>Chess à la Carte</h1><span>classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back</span></header>
+<header><h1>Chess à la Carte</h1><span id="langs" role="group" aria-label="Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></span><span>classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back</span></header>
 <main>
   <section id="boardsec">
     <div class="player" id="ptop"></div>
@@ -230,6 +234,277 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const NET = { peer: null, conn: null, code: null, host: false, status: 'off', info: '' };
   const AI_OPTS = { winNodes: 30000, riskLen: 3, riskNodes: 1200 };
 
+  // ---------- languages: English is the source text, FR maps each English string to French ----------
+  const FR = {
+    "classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back": "les échecs classiques, une carte par tour — les nombres donnent plusieurs coups à la suite, Inversion échange les camps, +2 fait revenir des pièces capturées",
+    "draw": "piocher",
+    "a card": "une carte",
+    "Draw a card": "Piocher une carte",
+    "no card yet": "pas encore de carte",
+    "Copy invitation link": "Copier le lien d'invitation",
+    "Send…": "Envoyer…",
+    "Create a game": "Créer une partie",
+    "or": "ou",
+    "Code received from your friend": "Code reçu de votre ami",
+    "CODE": "CODE",
+    "Join": "Rejoindre",
+    "Live play connects the two browsers directly (WebRTC). A public PeerJS server is used only to put you in touch, and a public relay if your networks require it. Both browsers hold the whole game, including the order of the cards.": "Le jeu en direct connecte les deux navigateurs directement (WebRTC). Un serveur PeerJS public sert uniquement à vous mettre en relation, et un relais public si vos réseaux l'exigent. Les deux navigateurs détiennent toute la partie, y compris l'ordre des cartes.",
+    "Link to this game": "Lien vers cette partie",
+    "Copy link": "Copier le lien",
+    "The link contains the whole game, including the order of the cards. Play with people you trust.": "Le lien contient toute la partie, y compris l'ordre des cartes. Jouez avec des personnes de confiance.",
+    "Play your turn, then send the link above to your friend.": "Jouez votre tour, puis envoyez le lien ci-dessus à votre ami.",
+    "Your friend opens it, plays, and sends you back a new link.": "Votre ami l'ouvre, joue, et vous renvoie un nouveau lien.",
+    "Open that new link (or paste it here) to continue. This page does not update by itself.": "Ouvrez ce nouveau lien (ou collez-le ici) pour continuer. Cette page ne se met pas à jour toute seule.",
+    "Paste a game link": "Coller un lien de partie",
+    "Paste the link you received": "Collez le lien reçu",
+    "Open": "Ouvrir",
+    "Game log": "Journal de la partie",
+    "Game": "Partie",
+    "Opponent": "Adversaire",
+    "Another person, same screen": "Une autre personne, même écran",
+    "A friend, live (with a code)": "Un ami, en direct (avec un code)",
+    "A friend, by link (turn by turn)": "Un ami, par lien (tour par tour)",
+    "Random AI (plays anything)": "IA aléatoire (joue n'importe quoi)",
+    "Greedy AI (grabs material)": "IA gloutonne (prend du matériel)",
+    "Smart AI (looks for mates)": "IA maligne (cherche les mats)",
+    "New game": "Nouvelle partie",
+    "Replays the game shown in the video (which uses number cards up to 4)": "Rejoue la partie montrée dans la vidéo (qui utilise des cartes nombre jusqu'à 4)",
+    "Replay the video game": "Rejouer la partie de la vidéo",
+    "Watch the video ↗": "Voir la vidéo ↗",
+    "Saved games": "Parties sauvegardées",
+    "Copy a link to the current game": "Copier un lien vers la partie en cours",
+    "Games are saved automatically in this browser only. A link carries a game to another device or person.": "Les parties sont sauvegardées automatiquement, dans ce navigateur uniquement. Un lien permet d'emporter une partie sur un autre appareil ou de la passer à quelqu'un.",
+    "Rules": "Règles",
+    "Ordinary chess, but each turn starts by drawing a card. The idea comes from": "Les échecs ordinaires, mais chaque tour commence par le tirage d'une carte. L'idée vient de",
+    "the video": "la vidéo",
+    "this game replays.": "que ce jeu permet de rejouer.",
+    "Number n": "Nombre n",
+    "(1 to 3;": "(1 à 3 ;",
+    "also has 4s, see Advanced options): play n chess moves in a row. Giving check ends your series.": "a aussi des 4, voir Options avancées) : jouez n coups d'échecs à la suite. Donner échec met fin à votre série.",
+    "Skip": "Passe",
+    ": you lose your turn.": " : vous perdez votre tour.",
+    "Reverse": "Inversion",
+    ": the two players swap colours (the board turns); the other player then moves the colour you had.": " : les deux joueurs échangent leurs couleurs (l'échiquier se retourne) ; l'autre joueur joue alors la couleur que vous aviez.",
+    ": instead of moving, put back up to 2 of your captured pieces on empty squares.": " : au lieu de jouer un coup, remettez jusqu'à 2 de vos pièces capturées sur des cases vides.",
+    "Kings are never captured: the game is won by checkmate. In check, a card that cannot answer it is void and you draw again.": "Les rois ne sont jamais capturés : on gagne par échec et mat. En échec, une carte qui ne permet pas d'y répondre est sans effet et vous repiochez.",
+    "\"P0\" and \"P1\" are the two people; colours can change hands.": "« J0 » et « J1 » sont les deux joueurs ; les couleurs peuvent changer de mains.",
+    "Advanced options": "Options avancées",
+    "By default the game follows": "Par défaut, le jeu suit",
+    ", except that number cards stop at 3 instead of 4 (with a 4, the first card can win the game by force). Each option is explained in RULES.md and AMBIGUITIES.md.": ", sauf que les cartes nombre s'arrêtent à 3 au lieu de 4 (avec un 4, la première carte peut gagner la partie de force). Chaque option est expliquée dans RULES.md et AMBIGUITIES.md (en anglais).",
+    "First player (P0)": "Premier joueur (J0)",
+    "Human": "Humain",
+    "Random AI": "IA aléatoire",
+    "Greedy AI": "IA gloutonne",
+    "Smart AI": "IA maligne",
+    "Highest number card": "Plus grande carte nombre",
+    "1 — one move per card": "1 — un coup par carte",
+    "3 — default": "3 — par défaut",
+    "4 — as in the video": "4 — comme dans la vidéo",
+    "9 — the full range": "9 — toute la gamme",
+    "Other cards": "Autres cartes",
+    "Skip, Reverse, +2": "Passe, Inversion, +2",
+    "Skip, Reverse, +2, and also 0, Wild, Wild +4": "Passe, Inversion, +2, et aussi 0, Joker, Joker +4",
+    "Weighted deck: mostly 1s, some 2s and 3s (ignores the highest number)": "Paquet pondéré : surtout des 1, quelques 2 et 3 (ignore la plus grande carte)",
+    "Cards": "Cartes",
+    "One card drawn from the pile each turn": "Une carte tirée de la pioche à chaque tour",
+    "Hand of 7: choose a card, then draw back to 7": "Main de 7 : choisissez une carte, puis complétez à 7",
+    "Hand of 7, matching rule: match colour or symbol": "Main de 7, règle du Uno : même couleur ou même symbole",
+    "Hand of 7, matching rule, emptying your hand also wins": "Main de 7, règle du Uno, vider sa main fait aussi gagner",
+    "Without a card": "Sans carte",
+    "Not allowed: a card every turn": "Interdit : une carte à chaque tour",
+    "Allowed: one classical move": "Autorisé : un coup classique",
+    "When checkmated": "En cas de mat",
+    "The game is over": "La partie est finie",
+    "Last chance: a card with 2+ moves or +2 may save the king": "Dernière chance : une carte de 2 coups ou plus, ou un +2, peut sauver le roi",
+    "Win by": "Victoire par",
+    "Checkmate (kings cannot be captured)": "Échec et mat (les rois ne peuvent pas être capturés)",
+    "Capturing the king (Giri's reading)": "Capture du roi (la lecture de Giri)",
+    "Check in a series": "Échec pendant une série",
+    "A check ends your series": "Un échec met fin à votre série",
+    "Only the last move may check": "Seul le dernier coup peut donner échec",
+    "Checks do not stop the series": "Les échecs n'arrêtent pas la série",
+    "Skip / +2 when in check": "Passe / +2 quand on est en échec",
+    "Card is void, draw again": "Carte sans effet, on repioche",
+    "You lose (\"card mate\")": "Vous perdez (« mat par la carte »)",
+    "Series length": "Longueur de la série",
+    "Must play all n moves": "Il faut jouer les n coups",
+    "May stop early (at least 1)": "On peut s'arrêter avant (au moins 1)",
+    "AI delay": "Délai de l'IA",
+    "Back to the default rules": "Revenir aux règles par défaut",
+    "After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected here": "Après 3 : e4 Fc4 Dh5, les Noirs tirent un 4 et tentent e6 Df6 Dxf2 Dxe1, avec les règles choisies ici",
+    "Try Giri's line": "Essayer la ligne de Giri",
+    "chess board": "échiquier",
+    "Language": "Langue",
+    "White": "Blancs",
+    "Black": "Noirs",
+    "Create a game or join one with a code (see above).": "Créez une partie ou rejoignez-en une avec un code (voir ci-dessus).",
+    "No game found with this code.": "Aucune partie trouvée avec ce code.",
+    "This code is taken, trying another.": "Ce code est déjà pris, essai d'un autre.",
+    "Network problem: cannot reach the connection server.": "Problème de réseau : serveur de connexion injoignable.",
+    "This browser does not support live play.": "Ce navigateur ne permet pas le jeu en direct.",
+    "Connection error{0}.": "Erreur de connexion{0}.",
+    "the network library did not load": "la bibliothèque réseau ne s'est pas chargée",
+    "the network library could not be loaded": "la bibliothèque réseau n'a pas pu être chargée",
+    "Live play is unavailable: {0}.": "Le jeu en direct est indisponible : {0}.",
+    "A code has 4 letters or digits.": "Un code comporte 4 lettres ou chiffres.",
+    "Could not connect. Check the code and that your friend still has the page open.": "Connexion impossible. Vérifiez le code et que votre ami a toujours la page ouverte.",
+    "Connected: you are playing live (code {0}).": "Connecté : vous jouez en direct (code {0}).",
+    "Connected: you are playing live.": "Connecté : vous jouez en direct.",
+    "Your friend is disconnected. They can come back with this code:": "Votre ami est déconnecté. Il peut revenir avec ce code :",
+    "Give this code to your friend and wait for them to join:": "Donnez ce code à votre ami et attendez qu'il vous rejoigne :",
+    "Connecting…": "Connexion…",
+    "Connection lost. Join again with the code to continue.": "Connexion perdue. Rejoignez à nouveau avec le code pour continuer.",
+    "Play live with a friend: one of you creates a game, the other joins with the code.": "Jouez en direct avec un ami : l'un crée une partie, l'autre la rejoint avec le code.",
+    "No saved game yet.": "Aucune partie sauvegardée pour l'instant.",
+    "human": "humain",
+    "friend by link": "ami par lien",
+    "friend, by link": "ami, par lien",
+    "friend, live": "ami, en direct",
+    "you": "vous",
+    "random AI": "IA aléatoire",
+    "greedy AI": "IA gloutonne",
+    "smart AI": "IA maligne",
+    "vs": "contre",
+    "turn {0}": "tour {0}",
+    "draw (result)": "nulle",
+    "P{0} won": "J{0} a gagné",
+    "Delete": "Supprimer",
+    "Delete this saved game": "Supprimer cette partie sauvegardée",
+    "This saved game cannot be read: {0}": "Cette partie sauvegardée est illisible : {0}",
+    "Link copied.": "Lien copié.",
+    "Copied": "Copié",
+    "Could not copy automatically: select the link and copy it.": "Copie automatique impossible : sélectionnez le lien et copiez-le.",
+    "Copy this link:": "Copiez ce lien :",
+    "This does not look like a game link.": "Cela ne ressemble pas à un lien de partie.",
+    "This link is older than the game saved here: showing the latest state.": "Ce lien est plus ancien que la partie sauvegardée ici : affichage du dernier état.",
+    "Could not open the game link: {0}": "Impossible d'ouvrir le lien de partie : {0}",
+    "{0} is not allowed here": "{0} n'est pas autorisé ici",
+    "Scripted line stops: {0} under the selected rules.": "La ligne préparée s'arrête : {0} avec les règles choisies.",
+    "Game over. Send the final link to your friend:": "Partie terminée. Envoyez le lien final à votre ami :",
+    "Your turn. The link to send appears when your turn is finished.": "À vous de jouer. Le lien à envoyer apparaît quand votre tour est terminé.",
+    "Your turn: you start. The link to send appears when your turn is finished.": "À vous de jouer : vous commencez. Le lien à envoyer apparaît quand votre tour est terminé.",
+    "Your friend sent this link before finishing their turn. Ask them to finish it and send the new link. (Link to this state:)": "Votre ami a envoyé ce lien avant d'avoir fini son tour. Demandez-lui de le finir et d'envoyer le nouveau lien. (Lien vers cet état :)",
+    "Your turn is played. Send this link to your friend:": "Votre tour est joué. Envoyez ce lien à votre ami :",
+    "Your friend starts. Send them this link if they do not have it:": "Votre ami commence. Envoyez-lui ce lien s'il ne l'a pas :",
+    "played their last card": "a joué sa dernière carte",
+    "checkmate": "échec et mat",
+    "the king was captured": "le roi a été capturé",
+    "in check with a card that cannot answer it": "en échec avec une carte qui ne permet pas d'y répondre",
+    "stalemate": "pat",
+    "turn limit reached": "limite de tours atteinte",
+    "Draw — {0}": "Nulle — {0}",
+    "P{0} wins — {1}": "J{0} gagne — {1}",
+    "Finished after {0} turns.": "Terminée après {0} tours.",
+    "{0} is checkmated — last chance: draw a card": "{0} est mat — dernière chance : piochez une carte",
+    "{0} is checkmated — last chance: play a saving card": "{0} est mat — dernière chance : jouez une carte qui sauve",
+    "A number of 2 or more, or a +2 that blocks, may save the king. Reverse, Skip and 1 do not.": "Un nombre de 2 ou plus, ou un +2 qui pare l'échec, peut sauver le roi. Inversion, Passe et 1 ne sauvent pas.",
+    "{0} to draw a card": "{0} : piocher une carte",
+    "Click the deck — or move a piece without a card (one move).": "Cliquez sur la pioche — ou déplacez une pièce sans carte (un coup).",
+    "Click the deck.": "Cliquez sur la pioche.",
+    "{0} to play a card": "{0} : jouer une carte",
+    "Click a card of your hand": "Cliquez sur une carte de votre main",
+    ", or move a piece without a card (one move, and you draw a card).": ", ou déplacez une pièce sans carte (un coup, et vous piochez une carte).",
+    ", or move a piece without a card (one move).": ", ou déplacez une pièce sans carte (un coup).",
+    " It must match the last card played: {0} or \"{1}\".": " Elle doit correspondre à la dernière carte jouée : {0} ou « {1} ».",
+    " You are in check: only cards that answer it.": " Vous êtes en échec : seules les cartes qui y répondent.",
+    "{0}: move {1} of {2}": "{0} : coup {1} sur {2}",
+    "Click a piece, then its destination.": "Cliquez sur une pièce, puis sur sa destination.",
+    " Your king must be out of check by the end of the series.": " Votre roi doit être sorti de l'échec à la fin de la série.",
+    " You are in check.": " Vous êtes en échec.",
+    "{0}: put back up to {1} captured piece": "{0} : remettre jusqu'à {1} pièce capturée",
+    "{0}: put back up to {1} captured pieces": "{0} : remettre jusqu'à {1} pièces capturées",
+    "Click a piece in your reserve, then an empty square — or finish.": "Cliquez sur une pièce de votre réserve, puis sur une case vide — ou terminez.",
+    "{0}: choose what the Wild card becomes": "{0} : choisir ce que devient le Joker",
+    "Waiting for your friend to play.": "En attente du coup de votre ami.",
+    "The game starts when your friend has joined.": "La partie commence quand votre ami a rejoint.",
+    "Not connected.": "Non connecté.",
+    "Replaying a scripted line…": "Relecture d'une ligne préparée…",
+    "White to play": "Aux Blancs de jouer",
+    "Black to play": "Aux Noirs de jouer",
+    "your friend": "votre ami",
+    "your turn": "à vous",
+    "pile": "pioche",
+    "draw<br>a card": "piocher<br>une carte",
+    "Draw a card instead of playing one": "Piocher une carte au lieu d'en jouer une",
+    "no card played yet": "aucune carte jouée",
+    "P{0} hand": "Main de J{0}",
+    "{0} cards": "{0} cartes",
+    "empty": "vide",
+    "pawn": "pion",
+    "knight": "cavalier",
+    "bishop": "fou",
+    "rook": "tour",
+    "queen": "dame",
+    "pawns": "pions",
+    "knights": "cavaliers",
+    "bishops": "fous",
+    "rooks": "tours",
+    "queens": "dames",
+    "Promote to {0}": "Promouvoir en {0}",
+    "{0} move": "{0} coup",
+    "{0} moves": "{0} coups",
+    "+2 pieces": "+2 pièces",
+    "+4 pieces": "+4 pièces",
+    "Wild": "Joker",
+    "No card: draw one, play one move": "Sans carte : piocher, puis jouer un coup",
+    "No card: play one move": "Sans carte : jouer un coup",
+    "No playable card: draw one": "Aucune carte jouable : piocher",
+    "Draw a card and pass": "Piocher une carte et passer",
+    "No card answers the check: replace my hand": "Aucune carte ne répond à l'échec : remplacer ma main",
+    "Finish (no more pieces)": "Terminer (plus de pièces)",
+    "Stop my series here": "Arrêter ma série ici",
+    "— colours swapped": "— couleurs échangées",
+    " in check: card void, draws again": " en échec : carte sans effet, repioche",
+    "red": "rouge",
+    "blue": "bleu",
+    "green": "vert",
+    "yellow": "jaune",
+    "WILD": "JOKER",
+    "reserve": "réserve",
+    "{0} captured {1}": "{1} : {0} en réserve",
+    "to play": "à jouer",
+    "Your move!": "À toi de jouer !",
+    "Join my game with code {0}": "Rejoins ma partie avec le code {0}",
+    "· {0} rule variant active": "· {0} variante de règle active",
+    "· {0} rule variants active": "· {0} variantes de règles actives",
+    "The player who created the game chooses the rules.": "C'est le joueur qui a créé la partie qui choisit les règles.",
+    "Changed settings apply to the next game — click \"New game\".": "Les réglages modifiés s'appliquent à la prochaine partie — cliquez sur « Nouvelle partie ».",
+    "This card cannot save the king.": "Cette carte ne peut pas sauver le roi.",
+    "P{0} in check with no playable card: draws one": "J{0} en échec sans carte jouable : pioche une carte",
+    "P{0} in check with a dead hand: replaces it": "J{0} en échec avec une main inutilisable : la remplace"
+  };
+  const LANG_KEY = 'chessalacarte.lang';
+  function pickLang() { // 1. ?lang=fr|en in the address  2. the choice made earlier with the FR/EN switch  3. the browser's preferred languages
+    const q = /[?&]lang=(fr|en)\b/.exec(location.search); if (q) return q[1];
+    try { const v = localStorage.getItem(LANG_KEY); if (v === 'fr' || v === 'en') return v; } catch (e) { /* no storage */ }
+    for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])) { const c = String(l).slice(0, 2).toLowerCase(); if (c === 'fr' || c === 'en') return c; }
+    return 'en';
+  }
+  let lang = pickLang();
+  const missing = new Set(); // English strings met in French mode without a translation (should stay empty)
+  function tr(s) { let o = s; if (lang === 'fr') { if (FR[s] !== undefined) o = FR[s]; else missing.add(s); } const a = arguments; return o.replace(/\{(\d)\}/g, (m, i) => a[Number(i) + 1]); }
+  const pn = i => (lang === 'fr' ? 'J' : 'P') + i;                                    // a person: P0/P1, J0/J1
+  const sanL = s => lang === 'fr' ? String(s).replace(/[KQRBN]/g, c => ({ K: 'R', Q: 'D', R: 'T', B: 'F', N: 'C' }[c])) : s; // piece letters
+  const cardL = k => lang === 'fr' ? ({ skip: 'passe', reverse: 'inversion', wild: 'joker', 'no card': 'sans carte', 'draws, passes': 'pioche, passe' }[k] || k) : k;
+  const noteL = l => { if (lang !== 'fr') return l.text; if (l.fr) return l.fr; const m = /^P(\d)( in check .*)$/.exec(l.text); return m ? tr('P{0}' + m[2], m[1]) : tr(l.text); };
+  // static text of the page: every text node and title/placeholder/aria-label is remembered in English and rewritten on a language change
+  const STATIC = [];
+  (function () {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { const k = n.nodeValue.trim(); if (k && /[A-Za-z]{2}/.test(k) && !n.parentNode.closest('script,style,h1,#langs')) STATIC.push({ node: n, src: n.nodeValue, key: k }); }
+    for (const el of document.body.querySelectorAll('[title],[placeholder],[aria-label]')) for (const at of ['title', 'placeholder', 'aria-label']) if (el.hasAttribute(at)) STATIC.push({ el, at, key: el.getAttribute(at) });
+  })();
+  function applyStatic() {
+    for (const x of STATIC) { const v = tr(x.key); if (x.node) x.node.nodeValue = x.src.replace(x.key, () => v); else x.el.setAttribute(x.at, v); }
+    document.documentElement.lang = lang;
+    for (const b of document.querySelectorAll('#langs button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  }
+  function setLang(l) {
+    lang = l; try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* not kept */ }
+    applyStatic(); $('pending').textContent = ''; $('copyMsg').textContent = ''; showCustom(); renderSaved(); if (G) render(); else renderLive();
+  }
+  applyStatic();
+
   function cfgFromForm() {
     const src = $('src').value;
     return { cardSource: src === 'pile' ? 'pile' : 'hand', handPolicy: src === 'pile' || src === 'refill' ? 'refill' : 'uno', unoWin: src === 'unowin', cardless: $('free').value, mateEscape: $('esc').value,
@@ -238,7 +513,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   function start(scriptSteps, loaded) { // loaded = { G, kinds } when resuming a saved or linked game
     clearTimeout(timer);
     if (live && !NET.host && !(loaded && loaded.net)) liveStop();              // a guest who starts something else leaves the session
-    if (!live && !loaded && !scriptSteps && $('p1').value === 'live') { $('pending').textContent = 'Create a game or join one with a code (see above).'; }
+    if (!live && !loaded && !scriptSteps && $('p1').value === 'live') { $('pending').textContent = tr('Create a game or join one with a code (see above).'); }
     if (loaded) { G = loaded.G; kinds = loaded.kinds; }
     else {
       G = E.newGame(scriptSteps ? Object.assign(cfgFromForm(), { cardSource: 'pile', maxNumber: Math.max(4, Number($('max').value)) }) : cfgFromForm());
@@ -265,13 +540,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
     { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] } };
   const makeCode = () => Array.from({ length: 4 }, () => CODE_ALPHABET[(Math.random() * CODE_ALPHABET.length) | 0]).join('');
-  const netError = e => ({ 'peer-unavailable': 'No game found with this code.', 'unavailable-id': 'This code is taken, trying another.', network: 'Network problem: cannot reach the connection server.', 'browser-incompatible': 'This browser does not support live play.' }[e && e.type] || 'Connection error' + (e && e.type ? ' (' + e.type + ')' : '') + '.');
+  const netError = e => { const k = { 'peer-unavailable': 'No game found with this code.', 'unavailable-id': 'This code is taken, trying another.', network: 'Network problem: cannot reach the connection server.', 'browser-incompatible': 'This browser does not support live play.' }[e && e.type]; return k ? tr(k) : tr('Connection error{0}.', e && e.type ? ' (' + e.type + ')' : ''); };
   function loadPeerJs() {
     return new Promise((res, rej) => {
       if (window.Peer) return res();
       const sc = document.createElement('script'); sc.src = 'vendor/peerjs.min.js';
-      sc.onload = () => window.Peer ? res() : rej(new Error('the network library did not load'));
-      sc.onerror = () => rej(new Error('the network library could not be loaded'));
+      sc.onload = () => window.Peer ? res() : rej(new Error(tr('the network library did not load')));
+      sc.onerror = () => rej(new Error(tr('the network library could not be loaded')));
       document.head.appendChild(sc);
     });
   }
@@ -303,7 +578,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     } catch (e) { if (NET.host) sendInit(); else netSend({ t: 'sync' }); } // the host's copy is the reference
   }
   async function liveHost(attempt) {
-    try { await loadPeerJs(); } catch (e) { live = false; return setLive('error', 'Live play is unavailable: ' + e.message + '.'); }
+    try { await loadPeerJs(); } catch (e) { live = false; return setLive('error', tr('Live play is unavailable: {0}.', e.message)); }
     if (!attempt) { liveStop(); live = true; NET.host = true; setLive('connecting'); }
     const code = makeCode(), p = new window.Peer(PEER_PREFIX + code, PEER_OPTS);
     NET.peer = p;
@@ -318,21 +593,21 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   async function liveJoin(raw) {
     const code = String(raw || '').trim().toUpperCase();
-    if (!/^[A-Z0-9]{4}$/.test(code)) return setLive('error', 'A code has 4 letters or digits.');
-    try { await loadPeerJs(); } catch (e) { return setLive('error', 'Live play is unavailable: ' + e.message + '.'); }
+    if (!/^[A-Z0-9]{4}$/.test(code)) return setLive('error', tr('A code has 4 letters or digits.'));
+    try { await loadPeerJs(); } catch (e) { return setLive('error', tr('Live play is unavailable: {0}.', e.message)); }
     liveStop(); live = true; NET.host = false; NET.code = code; setLive('connecting');
     const p = new window.Peer(PEER_OPTS); NET.peer = p;
     const fail = msg => { if (NET.peer === p && NET.status !== 'connected') { liveStop(); setLive('error', msg); } };
-    p.on('open', () => { if (NET.peer !== p) return; attach(p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' })); setTimeout(() => fail('Could not connect. Check the code and that your friend still has the page open.'), 15000); });
+    p.on('open', () => { if (NET.peer !== p) return; attach(p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' })); setTimeout(() => fail(tr('Could not connect. Check the code and that your friend still has the page open.')), 15000); });
     p.on('error', e => fail(netError(e)));
   }
   function renderLive() {
     const show = live || $('p1').value === 'live' || NET.status === 'error';
     $('live').hidden = !show; if (!show) return;
     const st = NET.status, hostWaiting = st === 'hosting';
-    $('liveMsg').textContent = st === 'connected' ? 'Connected: you are playing live' + (NET.host ? ' (code ' + NET.code + ').' : '.')
-      : hostWaiting ? (G && G.history.length ? 'Your friend is disconnected. They can come back with this code:' : 'Give this code to your friend and wait for them to join:')
-      : st === 'connecting' ? 'Connecting…' : st === 'lost' ? 'Connection lost. Join again with the code to continue.' : st === 'error' ? NET.info : 'Play live with a friend: one of you creates a game, the other joins with the code.';
+    $('liveMsg').textContent = st === 'connected' ? (NET.host ? tr('Connected: you are playing live (code {0}).', NET.code) : tr('Connected: you are playing live.'))
+      : hostWaiting ? (G && G.history.length ? tr('Your friend is disconnected. They can come back with this code:') : tr('Give this code to your friend and wait for them to join:'))
+      : st === 'connecting' ? tr('Connecting…') : st === 'lost' ? tr('Connection lost. Join again with the code to continue.') : st === 'error' ? NET.info : tr('Play live with a friend: one of you creates a game, the other joins with the code.');
     $('liveCode').hidden = !hostWaiting; $('liveCode').textContent = NET.code || '';
     $('liveInvite').hidden = !hostWaiting;
     $('liveStart').style.display = st === 'connected' || st === 'connecting' || hostWaiting ? 'none' : 'flex';
@@ -358,27 +633,28 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   function renderSaved() {
     const list = readSaved(), box = $('saved'); box.innerHTML = '';
     $('savedN').textContent = list.length ? '(' + list.length + ')' : '';
-    if (!list.length) box.textContent = 'No saved game yet.';
-    const label = k => ({ human: 'human', remote: 'friend by link', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[k] || k);
+    if (!list.length) box.textContent = tr('No saved game yet.');
+    const label = k => tr({ human: 'human', remote: 'friend by link', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[k] || k);
+    const overL = o => { const m = /^P(\d) won$/.exec(o); return m ? tr('P{0} won', m[1]) : o === 'draw' ? tr('draw (result)').replace(' (result)', '') : o; };
     for (const x of list) {
       const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px dotted var(--line)';
       const txt = document.createElement('span'); txt.style.flex = '1';
-      txt.textContent = new Date(x.t).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + label(x.kinds[0]) + ' vs ' + label(x.kinds[1]) + ' · ' + (x.over || 'turn ' + (x.turn + 1));
-      const open = document.createElement('button'); open.className = 'b'; open.textContent = 'Open';
-      open.onclick = () => { try { start(null, { G: E.deserialize(x.code), kinds: x.kinds }); } catch (e) { $('pending').textContent = 'This saved game cannot be read: ' + e.message; } };
-      const del = document.createElement('button'); del.className = 'b'; del.textContent = 'Delete'; del.setAttribute('aria-label', 'Delete this saved game');
+      txt.textContent = new Date(x.t).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + label(x.kinds[0]) + ' ' + tr('vs') + ' ' + label(x.kinds[1]) + ' · ' + (x.over ? overL(x.over) : tr('turn {0}', x.turn + 1));
+      const open = document.createElement('button'); open.className = 'b'; open.textContent = tr('Open');
+      open.onclick = () => { try { start(null, { G: E.deserialize(x.code), kinds: x.kinds }); } catch (e) { $('pending').textContent = tr('This saved game cannot be read: {0}', e.message); } };
+      const del = document.createElement('button'); del.className = 'b'; del.textContent = tr('Delete'); del.setAttribute('aria-label', tr('Delete this saved game'));
       del.onclick = () => { writeSaved(readSaved().filter(y => y.id !== x.id)); renderSaved(); };
       row.append(txt, open, del); box.appendChild(row);
     }
   }
   function copyText(text, btn) {
-    const say = (msg) => { const m = $('copyMsg'); if (m) m.textContent = msg; const old = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = msg === 'Link copied.' ? 'Copied' : old; setTimeout(() => { btn.textContent = old; }, 1500); };
+    const say = (key) => { const m = $('copyMsg'); if (m) m.textContent = tr(key); if (key === 'Link copied.' && btn.firstChild) { btn.firstChild.nodeValue = tr('Copied'); setTimeout(applyStatic, 1500); } }; // applyStatic puts the button's label back
     const fallback = () => { // works without the clipboard API (plain http, older phones) and when the link field is hidden
       const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
       document.body.appendChild(t); t.focus(); t.select(); t.setSelectionRange(0, text.length);
       let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
       document.body.removeChild(t);
-      if (ok) say('Link copied.'); else { say('Could not copy automatically: select the link and copy it.'); const i = $('shareLink'); if (!$('share').hidden) { i.focus(); i.select(); i.setSelectionRange(0, i.value.length); } else window.prompt('Copy this link:', text); }
+      if (ok) say('Link copied.'); else { say('Could not copy automatically: select the link and copy it.'); const i = $('shareLink'); if (!$('share').hidden) { i.focus(); i.select(); i.setSelectionRange(0, i.value.length); } else window.prompt(tr('Copy this link:'), text); }
     };
     if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) navigator.clipboard.writeText(text).then(() => say('Link copied.'), fallback);
     else fallback();
@@ -386,7 +662,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   /** A pasted link (or just its #g=... part): open it. */
   function openPasted(text) {
     const L = parseLink(text);
-    if (!L) { $('pending').textContent = 'This does not look like a game link.'; return; }
+    if (!L) { $('pending').textContent = tr('This does not look like a game link.'); return; }
     const hash = '#g=' + L.code + (L.as === null ? '' : '.' + L.as);
     if (location.hash === hash) openLink(); else location.hash = hash; // the hashchange handler opens it
   }
@@ -400,11 +676,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       const k = as ? (as[1] === '0' ? ['human', 'remote'] : ['remote', 'human']) : ['human', 'human'];
       if (as) { // do not go back in time if this browser already holds a later state of the same game
         const mine = readSaved().find(x => x.id === g.seed + 'r' + as[1]);
-        if (mine) { const h = E.deserialize(mine.code); if (h.history.length > g.history.length && h.history.slice(0, g.history.length).join(' ') === g.history.join(' ')) { g = h; note = 'This link is older than the game saved here: showing the latest state.'; } }
+        if (mine) { const h = E.deserialize(mine.code); if (h.history.length > g.history.length && h.history.slice(0, g.history.length).join(' ') === g.history.join(' ')) { g = h; note = tr('This link is older than the game saved here: showing the latest state.'); } }
       }
       start(null, { G: g, kinds: k }); save();
       $('pending').textContent = note;
-    } catch (e) { start(); $('pending').textContent = 'Could not open the game link: ' + e.message; }
+    } catch (e) { start(); $('pending').textContent = tr('Could not open the game link: {0}', e.message); }
     return true;
   }
 
@@ -425,7 +701,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     E.apply(G, a);
     if (live && !fromNet) netSend({ t: 'act', n: G.history.length - 1, a: G.history[G.history.length - 1] });
     sel = null; promo = null;
-    if (G.history.length === 1) track('game_start', { mode: modeName(), max_number: String(G.cfg.maxNumber || 4), custom_rules: $('custom').textContent ? 'yes' : 'no' });
+    if (G.history.length === 1) track('game_start', { mode: modeName(), max_number: String(G.cfg.maxNumber || 4), custom_rules: $('custom').textContent ? 'yes' : 'no', lang });
     if (G.result) track('game_over', { mode: modeName(), reason: G.result.reason, turns: G.turn, winner: G.result.winner === null ? 'draw' : (kinds[G.result.winner] === 'human' ? (remote ? 'me' : 'human') : remote ? 'friend' : 'ai') });
     save();
     render(); tick();
@@ -443,9 +719,10 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (s === undefined) { script = null; render(); tick(); return; }
     try {
       if (s.card) act({ t: 'draw', card: s.card });
-      else { const a = E.actions(G).find(x => x.san && E.stripSan(x.san) === E.stripSan(s)); if (!a) throw new Error(s + ' is not allowed here'); act(a); }
+      else { const a = E.actions(G).find(x => x.san && E.stripSan(x.san) === E.stripSan(s)); if (!a) { const er = new Error(s + ' is not allowed here'); er.san = s; throw er; } act(a); }
     } catch (e) {
-      G.log.push({ type: 'note', text: 'Scripted line stops: ' + e.message + ' under the selected rules.' });
+      const both = l => { const keep = lang; lang = l; const why = e.san ? tr('{0} is not allowed here', sanL(e.san)) : e.message, out = tr('Scripted line stops: {0} under the selected rules.', why); lang = keep; return out; };
+      G.log.push({ type: 'note', text: both('en'), fr: both('fr') });
       script = null; render(); tick();
     }
   }
@@ -493,47 +770,47 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       const cards = G.log.filter(l => l.type === 'card'), lastWho = cards.length ? cards[cards.length - 1].who : -1;
       // a link is offered only when it is the friend's turn to act (never in the middle of my own turn)
       let msg, showLink = true;
-      if (G.result) msg = 'Game over. Send the final link to your friend:';
-      else if (mine) { msg = cards.length || me === 1 ? 'Your turn. The link to send appears when your turn is finished.' : 'Your turn: you start. The link to send appears when your turn is finished.'; showLink = false; }
-      else if (!atTurnStart) msg = 'Your friend sent this link before finishing their turn. Ask them to finish it and send the new link. (Link to this state:)';
-      else if (lastWho === me) msg = 'Your turn is played. Send this link to your friend:';
-      else msg = 'Your friend starts. Send them this link if they do not have it:';
+      if (G.result) msg = tr('Game over. Send the final link to your friend:');
+      else if (mine) { msg = cards.length || me === 1 ? tr('Your turn. The link to send appears when your turn is finished.') : tr('Your turn: you start. The link to send appears when your turn is finished.'); showLink = false; }
+      else if (!atTurnStart) msg = tr('Your friend sent this link before finishing their turn. Ask them to finish it and send the new link. (Link to this state:)');
+      else if (lastWho === me) msg = tr('Your turn is played. Send this link to your friend:');
+      else msg = tr('Your friend starts. Send them this link if they do not have it:');
       $('shareMsg').textContent = msg;
       $('shareRow').style.display = showLink ? 'flex' : 'none'; $('shareNote').hidden = !showLink;
       if (!showLink) $('copyMsg').textContent = '';
       $('shareLink').value = linkFor(E.serialize(G), 1 - me);
     }
     // status
-    const who = 'P' + E.actor(G) + ' (' + CNAME[color] + ')';
+    const who = pn(E.actor(G)) + ' (' + tr(CNAME[color]) + ')';
     const st = $('status'); st.className = '';
     let hint = '';
     if (G.result) {
       st.className = 'over';
       const why = { uno: 'played their last card', checkmate: 'checkmate', 'king-capture': 'the king was captured', 'card-mate': 'in check with a card that cannot answer it', stalemate: 'stalemate', 'turn-limit': 'turn limit reached' }[G.result.reason];
-      st.textContent = G.result.winner === null ? 'Draw — ' + why : 'P' + G.result.winner + ' wins — ' + why;
-      hint = 'Finished after ' + G.turn + ' turns.';
+      st.textContent = G.result.winner === null ? tr('Draw — {0}', tr(why)) : tr('P{0} wins — {1}', G.result.winner, tr(why));
+      hint = tr('Finished after {0} turns.', G.turn);
     } else if (G.mated && (G.phase === 'draw' || G.phase === 'choose')) {
-      st.textContent = who + ' is checkmated — last chance: ' + (G.phase === 'draw' ? 'draw a card' : 'play a saving card');
-      hint = human ? 'A number of 2 or more, or a +2 that blocks, may save the king. Reverse, Skip and 1 do not.' : '';
-    } else if (G.phase === 'draw') { st.textContent = who + ' to draw a card'; hint = human ? (free.length ? 'Click the deck — or move a piece without a card (one move).' : 'Click the deck.') : ''; }
+      st.textContent = tr(G.phase === 'draw' ? '{0} is checkmated — last chance: draw a card' : '{0} is checkmated — last chance: play a saving card', who);
+      hint = human ? tr('A number of 2 or more, or a +2 that blocks, may save the king. Reverse, Skip and 1 do not.') : '';
+    } else if (G.phase === 'draw') { st.textContent = tr('{0} to draw a card', who); hint = human ? tr(free.length ? 'Click the deck — or move a piece without a card (one move).' : 'Click the deck.') : ''; }
     else if (G.phase === 'choose') {
-      st.textContent = who + ' to play a card';
+      st.textContent = tr('{0} to play a card', who);
       const top = G.top, uno = G.cfg.handPolicy === 'uno';
-      hint = human ? 'Click a card of your hand' + (free.length ? ', or move a piece without a card (one move' + (uno ? ', and you draw a card' : '') + ').' : '.') + (uno && top && top.c >= 0 ? ' It must match the last card played: ' + COLOURS[top.c] + ' or "' + top.k + '".' : '') + (cm && E.inCheck(G.pos, color) ? ' You are in check: only cards that answer it.' : '') : '';
+      hint = human ? tr('Click a card of your hand') + (free.length ? tr(uno ? ', or move a piece without a card (one move, and you draw a card).' : ', or move a piece without a card (one move).') : '.') + (uno && top && top.c >= 0 ? tr(' It must match the last card played: {0} or "{1}".', tr(COLOURS[top.c]), cardL(top.k)) : '') + (cm && E.inCheck(G.pos, color) ? tr(' You are in check: only cards that answer it.') : '') : '';
     }
-    else if (G.phase === 'series') { st.textContent = who + ': move ' + (G.idx + 1) + ' of ' + G.n; hint = human ? 'Click a piece, then its destination.' + (G.rescue && E.inCheck(G.pos, color) ? ' Your king must be out of check by the end of the series.' : cm && E.inCheck(G.pos, color) ? ' You are in check.' : '') : ''; }
-    else if (G.phase === 'drop') { st.textContent = who + ': put back up to ' + G.left + ' captured piece' + (G.left > 1 ? 's' : ''); hint = human ? 'Click a piece in your reserve, then an empty square — or finish.' : ''; }
-    else if (G.phase === 'wild') { st.textContent = who + ': choose what the Wild card becomes'; }
-    if (remote && !G.result && E.actor(G) !== me) hint = 'Waiting for your friend to play.';
-    if (live && NET.status !== 'connected' && !G.result) hint = NET.status === 'hosting' ? 'The game starts when your friend has joined.' : 'Not connected.';
-    if (script && !G.result) hint = 'Replaying a scripted line…';
+    else if (G.phase === 'series') { st.textContent = tr('{0}: move {1} of {2}', who, G.idx + 1, G.n); hint = human ? tr('Click a piece, then its destination.') + (G.rescue && E.inCheck(G.pos, color) ? tr(' Your king must be out of check by the end of the series.') : cm && E.inCheck(G.pos, color) ? tr(' You are in check.') : '') : ''; }
+    else if (G.phase === 'drop') { st.textContent = tr(G.left > 1 ? '{0}: put back up to {1} captured pieces' : '{0}: put back up to {1} captured piece', who, G.left); hint = human ? tr('Click a piece in your reserve, then an empty square — or finish.') : ''; }
+    else if (G.phase === 'wild') { st.textContent = tr('{0}: choose what the Wild card becomes', who); }
+    if (remote && !G.result && E.actor(G) !== me) hint = tr('Waiting for your friend to play.');
+    if (live && NET.status !== 'connected' && !G.result) hint = tr(NET.status === 'hosting' ? 'The game starts when your friend has joined.' : 'Not connected.');
+    if (script && !G.result) hint = tr('Replaying a scripted line…');
     const tb = $('turn'); tb.innerHTML = ''; tb.style.display = G.result ? 'none' : 'flex';
     if (!G.result) {
       const a = E.actor(G), d = document.createElement('span'); d.className = 'disc ' + (color ? 'b' : 'w');
-      const t = document.createElement('span'); t.textContent = CNAME[color] + ' to play';
+      const t = document.createElement('span'); t.textContent = tr(color ? 'Black to play' : 'White to play');
       const s2 = document.createElement('small');
-      s2.textContent = kinds[a] !== 'human' ? '— ' + { remote: 'your friend', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[kinds[a]]
-        : (kinds[1 - a] !== 'human' || live) ? '— your turn' : '— P' + a;
+      s2.textContent = '— ' + (kinds[a] !== 'human' ? tr({ remote: 'your friend', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[kinds[a]])
+        : (kinds[1 - a] !== 'human' || live) ? tr('your turn') : pn(a));
       tb.append(d, t, s2);
     }
     $('hint').textContent = hint;
@@ -541,26 +818,26 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     const deck = $('deck'), handMode = G.cfg.cardSource === 'hand';
     const canPile = human && (G.phase === 'draw' || (G.phase === 'choose' && acts.some(a => a.t === 'take')));
     deck.classList.toggle('can', canPile); deck.disabled = !canPile;
-    deck.innerHTML = handMode ? 'pile<br>' + G.deck.length : 'draw<br>a card';
-    deck.title = handMode ? 'Draw a card instead of playing one' : 'Draw a card';
+    deck.innerHTML = handMode ? tr('pile') + '<br>' + G.deck.length : tr('draw<br>a card');
+    deck.title = tr(handMode ? 'Draw a card instead of playing one' : 'Draw a card');
     const cd = $('card'), shown = handMode ? G.top : (G.card ? { k: G.card, c: -2 } : null);
-    if (!shown) { cd.className = 'card none'; cd.textContent = handMode ? 'no card played yet' : 'no card yet'; cd.title = ''; }
+    if (!shown) { cd.className = 'card none'; cd.textContent = tr(handMode ? 'no card played yet' : 'no card yet'); cd.title = ''; }
     else paintCard(cd, shown, '');
     // hands
     const hands = $('hands'); hands.innerHTML = '';
     if (handMode) for (const person of [1 - me, me]) {
       const row = document.createElement('div'); row.className = 'hand';
-      const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = 'P' + person + ' hand'; row.appendChild(lbl);
+      const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = tr('P{0} hand', person); row.appendChild(lbl);
       const mine = !G.result && human && E.actor(G) === person && G.phase === 'choose';
       const faceUp = G.result || (kinds[person] === 'human' && (kinds[1 - person] !== 'human' || E.actor(G) === person));
-      if (!faceUp) { const n = document.createElement('span'); n.className = 'card small back'; n.textContent = G.hands[person].length; n.title = G.hands[person].length + ' cards'; row.appendChild(n); }
+      if (!faceUp) { const n = document.createElement('span'); n.className = 'card small back'; n.textContent = G.hands[person].length; n.title = tr('{0} cards', G.hands[person].length); row.appendChild(n); }
       else G.hands[person].forEach((c, i) => {
         const b = document.createElement('button'); paintCard(b, c, 'small ');
         const ok = mine && acts.some(a => a.t === 'play' && a.card.k === c.k && a.card.c === c.c);
         b.disabled = !ok; b.dataset.card = c.k; if (ok) b.onclick = () => act({ t: 'play', i });
         row.appendChild(b);
       });
-      if (!G.hands[person].length) { const n = document.createElement('span'); n.className = 'lbl'; n.textContent = 'empty'; row.appendChild(n); }
+      if (!G.hands[person].length) { const n = document.createElement('span'); n.className = 'lbl'; n.textContent = tr('empty'); row.appendChild(n); }
       hands.appendChild(row);
     }
     const pips = $('pips'); pips.innerHTML = '';
@@ -569,15 +846,15 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     const ch = $('choices'); ch.innerHTML = '';
     const btn = (label, fn, primary) => { const b = document.createElement('button'); b.className = 'b' + (primary ? ' primary' : ''); b.textContent = label; b.onclick = fn; ch.appendChild(b); };
     if (human) {
-      if (promo) for (const a of promo) btn('Promote to ' + ['', '', 'knight', 'bishop', 'rook', 'queen'][E.mPromo(a.m)], () => act(a));
-      else if (G.phase === 'wild') for (const a of acts) btn(E.isNumber(a.as) ? a.as + ' move' + (a.as === '1' ? '' : 's') : a.as === '+2' ? '+2 pieces' : a.as[0].toUpperCase() + a.as.slice(1), () => act(a));
+      if (promo) for (const a of promo) btn(tr('Promote to {0}', tr(['', '', 'knight', 'bishop', 'rook', 'queen'][E.mPromo(a.m)])), () => act(a));
+      else if (G.phase === 'wild') for (const a of acts) btn(E.isNumber(a.as) ? tr(a.as === '1' ? '{0} move' : '{0} moves', a.as) : a.as === '+2' || a.as === '+4' ? tr(a.as + ' pieces') : tr(a.as[0].toUpperCase() + a.as.slice(1)), () => act(a));
       else if (G.phase === 'draw' || G.phase === 'choose') {
         const uno = handMode && G.cfg.handPolicy === 'uno';
-        if (acts.some(a => a.t === 'nocard')) btn(uno ? 'No card: draw one, play one move' : 'No card: play one move', () => act({ t: 'nocard' }));
-        if (acts.some(a => a.t === 'take')) btn(cm && E.inCheck(G.pos, color) ? 'No playable card: draw one' : 'Draw a card and pass', () => act({ t: 'take' }));
-        if (acts.some(a => a.t === 'mulligan')) btn('No card answers the check: replace my hand', () => act({ t: 'mulligan' }), true);
+        if (acts.some(a => a.t === 'nocard')) btn(tr(uno ? 'No card: draw one, play one move' : 'No card: play one move'), () => act({ t: 'nocard' }));
+        if (acts.some(a => a.t === 'take')) btn(tr(cm && E.inCheck(G.pos, color) ? 'No playable card: draw one' : 'Draw a card and pass'), () => act({ t: 'take' }));
+        if (acts.some(a => a.t === 'mulligan')) btn(tr('No card answers the check: replace my hand'), () => act({ t: 'mulligan' }), true);
       }
-      else { const end = acts.find(a => a.t === 'end'); if (end) btn(G.phase === 'drop' ? 'Finish (no more pieces)' : 'Stop my series here', () => act(end), true); }
+      else { const end = acts.find(a => a.t === 'end'); if (end) btn(tr(G.phase === 'drop' ? 'Finish (no more pieces)' : 'Stop my series here'), () => act(end), true); }
     }
     // log
     const log = $('log'); log.innerHTML = '';
@@ -585,13 +862,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     for (const l of G.log) {
       if (l.type === 'card') {
         line = document.createElement('div'); t++;
-        line.innerHTML = '<span class="t">' + t + '.</span> P' + l.who + ' ' + CNAME[l.color] + ' <span class="cd">[' + l.card + ']</span> ';
+        line.innerHTML = '<span class="t">' + t + '.</span> ' + pn(l.who) + ' ' + tr(CNAME[l.color]) + ' <span class="cd">[' + cardL(l.card) + ']</span> ';
         log.appendChild(line);
-        if (l.card === 'reverse') line.append('— colours swapped');
-      } else if (l.type === 'move' || l.type === 'drop') line.append(' ' + l.san);
-      else if (l.type === 'wild') line.append(' → ' + l.as + ' ');
-      else if (l.type === 'redraw') { const s = document.createElement('span'); s.className = 'note'; s.textContent = ' in check: card void, draws again'; line.appendChild(s); }
-      else if (l.type === 'note') { const d = document.createElement('div'); d.className = 'note'; d.textContent = l.text; log.appendChild(d); }
+        if (l.card === 'reverse') line.append(tr('— colours swapped'));
+      } else if (l.type === 'move' || l.type === 'drop') line.append(' ' + sanL(l.san));
+      else if (l.type === 'wild') line.append(' → ' + cardL(l.as) + ' ');
+      else if (l.type === 'redraw') { const s = document.createElement('span'); s.className = 'note'; s.textContent = tr(' in check: card void, draws again'); line.appendChild(s); }
+      else if (l.type === 'note') { const d = document.createElement('div'); d.className = 'note'; d.textContent = noteL(l); log.appendChild(d); }
       else if (l.type === 'result') { const d = document.createElement('div'); d.className = 'res'; d.textContent = $('status').textContent; log.appendChild(d); }
     }
     log.scrollTop = log.scrollHeight;
@@ -601,25 +878,25 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     const k = card.k, c = card.c === -2 ? (E.isNumber(k) ? (Number(k) + 3) % 4 : -3) : card.c;
     const special = k === 'skip' ? 'skip' : k === 'reverse' ? 'reverse' : k === 'wild' || k === '+4' ? 'wild' : 'plus';
     el.className = 'card ' + extra + (c >= 0 ? 'c' + ((c + 1) % 4) : special);
-    el.textContent = k === 'skip' ? String.fromCharCode(0x2298) : k === 'reverse' ? String.fromCharCode(0x21C4) : k === 'wild' ? 'WILD' : k;
-    el.title = (c >= 0 && card.c !== -2 ? COLOURS[c] + ' ' : '') + k;
+    el.textContent = k === 'skip' ? String.fromCharCode(0x2298) : k === 'reverse' ? String.fromCharCode(0x21C4) : k === 'wild' ? tr('WILD') : k;
+    el.title = cardL(k) + (c >= 0 && card.c !== -2 ? ' (' + tr(COLOURS[c]) + ')' : '');
   }
   function renderPlayer(el, seat, human, acts) {
     // seat 0 = bottom = P0, seat 1 = top = P1
     const person = seat, color = G.whiteHolder === person ? 0 : 1, active = !G.result && E.actor(G) === person;
     el.className = 'player' + (active ? ' active' : '');
     el.innerHTML = '';
-    const who = document.createElement('span'); who.className = 'who'; who.textContent = 'P' + person + ' · ' + CNAME[color];
-    const kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = { remote: 'friend, by link', human: remote ? 'you' : 'human', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[kinds[person]];
+    const who = document.createElement('span'); who.className = 'who'; who.textContent = pn(person) + ' · ' + tr(CNAME[color]);
+    const kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = tr({ remote: live ? 'friend, live' : 'friend, by link', human: remote ? 'you' : 'human', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[kinds[person]]);
     const pool = document.createElement('span'); pool.className = 'pool';
-    const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = 'reserve'; pool.appendChild(lbl);
+    const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = tr('reserve'); pool.appendChild(lbl);
     const canDrop = human && active && G.phase === 'drop';
     for (let t = 5; t >= 1; t--) {
       const n = G.pos.pool[color][t];
       if (!n) continue;
       const b = document.createElement('button');
       b.innerHTML = '<span class="pc ' + (color ? 'b' : 'w') + '">' + GLYPH[t] + '</span>' + (n > 1 ? '<sup>' + n + '</sup>' : '');
-      b.title = n + ' captured ' + ['', 'pawn', 'knight', 'bishop', 'rook', 'queen'][t] + (n > 1 ? 's' : '');
+      b.title = tr('{0} captured {1}', n, tr(['', 'pawn', 'knight', 'bishop', 'rook', 'queen'][t] + (n > 1 ? 's' : '')));
       b.dataset.piece = E.LETTER[t];
       const usable = canDrop && acts.some(a => a.t === 'drop' && a.type === t);
       if (usable) { b.classList.add('can'); b.onclick = () => { sel = { pool: t }; render(); }; } else b.disabled = !canDrop;
@@ -628,7 +905,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     }
     const disc = document.createElement('span'); disc.className = 'disc ' + (color ? 'b' : 'w'); el.append(disc);
     el.append(who, kind);
-    if (active) { const tm = document.createElement('span'); tm.className = 'tomove'; tm.textContent = 'to play'; el.append(tm); }
+    if (active) { const tm = document.createElement('span'); tm.className = 'tomove'; tm.textContent = tr('to play'); el.append(tm); }
     el.append(pool);
   }
   function onSquare(s, targets) {
@@ -653,7 +930,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   };
   $('new').onclick = () => start();
   $('copy').onclick = () => copyText($('shareLink').value, $('copy'));
-  if (navigator.share) { $('send').hidden = false; $('send').onclick = () => navigator.share({ title: document.title, text: 'Your move!', url: $('shareLink').value }).catch(() => {}); }
+  if (navigator.share) { $('send').hidden = false; $('send').onclick = () => navigator.share({ title: document.title, text: tr('Your move!'), url: $('shareLink').value }).catch(() => {}); }
   $('shareLink').onfocus = () => { const i = $('shareLink'); i.select(); i.setSelectionRange(0, i.value.length); };
   document.querySelectorAll('.paste').forEach(row => {
     const inp = row.querySelector('.pasteIn'), go = () => { openPasted(inp.value.trim()); inp.value = ''; };
@@ -664,7 +941,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const RULE_IDS = ['max', 'deckSel', 'src', 'free', 'esc', 'win', 'chk', 'eva', 'all'];
   const isDefault = id => $(id).options[$(id).selectedIndex].defaultSelected || ($(id).selectedIndex === 0 && !Array.from($(id).options).some(o => o.defaultSelected));
   const toDefault = id => { const o = Array.from($(id).options); $(id).selectedIndex = Math.max(0, o.findIndex(x => x.defaultSelected)); };
-  const showCustom = () => { const n = RULE_IDS.filter(id => !isDefault(id)).length; $('custom').textContent = n ? '· ' + n + ' rule variant' + (n > 1 ? 's' : '') + ' active' : ''; };
+  const showCustom = () => { const n = RULE_IDS.filter(id => !isDefault(id)).length; $('custom').textContent = n ? tr(n > 1 ? '· {0} rule variants active' : '· {0} rule variant active', n) : ''; };
   $('reset').onclick = () => { for (const id of RULE_IDS) toDefault(id); $('p0').value = 'human'; showCustom(); start(); };
   // a changed setting takes effect at once if the game has not started, otherwise at the next game
   $('liveHost').onclick = () => liveHost();
@@ -672,17 +949,18 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   $('liveIn').onkeydown = e => { if (e.key === 'Enter') liveJoin($('liveIn').value); };
   const inviteLink = () => baseUrl() + '#join=' + NET.code;
   $('liveCopy').onclick = () => copyText(inviteLink(), $('liveCopy'));
-  if (navigator.share) { $('liveSend').hidden = false; $('liveSend').onclick = () => navigator.share({ title: document.title, text: 'Join my game with code ' + NET.code, url: inviteLink() }).catch(() => {}); }
+  if (navigator.share) { $('liveSend').hidden = false; $('liveSend').onclick = () => navigator.share({ title: document.title, text: tr('Join my game with code {0}', NET.code), url: inviteLink() }).catch(() => {}); }
   for (const id of ['p0', 'p1', 'max', 'deckSel', 'src', 'free', 'esc', 'win', 'chk', 'eva', 'all']) $(id).onchange = () => {
     showCustom();
     if (id === 'p1') { if (live && $('p1').value !== 'live') liveStop(); if ($('p1').value === 'live' && !live) { $('pending').textContent = ''; return renderLive(); } }
-    if (live && !NET.host) { $('pending').textContent = 'The player who created the game chooses the rules.'; return; }
-    if (!G.log.length) start(); else { $('pending').textContent = 'Changed settings apply to the next game — click "New game".'; }
+    if (live && !NET.host) { $('pending').textContent = tr('The player who created the game chooses the rules.'); return; }
+    if (!G.log.length) start(); else { $('pending').textContent = tr('Changed settings apply to the next game — click "New game".'); }
   };
+  for (const b of document.querySelectorAll('#langs button')) b.onclick = () => setLang(b.dataset.lang);
   $('demo').onclick = () => start(DEMO);
   $('video').onclick = () => track('video_link');
   $('giri').onclick = () => start(GIRI);
-  window.__chessalacarte = { get game() { return G; }, act }; // debugging / test hook
+  window.__chessalacarte = { get game() { return G; }, act, setLang, missing, get lang() { return lang; } }; // debugging / test hook
   // optional deep links: chessalacarte.html#demo , #giri , #p0=smart&p1=smart&deck=tame&speed=0
   const h = location.hash.slice(1);
   for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }

@@ -262,3 +262,11 @@ each turn and "whoever delivers mate wins", where Reverse and Skip get their Uno
   budget); otherwise beam search over the series, scoring final positions by material, hanging pieces
   and the probability that the opponent's next card gives a forced win. Looks for one- and two-drop
   mates on +2. Picks Reverse on a Wild when far behind.
+
+## Languages
+
+The page is in English and French. French is chosen when the browser's preferred language is French;
+the FR / EN switch in the header overrides this and is remembered in the browser, and `?lang=fr` or
+`?lang=en` in the address forces a language (useful in a shared link). In French, moves are written
+with French piece letters (R D T F C). English is the source text in `src/ui.html`; the `FR` table
+maps each English string to its translation.
