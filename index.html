@@ -1332,7 +1332,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
 
   // ---------- usage statistics (Google Analytics 4). Nothing is loaded or sent while GA_ID is empty. ----------
-  const GA_ID = ''; // e.g. 'G-XXXXXXXXXX'
+  const GA_ID = 'G-JDM5S2G7G9'; // e.g. 'G-XXXXXXXXXX'
   function track(name, params) { try { if (window.gtag) window.gtag('event', name, params || {}); } catch (e) {} }
   if (GA_ID && /^https?:$/.test(location.protocol) && !window.__chessalacarteNoStats) {
     window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
