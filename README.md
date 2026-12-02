@@ -19,6 +19,26 @@ to compare a rule with the card game it was borrowed from.
 | `test/test.js` | `node test/test.js`: perft checks of the move generator, the video game, Giri's line under each variant, cards drawn while in check. |
 | `sim/` | `node sim/analysis.js` (exhaustive first-turn facts), `sh sim/all.sh 400` (AI-vs-AI campaign → `results.json`, `results.md`; about one hour on 16 cores). |
 
+## Live play with a friend (peer-to-peer, same mechanism as ASHFALL / FIFAcher)
+
+Opponent "A friend, live (with a code)": one player clicks "Create a game" and gets a 4-character
+code (or an invitation link, `…#join=CODE`); the other enters the code. Both boards then update as
+moves are made.
+
+- **How**: WebRTC data channel through [PeerJS](https://peerjs.com) 1.5.5 (vendored in `vendor/`, MIT,
+  loaded only when live play is used). The free PeerJS broker is used for signalling only; the ICE
+  configuration (Google STUN, Open Relay TURN) is the one of ASHFALL's `netplay.js`. No server of ours.
+- **Protocol**: the host is P0 and its copy of the game is the reference. On connection it sends the
+  whole game (settings, seed, actions); afterwards each side sends its actions one by one, numbered.
+  Anything out of step triggers a resend of the whole game. The host chooses the rules; "New game" or
+  opening a saved game on the host's side is pushed to the guest.
+- **Reconnection**: if the guest drops, the host keeps the code alive and the guest can join again and
+  receives the current game. If the *host* closes the page, the session is gone; the game is still in
+  the host's saved games and can be reopened after creating a new live game.
+- **Limits**: both browsers hold the whole game including the card order, as with links. Checked with
+  two frames in one headless Chrome through the real broker (create, join by link, six turns in sync,
+  new game pushed, leave and rejoin); not checked across two different networks or on phones.
+
 ## Saved games and remote play (works on GitHub Pages, no server)
 
 A game is fully determined by its settings, its shuffle seed and its list of actions; the engine can

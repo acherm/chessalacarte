@@ -662,6 +662,6 @@
     colorOf, typeOf, mk, sqName, sqOf, mFrom, mTo, mPromo, mFlag,
     initialPos, emptyPos, clonePos, posKey, attacked, inCheck, genPseudo, make, dropPos, legalMoves, hasLegal,
     normalizeCfg, buildDeck, deckProbs, mulberry32, seriesOptions, dropOptions, canResolveByDrops,
-    newGame, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize,
+    newGame, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction,
   };
 });

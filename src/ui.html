@@ -128,6 +128,18 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <div><div class="pips" id="pips"></div><div class="btns" id="choices"></div></div>
       </div>
       <div id="hands"></div>
+      <div id="live" hidden style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+        <div id="liveMsg" role="status" style="font-weight:600"></div>
+        <div id="liveCode" style="font-size:34px;font-weight:800;letter-spacing:.18em;margin:4px 0" hidden></div>
+        <div id="liveInvite" class="btns" hidden><button class="b primary" id="liveCopy">Copy invitation link</button><button class="b" id="liveSend" hidden>Send…</button></div>
+        <div id="liveStart" class="btns" style="align-items:center">
+          <button class="b primary" id="liveHost">Create a game</button>
+          <span style="color:var(--muted)">or</span>
+          <input id="liveIn" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Code received from your friend" placeholder="CODE" style="width:6.5em;font:inherit;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:7px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+          <button class="b" id="liveJoin">Join</button>
+        </div>
+        <div style="color:var(--muted);font-size:12.5px;margin-top:6px">Live play connects the two browsers directly (WebRTC). A public PeerJS server is used only to put you in touch, and a public relay if your networks require it. Both browsers hold the whole game, including the order of the cards.</div>
+      </div>
       <div id="share" hidden style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
         <div id="shareMsg" style="font-weight:600"></div>
         <div id="shareRow" style="display:flex;gap:8px;margin-top:6px"><input id="shareLink" readonly aria-label="Link to this game" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b primary" id="copy">Copy link</button><button class="b" id="send" hidden>Send…</button></div>
@@ -141,7 +153,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="panel">
       <h2>Game</h2>
       <div class="grid">
-        <label for="p1">Opponent</label><select id="p1"><option value="human">Another person, same screen</option><option value="remote">A friend, by link (remote)</option><option value="random">Random AI (plays anything)</option><option value="greedy">Greedy AI (grabs material)</option><option value="smart" selected>Smart AI (looks for mates)</option></select>
+        <label for="p1">Opponent</label><select id="p1"><option value="human">Another person, same screen</option><option value="live">A friend, live (with a code)</option><option value="remote">A friend, by link (turn by turn)</option><option value="random">Random AI (plays anything)</option><option value="greedy">Greedy AI (grabs material)</option><option value="smart" selected>Smart AI (looks for mates)</option></select>
       </div>
       <div class="btns">
         <button class="b primary" id="new">New game</button>
@@ -206,6 +218,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const GLYPH = ['', '♟︎', '♞︎', '♝︎', '♜︎', '♛︎', '♚︎'];
   const CNAME = ['White', 'Black'];
   let G, kinds, agents, sel = null, timer = null, script = null, trail = [], promo = null, remote = false, me = 0;
+  let live = false; // true while a peer-to-peer session exists (host or guest)
+  const NET = { peer: null, conn: null, code: null, host: false, status: 'off', info: '' };
   const AI_OPTS = { winNodes: 30000, riskLen: 3, riskNodes: 1200 };
 
   function cfgFromForm() {
@@ -215,21 +229,107 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   function start(scriptSteps, loaded) { // loaded = { G, kinds } when resuming a saved or linked game
     clearTimeout(timer);
+    if (live && !NET.host && !(loaded && loaded.net)) liveStop();              // a guest who starts something else leaves the session
+    if (!live && !loaded && !scriptSteps && $('p1').value === 'live') { $('pending').textContent = 'Create a game or join one with a code (see above).'; }
     if (loaded) { G = loaded.G; kinds = loaded.kinds; }
     else {
       G = E.newGame(scriptSteps ? Object.assign(cfgFromForm(), { cardSource: 'pile', maxNumber: Math.max(4, Number($('max').value)) }) : cfgFromForm());
-      kinds = scriptSteps ? ['human', 'human'] : $('p1').value === 'remote' ? ['human', 'remote'] : [$('p0').value, $('p1').value];
+      kinds = scriptSteps ? ['human', 'human'] : $('p1').value === 'remote' || $('p1').value === 'live' ? ['human', 'remote'] : [$('p0').value, $('p1').value];
       if (location.hash.includes('g=')) history.replaceState(null, '', location.pathname + location.search);
     }
+    if (live && NET.host) kinds = ['human', 'remote'];                         // the host is always P0
     remote = kinds.includes('remote'); me = remote ? Math.max(0, kinds.indexOf('human')) : 0;
-    if (loaded) { $('p1').value = remote ? 'remote' : kinds[1]; if (!remote) $('p0').value = kinds[0]; } // the form shows who is playing
+    if (loaded) { $('p1').value = live ? 'live' : remote ? 'remote' : kinds[1]; if (!remote) $('p0').value = kinds[0]; } // the form shows who is playing
     agents = kinds.map(k => k === 'human' || k === 'remote' ? null : AI.makeAgent(k, Math.random, AI_OPTS));
     script = scriptSteps ? { steps: scriptSteps.slice(), note: null } : null;
     $('pending').textContent = '';
     sel = null; trail = []; promo = null;
     render(); tick();
+    if (live && NET.host) sendInit(); // the host's game is the reference: a new or reopened game is pushed to the guest
   }
-  const humanToAct = () => !G.result && !script && kinds[E.actor(G)] === 'human';
+  const humanToAct = () => !G.result && !script && kinds[E.actor(G)] === 'human' && (!live || NET.status === 'connected');
+
+  // ---------- live play: peer-to-peer over WebRTC through PeerJS (its free broker is used for signalling only) ----------
+  const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', PEER_PREFIX = 'chessalacarte-';
+  const PEER_OPTS = { debug: 0, config: { sdpSemantics: 'unified-plan', iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:openrelay.metered.ca:80' },
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] } };
+  const makeCode = () => Array.from({ length: 4 }, () => CODE_ALPHABET[(Math.random() * CODE_ALPHABET.length) | 0]).join('');
+  const netError = e => ({ 'peer-unavailable': 'No game found with this code.', 'unavailable-id': 'This code is taken, trying another.', network: 'Network problem: cannot reach the connection server.', 'browser-incompatible': 'This browser does not support live play.' }[e && e.type] || 'Connection error' + (e && e.type ? ' (' + e.type + ')' : '') + '.');
+  function loadPeerJs() {
+    return new Promise((res, rej) => {
+      if (window.Peer) return res();
+      const sc = document.createElement('script'); sc.src = 'vendor/peerjs.min.js';
+      sc.onload = () => window.Peer ? res() : rej(new Error('the network library did not load'));
+      sc.onerror = () => rej(new Error('the network library could not be loaded'));
+      document.head.appendChild(sc);
+    });
+  }
+  function setLive(status, info) { NET.status = status; NET.info = info || ''; if (G) { render(); tick(); } else renderLive(); }
+  function liveStop() {
+    live = false; const p = NET.peer; NET.peer = null; NET.conn = null; NET.code = null; NET.status = 'off'; NET.info = '';
+    if (p) { try { p.destroy(); } catch (e) { /* already gone */ } }
+  }
+  const netSend = msg => { if (NET.conn && NET.conn.open) { try { NET.conn.send(msg); } catch (e) { /* the close handler reports it */ } } };
+  const sendInit = () => netSend({ t: 'init', g: E.serialize(G) });
+  function attach(c) {
+    if (NET.conn && NET.conn !== c) { try { NET.conn.close(); } catch (e) { /* replaced */ } }
+    NET.conn = c;
+    const opened = () => { if (NET.conn !== c) return; setLive('connected'); if (NET.host) sendInit(); };
+    c.on('open', opened); if (c.open) opened();
+    c.on('data', d => { if (NET.conn === c) onNetData(d); });
+    c.on('close', () => { if (NET.conn === c && live) setLive(NET.host ? 'hosting' : 'lost'); });
+    c.on('error', () => { if (NET.conn === c && live) setLive(NET.host ? 'hosting' : 'lost'); });
+  }
+  function onNetData(d) {
+    try {
+      if (typeof d === 'string') d = JSON.parse(d);
+      if (d.t === 'init' && !NET.host) start(null, { G: E.deserialize(d.g), kinds: ['remote', 'human'], net: true });
+      else if (d.t === 'sync' && NET.host) sendInit();
+      else if (d.t === 'act') {
+        if (d.n === G.history.length && E.actor(G) !== me && !G.result) act(E.decodeAction(d.a), true);
+        else if (d.n >= G.history.length) throw new Error('out of step');
+      }
+    } catch (e) { if (NET.host) sendInit(); else netSend({ t: 'sync' }); } // the host's copy is the reference
+  }
+  async function liveHost(attempt) {
+    try { await loadPeerJs(); } catch (e) { live = false; return setLive('error', 'Live play is unavailable: ' + e.message + '.'); }
+    if (!attempt) { liveStop(); live = true; NET.host = true; setLive('connecting'); }
+    const code = makeCode(), p = new window.Peer(PEER_PREFIX + code, PEER_OPTS);
+    NET.peer = p;
+    p.on('open', () => { if (NET.peer !== p) return; NET.code = code; NET.status = 'hosting'; start(); });
+    p.on('connection', c => { if (NET.peer === p) attach(c); });
+    p.on('disconnected', () => { if (NET.peer === p) { try { p.reconnect(); } catch (e) { /* destroyed */ } } });
+    p.on('error', e => {
+      if (NET.peer !== p) return;
+      if (e.type === 'unavailable-id' && (attempt || 0) < 5) { try { p.destroy(); } catch (x) { /* ignore */ } return liveHost((attempt || 0) + 1); }
+      if (NET.status === 'connecting') { liveStop(); setLive('error', netError(e)); }
+    });
+  }
+  async function liveJoin(raw) {
+    const code = String(raw || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{4}$/.test(code)) return setLive('error', 'A code has 4 letters or digits.');
+    try { await loadPeerJs(); } catch (e) { return setLive('error', 'Live play is unavailable: ' + e.message + '.'); }
+    liveStop(); live = true; NET.host = false; NET.code = code; setLive('connecting');
+    const p = new window.Peer(PEER_OPTS); NET.peer = p;
+    const fail = msg => { if (NET.peer === p && NET.status !== 'connected') { liveStop(); setLive('error', msg); } };
+    p.on('open', () => { if (NET.peer !== p) return; attach(p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' })); setTimeout(() => fail('Could not connect. Check the code and that your friend still has the page open.'), 15000); });
+    p.on('error', e => fail(netError(e)));
+  }
+  function renderLive() {
+    const show = live || $('p1').value === 'live' || NET.status === 'error';
+    $('live').hidden = !show; if (!show) return;
+    const st = NET.status, hostWaiting = st === 'hosting';
+    $('liveMsg').textContent = st === 'connected' ? 'Connected: you are playing live' + (NET.host ? ' (code ' + NET.code + ').' : '.')
+      : hostWaiting ? (G && G.history.length ? 'Your friend is disconnected. They can come back with this code:' : 'Give this code to your friend and wait for them to join:')
+      : st === 'connecting' ? 'Connecting…' : st === 'lost' ? 'Connection lost. Join again with the code to continue.' : st === 'error' ? NET.info : 'Play live with a friend: one of you creates a game, the other joins with the code.';
+    $('liveCode').hidden = !hostWaiting; $('liveCode').textContent = NET.code || '';
+    $('liveInvite').hidden = !hostWaiting;
+    $('liveStart').style.display = st === 'connected' || st === 'connecting' || hostWaiting ? 'none' : 'flex';
+    if (st === 'lost' && NET.code && !$('liveIn').value) $('liveIn').value = NET.code;
+  }
 
   // ---------- saved games (this browser) and links ----------
   const KEY = 'chessalacarte.games';
@@ -300,11 +400,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     return true;
   }
 
-  function act(a) {
+  function act(a, fromNet) {
     if (a.t === 'draw') trail = [];
     if (a.t === 'move') trail.push(E.mFrom(a.m), E.mTo(a.m));
     if (a.t === 'drop') trail.push(a.sq);
     E.apply(G, a);
+    if (live && !fromNet) netSend({ t: 'act', n: G.history.length - 1, a: G.history[G.history.length - 1] });
     sel = null; promo = null;
     save();
     render(); tick();
@@ -365,8 +466,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     // players
     renderPlayer($('pbot'), me, human, acts); renderPlayer($('ptop'), 1 - me, human, acts);
     // remote game: the link to send
-    $('share').hidden = !remote;
-    if (remote) {
+    renderLive();
+    $('share').hidden = !remote || live;
+    if (remote && !live) {
       const mine = E.actor(G) === me, atTurnStart = G.phase === 'draw' || G.phase === 'choose';
       const cards = G.log.filter(l => l.type === 'card'), lastWho = cards.length ? cards[cards.length - 1].who : -1;
       // a link is offered only when it is the friend's turn to act (never in the middle of my own turn)
@@ -403,6 +505,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     else if (G.phase === 'drop') { st.textContent = who + ': put back up to ' + G.left + ' captured piece' + (G.left > 1 ? 's' : ''); hint = human ? 'Click a piece in your reserve, then an empty square — or finish.' : ''; }
     else if (G.phase === 'wild') { st.textContent = who + ': choose what the Wild card becomes'; }
     if (remote && !G.result && E.actor(G) !== me) hint = 'Waiting for your friend to play.';
+    if (live && NET.status !== 'connected' && !G.result) hint = NET.status === 'hosting' ? 'The game starts when your friend has joined.' : 'Not connected.';
     if (script && !G.result) hint = 'Replaying a scripted line…';
     $('hint').textContent = hint;
     // cards
@@ -532,8 +635,16 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const showCustom = () => { const n = RULE_IDS.filter(id => !isDefault(id)).length; $('custom').textContent = n ? '· ' + n + ' rule variant' + (n > 1 ? 's' : '') + ' active' : ''; };
   $('reset').onclick = () => { for (const id of RULE_IDS) toDefault(id); $('p0').value = 'human'; showCustom(); start(); };
   // a changed setting takes effect at once if the game has not started, otherwise at the next game
+  $('liveHost').onclick = () => liveHost();
+  $('liveJoin').onclick = () => liveJoin($('liveIn').value);
+  $('liveIn').onkeydown = e => { if (e.key === 'Enter') liveJoin($('liveIn').value); };
+  const inviteLink = () => baseUrl() + '#join=' + NET.code;
+  $('liveCopy').onclick = () => copyText(inviteLink(), $('liveCopy'));
+  if (navigator.share) { $('liveSend').hidden = false; $('liveSend').onclick = () => navigator.share({ title: document.title, text: 'Join my game with code ' + NET.code, url: inviteLink() }).catch(() => {}); }
   for (const id of ['p0', 'p1', 'max', 'deckSel', 'src', 'free', 'esc', 'win', 'chk', 'eva', 'all']) $(id).onchange = () => {
     showCustom();
+    if (id === 'p1') { if (live && $('p1').value !== 'live') liveStop(); if ($('p1').value === 'live' && !live) { $('pending').textContent = ''; return renderLive(); } }
+    if (live && !NET.host) { $('pending').textContent = 'The player who created the game chooses the rules.'; return; }
     if (!G.log.length) start(); else { $('pending').textContent = 'Changed settings apply to the next game — click "New game".'; }
   };
   $('demo').onclick = () => start(DEMO);
@@ -544,6 +655,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }
   showCustom(); if ($('custom').textContent || $('p0').value !== 'human') $('adv').open = true;
   renderSaved();
+  const joinCode = /(?:^|[#&])join=([A-Za-z0-9]{4})/.exec(location.hash);
+  if (joinCode) { // invitation link to a live game
+    $('p1').value = 'live'; start(); $('pending').textContent = '';
+    history.replaceState(null, '', location.pathname + location.search);
+    $('liveIn').value = joinCode[1].toUpperCase(); liveJoin(joinCode[1]);
+  } else
   if (openLink()) { /* a game link was opened */ } else
   if (/(^|&)demo/.test(h)) start(DEMO); else if (/(^|&)giri/.test(h)) start(GIRI); else start();
 })();
