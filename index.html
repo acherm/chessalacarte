@@ -15,11 +15,11 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 20px; }
+main { max-width: 1280px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 20px; }
 h1 { font-size: 20px; margin: 0; letter-spacing: .02em; }
-header { max-width: 1120px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+header { max-width: 1280px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 header span { color: var(--muted); font-size: 13px; }
-footer { max-width: 1120px; margin: 0 auto; padding: 6px 16px 22px; display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+footer { max-width: 1280px; margin: 0 auto; padding: 6px 16px 22px; display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
 header #langs { order: 3; margin-left: auto; display: flex; gap: 4px; }
 #langs button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
 #langs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -64,7 +64,7 @@ select.tourset { outline: 2px solid var(--accent); outline-offset: 1px; }
 #status.over { color: var(--accent); font-size: 17px; }
 #hint { color: var(--muted); font-size: 13px; min-height: 20px; }
 .cards { display: flex; gap: 16px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
-.card { width: 96px; height: 138px; border-radius: 12px; border: 4px solid #fff; box-shadow: 0 1px 4px #0006; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 46px; color: #fff; background: #555; flex: none; }
+.card { width: 120px; height: 172px; border-radius: 12px; border: 4px solid #fff; box-shadow: 0 1px 4px #0006; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 58px; color: #fff; background: #555; flex: none; }
 .card.back { background: repeating-linear-gradient(45deg, #2b2b33, #2b2b33 6px, #3a3a46 6px, #3a3a46 12px); font-size: 13px; text-align: center; cursor: default; border-color: #888; }
 button.card.back.can { cursor: pointer; border-color: var(--accent); animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); } }
@@ -73,14 +73,14 @@ button.card.back.can { cursor: pointer; border-color: var(--accent); animation: 
 .card.skip { background: #6a1b9a; } .card.reverse { background: #00838f; } .card.plus { background: #ad1457; }
 .card.wild { background: conic-gradient(#c62828 0 25%, #1565c0 0 50%, #2e7d32 0 75%, #c79100 0); font-size: 18px; }
 .card.none { background: none; border: 2px dashed var(--line); box-shadow: none; color: var(--muted); font-size: 12px; font-weight: 400; }
-.card.small { width: 62px; height: 90px; font-size: 30px; border-width: 3px; border-radius: 9px; padding: 0; }
-.card.small.wild { font-size: 13px; }
-.card.back { font-size: 15px; } .card.wild { font-size: 22px; } .card.none { font-size: 13px; }
+.card.small { width: calc((100% - 36px) / 7); max-width: 96px; height: auto; aspect-ratio: 62 / 90; font-size: clamp(26px, 7cqw, 46px); border-width: 3px; border-radius: 9px; padding: 0; }
+.card.small.wild { font-size: clamp(11px, 2.6cqw, 17px); }
+.card.back { font-size: 17px; } .card.wild { font-size: 26px; } .card.none { font-size: 14px; }
 button.card.small { cursor: pointer; font-family: inherit; }
 button.card.small:disabled { cursor: default; opacity: .38; filter: grayscale(.6); }
 @media (hover: hover) { button.card.small:not(:disabled):hover { transform: translateY(-5px); } }
 button.card.small:not(:disabled) { box-shadow: 0 0 0 2px var(--accent), 0 2px 6px #0006; }
-.hand { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.hand { container-type: inline-size; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 .hand .lbl { color: var(--muted); font-size: 13px; flex-basis: 100%; }
 .pips { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
 .pip { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); }
@@ -100,23 +100,25 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: v
 select, input[type=range] { font: inherit; max-width: 100%; width: 100%; min-width: 0; }
 select { padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
 a { color: var(--accent); }
-.right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.right, .left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+#gameSum { cursor: pointer; list-style-position: inside; color: var(--muted); } #gameSum h2 { display: inline; }
+#gamep[open] > #gameSum { margin-bottom: 10px; }
 details summary { cursor: pointer; color: var(--muted); }
 details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 /* ---- narrow screens (kept last so it overrides the rules above) ---- */
 @media (max-width: 860px) {
   /* phone / narrow: one column — cards first, then the board, then log and settings */
   main { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; }
-  .right { display: contents; }
-  #tour { order: 0; } #play { order: 1; } #boardsec { order: 2; } #logp { order: 3; } .right > .panel:not(#play):not(#logp):not(#tour) { order: 4; }
+  .right, .left { display: contents; }
+  #tour { order: 0; } #play { order: 1; } #boardsec { order: 2; } #logp { order: 3; } #gamep { order: 4; }
   header { padding: 10px 12px 0; } header span { display: none; }
   .panel { padding: 10px 12px; }
   #board { margin: 6px 0; }
   .sq { font-size: min(9.6vw, 56px); }
-  .card { width: 64px; height: 92px; font-size: 30px; border-width: 3px; border-radius: 9px; }
-  .card.back { font-size: 12px; } .card.wild { font-size: 14px; } .card.none { font-size: 11px; }
+  .card { width: 84px; height: 120px; font-size: 40px; border-width: 3px; border-radius: 10px; }
+  .card.back { font-size: 14px; } .card.wild { font-size: 18px; } .card.none { font-size: 12px; }
   .cards { gap: 10px; margin: 8px 0 4px; }
-  .card.small { width: calc((100% - 36px) / 7); max-width: 64px; height: auto; aspect-ratio: 62 / 90; font-size: clamp(18px, 6.2vw, 30px); }
+  .card.small { max-width: 96px; font-size: clamp(18px, 7cqw, 46px); }
   .card.small.wild { font-size: 10px; }
   button.b, select { min-height: 40px; }
   .pool button { width: 38px; height: 38px; }
@@ -128,53 +130,14 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 <body>
 <header><h1>Chess à la Carte</h1><span id="langs" role="group" aria-label="Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></span><span>classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back</span></header>
 <main>
-  <section id="boardsec">
+  <section class="left">
+  <div id="boardsec">
     <div class="player" id="ptop"></div>
     <div id="board" aria-label="chess board"></div>
     <div class="player" id="pbot"></div>
-  </section>
-  <section class="right">
-    <div class="panel" id="tour" hidden>
-      <div style="display:flex;align-items:center;gap:8px"><span id="tourN" style="flex:1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)"></span><button class="b" id="tourClose" aria-label="Close the tour">Close</button></div>
-      <div id="tourT" style="font-size:18px;font-weight:700;margin:4px 0"></div>
-      <div id="tourX" style="font-size:14px;line-height:1.45"></div>
-      <div id="tourW" style="font-size:13px;margin-top:8px;padding:7px 9px;border-radius:6px;background:color-mix(in srgb, var(--accent) 10%, transparent)"><span id="tourWt"></span> <a href="#adv" id="tourShow">Show me where ↓</a></div>
-      <div class="btns"><button class="b" id="tourPrev">◀ Previous</button><button class="b primary" id="tourNext">Next ▶</button><button class="b" id="tourReplay">Replay the demo</button><button class="b" id="tourPlay">Play with these rules</button></div>
-    </div>
-    <div class="panel" id="play">
-      <div id="turn"></div>
-      <div id="status" aria-live="polite"></div>
-      <div id="hint"></div>
-      <div class="cards">
-        <button class="card back" id="deck" title="Draw a card">draw<br>a card</button>
-        <div class="card none" id="card">no card yet</div>
-        <div><div class="pips" id="pips"></div><div class="btns" id="choices"></div></div>
-      </div>
-      <div id="hands"></div>
-      <div id="live" hidden style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
-        <div id="liveMsg" role="status" style="font-weight:600"></div>
-        <div id="liveCode" style="font-size:34px;font-weight:800;letter-spacing:.18em;margin:4px 0" hidden></div>
-        <div id="liveInvite" class="btns" hidden><button class="b primary" id="liveCopy">Copy invitation link</button><button class="b" id="liveSend" hidden>Send…</button></div>
-        <div id="liveStart" class="btns" style="align-items:center">
-          <button class="b primary" id="liveHost">Create a game</button>
-          <span style="color:var(--muted)">or</span>
-          <input id="liveIn" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Code received from your friend" placeholder="CODE" style="width:6.5em;font:inherit;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:7px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
-          <button class="b" id="liveJoin">Join</button>
-        </div>
-        <div style="color:var(--muted);font-size:12.5px;margin-top:6px">Live play connects the two browsers directly (WebRTC). A public PeerJS server is used only to put you in touch, and a public relay if your networks require it. Both browsers hold the whole game, including the order of the cards.</div>
-      </div>
-      <div id="share" hidden style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
-        <div id="shareMsg" style="font-weight:600"></div>
-        <div id="shareRow" style="display:flex;gap:8px;margin-top:6px"><input id="shareLink" readonly aria-label="Link to this game" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b primary" id="copy">Copy link</button><button class="b" id="send" hidden>Send…</button></div>
-        <div id="shareNote" style="color:var(--muted);font-size:12.5px;margin-top:4px">The link contains the whole game, including the order of the cards. Play with people you trust.</div>
-        <div id="copyMsg" role="status" style="font-size:13px;color:var(--accent);min-height:18px"></div>
-        <ol style="margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--muted)"><li>Play your turn, then send the link above to your friend.</li><li>Your friend opens it, plays, and sends you back a new link.</li><li>Open that new link (or paste it here) to continue. This page does not update by itself.</li></ol>
-        <div class="paste" style="display:flex;gap:8px;margin-top:8px"><input class="pasteIn" aria-label="Paste a game link" placeholder="Paste the link you received" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b pasteGo">Open</button></div>
-      </div>
-    </div>
-    <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
-    <div class="panel">
-      <h2>Game</h2>
+  </div>
+    <details class="panel" id="gamep" open>
+      <summary id="gameSum" title="Show or hide this panel"><h2>Game</h2></summary>
       <div class="grid">
         <label for="p1">Opponent</label><select id="p1"><option value="human">Another person, same screen</option><option value="live">A friend, live (with a code)</option><option value="remote">A friend, by link (turn by turn)</option><option value="random">Random AI (plays anything)</option><option value="greedy">Greedy AI (grabs material)</option><option value="smart" selected>Smart AI (looks for mates)</option></select>
       </div>
@@ -232,7 +195,48 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
           <button class="b" id="giri" title="After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected here">Try Giri's line</button>
         </div>
       </details>
+    </details>
+  </section>
+  <section class="right">
+    <div class="panel" id="tour" hidden>
+      <div style="display:flex;align-items:center;gap:8px"><span id="tourN" style="flex:1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)"></span><button class="b" id="tourClose" aria-label="Close the tour">Close</button></div>
+      <div id="tourT" style="font-size:18px;font-weight:700;margin:4px 0"></div>
+      <div id="tourX" style="font-size:14px;line-height:1.45"></div>
+      <div id="tourW" style="font-size:13px;margin-top:8px;padding:7px 9px;border-radius:6px;background:color-mix(in srgb, var(--accent) 10%, transparent)"><span id="tourWt"></span> <a href="#adv" id="tourShow">Show me where ↓</a></div>
+      <div class="btns"><button class="b" id="tourPrev">◀ Previous</button><button class="b primary" id="tourNext">Next ▶</button><button class="b" id="tourReplay">Replay the demo</button><button class="b" id="tourPlay">Play with these rules</button></div>
     </div>
+    <div class="panel" id="play">
+      <div id="turn"></div>
+      <div id="status" aria-live="polite"></div>
+      <div id="hint"></div>
+      <div class="cards">
+        <button class="card back" id="deck" title="Draw a card">draw<br>a card</button>
+        <div class="card none" id="card">no card yet</div>
+        <div><div class="pips" id="pips"></div><div class="btns" id="choices"></div></div>
+      </div>
+      <div id="hands"></div>
+      <div id="live" hidden style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+        <div id="liveMsg" role="status" style="font-weight:600"></div>
+        <div id="liveCode" style="font-size:34px;font-weight:800;letter-spacing:.18em;margin:4px 0" hidden></div>
+        <div id="liveInvite" class="btns" hidden><button class="b primary" id="liveCopy">Copy invitation link</button><button class="b" id="liveSend" hidden>Send…</button></div>
+        <div id="liveStart" class="btns" style="align-items:center">
+          <button class="b primary" id="liveHost">Create a game</button>
+          <span style="color:var(--muted)">or</span>
+          <input id="liveIn" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Code received from your friend" placeholder="CODE" style="width:6.5em;font:inherit;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:7px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+          <button class="b" id="liveJoin">Join</button>
+        </div>
+        <div style="color:var(--muted);font-size:12.5px;margin-top:6px">Live play connects the two browsers directly (WebRTC). A public PeerJS server is used only to put you in touch, and a public relay if your networks require it. Both browsers hold the whole game, including the order of the cards.</div>
+      </div>
+      <div id="share" hidden style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+        <div id="shareMsg" style="font-weight:600"></div>
+        <div id="shareRow" style="display:flex;gap:8px;margin-top:6px"><input id="shareLink" readonly aria-label="Link to this game" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b primary" id="copy">Copy link</button><button class="b" id="send" hidden>Send…</button></div>
+        <div id="shareNote" style="color:var(--muted);font-size:12.5px;margin-top:4px">The link contains the whole game, including the order of the cards. Play with people you trust.</div>
+        <div id="copyMsg" role="status" style="font-size:13px;color:var(--accent);min-height:18px"></div>
+        <ol style="margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--muted)"><li>Play your turn, then send the link above to your friend.</li><li>Your friend opens it, plays, and sends you back a new link.</li><li>Open that new link (or paste it here) to continue. This page does not update by itself.</li></ol>
+        <div class="paste" style="display:flex;gap:8px;margin-top:8px"><input class="pasteIn" aria-label="Paste a game link" placeholder="Paste the link you received" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b pasteGo">Open</button></div>
+      </div>
+    </div>
+    <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
   </section>
 </main>
 <footer><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
@@ -1307,8 +1311,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "The extended deck adds 0 (no move, like Skip), Wild (you choose what it becomes: a number, Skip, Reverse or +2) and Wild +4 (up to four pieces come back). White has just drawn a Wild: choose what it becomes.": "Le paquet étendu ajoute le 0 (aucun coup, comme Passe), le Joker (vous choisissez ce qu'il devient : un nombre, Passe, Inversion ou +2) et le Joker +4 (jusqu'à quatre pièces reviennent). Les Blancs viennent de tirer un Joker : choisissez ce qu'il devient.",
     "Finished after {0} turn.": "Terminée après {0} tour.",
     "Show me where ↓": "Montrer où ça se règle ↓",
-    "Set in “Configure the rules”, at the bottom of the Game panel:": "Se règle dans « Configurer les règles », en bas du panneau Partie :",
-    "These are the default rules. Every variant of this tour is an option of “Configure the rules”, at the bottom of the Game panel.": "Ce sont les règles par défaut. Chaque variante de cette visite est une option de « Configurer les règles », en bas du panneau Partie.",
+    "Set in “Configure the rules”, in the Game panel under the board:": "Se règle dans « Configurer les règles », dans le panneau Partie sous l'échiquier :",
+    "These are the default rules. Every variant of this tour is an option of “Configure the rules”, in the Game panel under the board.": "Ce sont les règles par défaut. Chaque variante de cette visite est une option de « Configurer les règles », dans le panneau Partie sous l'échiquier.",
+    "Show or hide this panel": "Afficher ou masquer ce panneau",
     "Back to the default rules": "Revenir aux règles par défaut",
     "After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected here": "Après 3 : e4 Fc4 Dh5, les Noirs tirent un 4 et tentent e6 Df6 Dxf2 Dxe1, avec les règles choisies ici",
     "Try Giri's line": "Essayer la ligne de Giri",
@@ -1942,6 +1947,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const rulesLink = () => { const q = RULE_IDS.filter(id => !isDefault(id)).map(id => (id === 'deckSel' ? 'deck' : id) + '=' + $(id).value); if (['human', 'random', 'greedy'].includes($('p1').value)) q.push('p1=' + $('p1').value); return baseUrl() + (q.length ? '#' + q.join('&') : ''); };
   $('copyRules').onclick = () => { track('rules_link', { rules: rulesLink().split('#')[1] || 'default' }); copyText(rulesLink(), $('copyRules')); };
   $('gh').onclick = () => track('github_link');
+  try { if (localStorage.getItem('chessalacarte.panel') === 'hidden' && !/[#&](tour|max|deck|src|free|esc|win|chk|eva|all|p0|p1)\b/.test(location.hash)) $('gamep').open = false; } catch (e) { /* no storage */ }
+  $('gamep').addEventListener('toggle', e => { if (e.target === $('gamep')) { try { localStorage.setItem('chessalacarte.panel', $('gamep').open ? 'shown' : 'hidden'); } catch (x) { /* not kept */ } } });
   const MATE4 = [{ card: '4' }, 'e4', 'Bc4', 'Qh5', 'Qxf7'];
   const TOUR = [
     { t: "The original game", x: "Ordinary chess, but each turn starts with a card: a number gives that many moves in a row, +2 brings back two captured pieces, Reverse swaps the players' colours, Skip loses the turn. The demonstration replays the game shown in the Instagram video that gave the idea of this page: watch Reverse hand the winning position to the other player.", set: {}, script: DEMO },
@@ -1969,8 +1976,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     const ids = Object.keys(st.set);
     for (const id of RULE_IDS) $(id).classList.toggle('tourset', ids.includes(id));
     const opt = id => '« ' + document.querySelector('label[for="' + id + '"]').textContent + ' » → « ' + $(id).selectedOptions[0].textContent + ' »';
-    $('tourWt').textContent = ids.length ? tr('Set in “Configure the rules”, at the bottom of the Game panel:') + ' ' + ids.map(opt).join(' ; ') + '.'
-      : tr('These are the default rules. Every variant of this tour is an option of “Configure the rules”, at the bottom of the Game panel.');
+    $('tourWt').textContent = ids.length ? tr('Set in “Configure the rules”, in the Game panel under the board:') + ' ' + ids.map(opt).join(' ; ') + '.'
+      : tr('These are the default rules. Every variant of this tour is an option of “Configure the rules”, in the Game panel under the board.');
   }
   function tourGo(i) { // each step sets the rules of its variant, then replays a short line or lets the visitor play
     tour.i = i; const st = TOUR[i];
@@ -1991,7 +1998,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (!keepRules) TOUR_IDS.forEach((id, k) => { $(id).value = ['live', 'remote'].includes(saved[k]) ? 'smart' : saved[k]; });
     showCustom(); start();
   }
-  $('tourShow').onclick = e => { e.preventDefault(); const a = $('adv'); a.open = true; a.scrollIntoView({ behavior: 'smooth', block: 'center' }); a.classList.remove('flash'); void a.offsetWidth; a.classList.add('flash'); };
+  $('tourShow').onclick = e => { e.preventDefault(); const a = $('adv'); $('gamep').open = true; a.open = true; a.scrollIntoView({ behavior: 'smooth', block: 'center' }); a.classList.remove('flash'); void a.offsetWidth; a.classList.add('flash'); };
   $('tourBtn').onclick = tourOpen; $('tourClose').onclick = () => tourEnd(false); $('tourPlay').onclick = () => tourEnd(true);
   $('tourPrev').onclick = () => tourGo(tour.i - 1); $('tourNext').onclick = () => tourGo(tour.i + 1); $('tourReplay').onclick = () => tourGo(tour.i);
   $('demo').onclick = () => start(DEMO);
