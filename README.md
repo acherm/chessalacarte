@@ -33,6 +33,10 @@ moves are made.
   whole game (settings, seed, actions); afterwards each side sends its actions one by one, numbered.
   Anything out of step triggers a resend of the whole game. The host chooses the rules; "New game" or
   opening a saved game on the host's side is pushed to the guest.
+- **Watching**: with the same code, "Watch" (or the host's spectator link, `#watch=CODE`) opens the game on the
+  normal page without the ability to play. Spectators connect to the host, who sends them the game and then every
+  action of both players. Up to 30 at a time; hands stay hidden on their screen, but like the guest they receive
+  the whole game state.
 - **Reconnection**: if the guest drops, the host keeps the code alive and the guest can join again and
   receives the current game. If the *host* closes the page, the session is gone; the game is still in
   the host's saved games and can be reopened after creating a new live game.

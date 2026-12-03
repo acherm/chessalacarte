@@ -304,11 +304,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <div id="liveMsg" role="status" style="font-weight:600"></div>
         <div id="liveCode" style="font-size:34px;font-weight:800;letter-spacing:.18em;margin:4px 0" hidden></div>
         <div id="liveInvite" class="btns" hidden><button class="b primary" id="liveCopy">Copy invitation link</button><button class="b" id="liveSend" hidden>Send…</button></div>
+        <div id="liveWatchRow" class="btns" style="align-items:center" hidden><button class="b" id="liveWatchCopy">Copy spectator link</button><span id="liveWatchN" style="color:var(--muted);font-size:13px"></span></div>
         <div id="liveStart" class="btns" style="align-items:center">
           <button class="b primary" id="liveHost">Create a game</button>
           <span style="color:var(--muted)">or</span>
           <input id="liveIn" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Code received from your friend" placeholder="CODE" style="width:6.5em;font:inherit;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:7px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
           <button class="b" id="liveJoin">Join</button>
+          <button class="b" id="liveWatch" title="Follow a live game with its code, without playing">Watch</button>
         </div>
         <div style="color:var(--muted);font-size:12.5px;margin-top:6px">Live play connects the two browsers directly (WebRTC). A public PeerJS server is used only to put you in touch, and a public relay if your networks require it. Both browsers hold the whole game, including the order of the cards.</div>
       </div>
@@ -1981,7 +1983,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   let say = null, sayShown = 0, holdUntil = 0, shownCards = 0; // what the last card did, in words; automation waits until holdUntil so that it can be read
   let tour = null; // { i, saved } while the guided tour of the variants is open
   let live = false; // true while a peer-to-peer session exists (host or guest)
-  const NET = { peer: null, conn: null, code: null, host: false, status: 'off', info: '' };
+  const NET = { peer: null, conn: null, code: null, host: false, status: 'off', info: '', watch: false, watchers: [] }; // watch: this page only follows the game; watchers: the host's connections to those who follow
   const AI_OPTS = { winNodes: 30000, riskLen: 3, riskNodes: 1200 };
 
   // ---------- languages: English is the source text, FR maps each English string to French ----------
@@ -1998,6 +2000,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Code received from your friend": "Code reçu de votre ami",
     "CODE": "CODE",
     "Join": "Rejoindre",
+    "Watch": "Regarder",
+    "Follow a live game with its code, without playing": "Suivre une partie en direct avec son code, sans jouer",
+    "You are watching this game live (code {0}).": "Vous regardez cette partie en direct (code {0}).",
+    "Copy spectator link": "Copier le lien spectateur",
+    "{0} watching": "{0} en train de regarder",
+    "You are watching: you cannot play.": "Vous regardez : vous ne pouvez pas jouer.",
+    "player, live": "joueur, en direct",
     "Live play connects the two browsers directly (WebRTC). A public PeerJS server is used only to put you in touch, and a public relay if your networks require it. Both browsers hold the whole game, including the order of the cards.": "Le jeu en direct connecte les deux navigateurs directement (WebRTC). Un serveur PeerJS public sert uniquement à vous mettre en relation, et un relais public si vos réseaux l'exigent. Les deux navigateurs détiennent toute la partie, y compris l'ordre des cartes.",
     "Link to this game": "Lien vers cette partie",
     "Copy link": "Copier le lien",
@@ -2405,15 +2414,26 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   function setLive(status, info) { NET.status = status; NET.info = info || ''; if (G) { render(); tick(); } else renderLive(); }
   function liveStop() {
-    live = false; const p = NET.peer; NET.peer = null; NET.conn = null; NET.code = null; NET.status = 'off'; NET.info = '';
+    live = false; const p = NET.peer; NET.peer = null; NET.conn = null; NET.code = null; NET.status = 'off'; NET.info = ''; NET.watch = false; NET.watchers = [];
     if (p) { try { p.destroy(); } catch (e) { /* already gone */ } }
   }
   const netSend = msg => { if (NET.conn && NET.conn.open) { try { NET.conn.send(msg); } catch (e) { /* the close handler reports it */ } } };
-  const sendInit = () => netSend({ t: 'init', g: E.serialize(G) });
+  const sendTo = (c, msg) => { if (c && c.open) { try { c.send(msg); } catch (e) { /* its close handler removes it */ } } };
+  const castWatch = msg => { for (const c of NET.watchers) sendTo(c, msg); };
+  const sendInit = () => { const m = { t: 'init', g: E.serialize(G) }; netSend(m); castWatch(m); };
+  function attachWatcher(c) { // host: someone follows the game with the code; they receive everything and what they send is ignored, except a request to be sent the game again
+    if (NET.watchers.length >= 30) { try { c.close(); } catch (e) { /* gone */ } return; }
+    NET.watchers.push(c);
+    const gone = () => { NET.watchers = NET.watchers.filter(x => x !== c); renderLive(); };
+    const hello = () => { if (G) sendTo(c, { t: 'init', g: E.serialize(G) }); renderLive(); };
+    c.on('open', hello); if (c.open) hello();
+    c.on('data', d => { try { if (typeof d === 'string') d = JSON.parse(d); if (d && d.t === 'sync' && G) sendTo(c, { t: 'init', g: E.serialize(G) }); } catch (e) { /* ignored */ } });
+    c.on('close', gone); c.on('error', gone);
+  }
   function attach(c) {
     if (NET.conn && NET.conn !== c) { try { NET.conn.close(); } catch (e) { /* replaced */ } }
     NET.conn = c;
-    const opened = () => { if (NET.conn !== c) return; track('live_connected', { role: NET.host ? 'host' : 'guest' }); setLive('connected'); if (NET.host) sendInit(); };
+    const opened = () => { if (NET.conn !== c) return; track('live_connected', { role: NET.host ? 'host' : NET.watch ? 'watcher' : 'guest' }); setLive('connected'); if (NET.host) sendInit(); };
     c.on('open', opened); if (c.open) opened();
     c.on('data', d => { if (NET.conn === c) onNetData(d); });
     c.on('close', () => { if (NET.conn === c && live) setLive(NET.host ? 'hosting' : 'lost'); });
@@ -2422,10 +2442,10 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   function onNetData(d) {
     try {
       if (typeof d === 'string') d = JSON.parse(d);
-      if (d.t === 'init' && !NET.host) start(null, { G: E.deserialize(d.g), kinds: ['remote', 'human'], net: true });
+      if (d.t === 'init' && !NET.host) start(null, { G: E.deserialize(d.g), kinds: NET.watch ? ['remote', 'remote'] : ['remote', 'human'], net: true });
       else if (d.t === 'sync' && NET.host) sendInit();
       else if (d.t === 'act') {
-        if (d.n === G.history.length && E.actor(G) !== me && !G.result) act(E.decodeAction(d.a), true);
+        if (d.n === G.history.length && (NET.watch || E.actor(G) !== me) && !G.result) act(E.decodeAction(d.a), true);
         else if (d.n >= G.history.length) throw new Error('out of step');
       }
     } catch (e) { if (NET.host) sendInit(); else netSend({ t: 'sync' }); } // the host's copy is the reference
@@ -2436,7 +2456,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     const code = makeCode(), p = new window.Peer(PEER_PREFIX + code, PEER_OPTS);
     NET.peer = p;
     p.on('open', () => { if (NET.peer !== p) return; NET.code = code; NET.status = 'hosting'; start(); });
-    p.on('connection', c => { if (NET.peer === p) attach(c); });
+    p.on('connection', c => { if (NET.peer !== p) return; if (c.metadata && c.metadata.watch) attachWatcher(c); else attach(c); });
     p.on('disconnected', () => { if (NET.peer === p) { try { p.reconnect(); } catch (e) { /* destroyed */ } } });
     p.on('error', e => {
       if (NET.peer !== p) return;
@@ -2444,14 +2464,14 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       if (NET.status === 'connecting') { liveStop(); setLive('error', netError(e)); }
     });
   }
-  async function liveJoin(raw) {
+  async function liveJoin(raw, watch) { // watch: follow the game without playing
     const code = String(raw || '').trim().toUpperCase();
     if (!/^[A-Z0-9]{4}$/.test(code)) return setLive('error', tr('A code has 4 letters or digits.'));
     try { await loadPeerJs(); } catch (e) { return setLive('error', tr('Live play is unavailable: {0}.', e.message)); }
-    liveStop(); live = true; NET.host = false; NET.code = code; setLive('connecting');
+    liveStop(); live = true; NET.host = false; NET.watch = !!watch; NET.code = code; setLive('connecting');
     const p = new window.Peer(PEER_OPTS); NET.peer = p;
     const fail = msg => { if (NET.peer === p && NET.status !== 'connected') { liveStop(); setLive('error', msg); } };
-    p.on('open', () => { if (NET.peer !== p) return; attach(p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' })); setTimeout(() => fail(tr('Could not connect. Check the code and that your friend still has the page open.')), 15000); });
+    p.on('open', () => { if (NET.peer !== p) return; attach(p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json', metadata: { watch: !!watch } })); setTimeout(() => fail(tr('Could not connect. Check the code and that your friend still has the page open.')), 15000); });
     p.on('error', e => fail(netError(e)));
   }
   function renderLive() {
@@ -2459,11 +2479,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (show && $('live').hidden) $('gamep').open = true; // live play is set up in the Game panel, right under "New game"
     $('live').hidden = !show; if (!show) return;
     const st = NET.status, hostWaiting = st === 'hosting';
-    $('liveMsg').textContent = st === 'connected' ? (NET.host ? tr('Connected: you are playing live (code {0}).', NET.code) : tr('Connected: you are playing live.'))
+    $('liveMsg').textContent = st === 'connected' && NET.watch ? tr('You are watching this game live (code {0}).', NET.code) : st === 'connected' ? (NET.host ? tr('Connected: you are playing live (code {0}).', NET.code) : tr('Connected: you are playing live.'))
       : hostWaiting ? (G && G.history.length ? tr('Your friend is disconnected. They can come back with this code:') : tr('Give this code to your friend and wait for them to join:'))
       : st === 'connecting' ? tr('Connecting…') : st === 'lost' ? tr('Connection lost. Join again with the code to continue.') : st === 'error' ? NET.info : tr('Play live with a friend: one of you creates a game, the other joins with the code.');
     $('liveCode').hidden = !hostWaiting; $('liveCode').textContent = NET.code || '';
     $('liveInvite').hidden = !hostWaiting;
+    $('liveWatchRow').hidden = !(NET.host && (hostWaiting || st === 'connected')); $('liveWatchN').textContent = NET.watchers.length ? tr('{0} watching', NET.watchers.length) : '';
     $('liveStart').style.display = st === 'connected' || st === 'connecting' || hostWaiting ? 'none' : 'flex';
     if (st === 'lost' && NET.code && !$('liveIn').value) $('liveIn').value = NET.code;
   }
@@ -2479,7 +2500,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   function readSaved() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
   function writeSaved(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 30))); } catch (e) { /* storage unavailable: games are simply not kept */ } }
   function save() {
-    if (script || !G.history.length) return;
+    if (script || !G.history.length || (live && NET.watch)) return; // a game that is only watched is not kept
     const list = readSaved().filter(x => x.id !== gameId());
     list.unshift({ id: gameId(), code: E.serialize(G), kinds, t: Date.now(), turn: G.turn, over: G.result ? (G.result.winner === null ? 'draw' : 'P' + G.result.winner + ' won') : '' });
     writeSaved(list); renderSaved();
@@ -2556,6 +2577,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     E.apply(G, a);
     explain(G.log.slice(n0));
     if (live && !fromNet) netSend({ t: 'act', n: G.history.length - 1, a: G.history[G.history.length - 1] });
+    if (live && NET.host) castWatch({ t: 'act', n: G.history.length - 1, a: G.history[G.history.length - 1] }); // those who watch get every action, whoever played it
     sel = null; promo = null;
     if (G.history.length === 1) track('game_start', { mode: modeName(), max_number: String(G.cfg.maxNumber || 4), custom_rules: $('custom').textContent ? 'yes' : 'no', lang });
     if (G.result) track('game_over', { mode: modeName(), reason: G.result.reason, turns: G.turn, winner: G.result.winner === null ? 'draw' : (kinds[G.result.winner] === 'human' ? (remote ? 'me' : 'human') : remote ? 'friend' : 'ai') });
@@ -2688,6 +2710,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     else if (G.phase === 'drop') { st.textContent = tr(G.left > 1 ? '{0}: put back up to {1} captured pieces' : '{0}: put back up to {1} captured piece', who, G.left); hint = human ? tr('Click a piece in your reserve, then an empty square — or finish.') : ''; }
     else if (G.phase === 'wild') { st.textContent = tr('{0}: choose what the Wild card becomes', who); }
     if (remote && !G.result && E.actor(G) !== me) hint = tr('Waiting for your friend to play.');
+    if (live && NET.watch && !G.result) hint = tr('You are watching: you cannot play.');
     if (live && NET.status !== 'connected' && !G.result) hint = tr(NET.status === 'hosting' ? 'The game starts when your friend has joined.' : 'Not connected.');
     if (script && !G.result) hint = tr('Replaying a scripted line…');
     const tb = $('turn'); tb.innerHTML = ''; tb.style.display = G.result ? 'none' : 'flex';
@@ -2695,7 +2718,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       const a = E.actor(G), d = document.createElement('span'); d.className = 'disc ' + (color ? 'b' : 'w');
       const t = document.createElement('span'); t.textContent = tr(color ? 'Black to play' : 'White to play');
       const s2 = document.createElement('small');
-      s2.textContent = '— ' + (kinds[a] !== 'human' ? tr({ remote: 'your friend', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[kinds[a]])
+      s2.textContent = '— ' + (kinds[a] !== 'human' ? tr({ remote: live && NET.watch ? 'player, live' : 'your friend', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[kinds[a]])
         : (kinds[1 - a] !== 'human' || live) ? tr('your turn') : pn(a));
       tb.append(d, t, s2);
     }
@@ -2782,7 +2805,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     el.className = 'player' + (active ? ' active' : '');
     el.innerHTML = '';
     const who = document.createElement('span'); who.className = 'who'; who.textContent = pn(person) + ' · ' + tr(CNAME[color]);
-    const kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = tr({ remote: live ? 'friend, live' : 'friend, by link', human: remote ? 'you' : 'human', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[kinds[person]]);
+    const kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = tr({ remote: live && NET.watch ? 'player, live' : live ? 'friend, live' : 'friend, by link', human: remote ? 'you' : 'human', random: 'random AI', greedy: 'greedy AI', smart: 'smart AI' }[kinds[person]]);
     const pool = document.createElement('span'); pool.className = 'pool';
     const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = tr('reserve'); pool.appendChild(lbl);
     const canDrop = human && active && G.phase === 'drop';
@@ -2841,6 +2864,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   // a changed setting takes effect at once if the game has not started, otherwise at the next game
   $('liveHost').onclick = () => liveHost();
   $('liveJoin').onclick = () => liveJoin($('liveIn').value);
+  $('liveWatch').onclick = () => liveJoin($('liveIn').value, true);
+  $('liveWatchCopy').onclick = () => copyText(baseUrl() + '#watch=' + NET.code, $('liveWatchCopy'));
   $('liveIn').onkeydown = e => { if (e.key === 'Enter') liveJoin($('liveIn').value); };
   const inviteLink = () => baseUrl() + '#join=' + NET.code;
   $('liveCopy').onclick = () => copyText(inviteLink(), $('liveCopy'));
@@ -2938,11 +2963,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }
   showCustom(); if ($('custom').textContent || $('p0').value !== 'human') $('adv').open = true;
   renderSaved();
-  const joinCode = /(?:^|[#&])join=([A-Za-z0-9]{4})/.exec(location.hash);
-  if (joinCode) { // invitation link to a live game
+  const joinCode = /(?:^|[#&])(?:join|watch)=([A-Za-z0-9]{4})/.exec(location.hash), watchLink = /(?:^|[#&])watch=/.test(location.hash);
+  if (joinCode) { // invitation link to a live game, to play or to watch
     $('p1').value = 'live'; start(); $('pending').textContent = '';
     history.replaceState(null, '', location.pathname + location.search);
-    $('liveIn').value = joinCode[1].toUpperCase(); liveJoin(joinCode[1]);
+    $('liveIn').value = joinCode[1].toUpperCase(); liveJoin(joinCode[1], watchLink);
   } else
   if (openLink()) { /* a game link was opened */ } else
   if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)film/.test(h)) { start(); filmOpen(); } else if (/(^|&)demo/.test(h)) start(DEMO); else if (/(^|&)giri/.test(h)) start(GIRI); else start();
