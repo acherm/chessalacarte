@@ -62,6 +62,12 @@ turn that into a short URL-safe text and rebuild the game from it (`serialize` /
   "Download all" writes every saved game in one file (`"games": [...]`, each entry as above); loading
   such a file adds the games to the saved games (a longer version already saved is kept) and opens the
   most recent one (`exportGames(list)` / `importGames(text)`).
+- **Installable as an app**: `manifest.webmanifest`, `icons/` and `sw.js` let Chrome (and other
+  browsers) install the page from its https address; an "Install the app" link appears in the footer
+  when the browser offers it. The service worker serves the network first and keeps a copy, so the
+  installed app also starts without a connection (live play still needs one). The logo
+  (`icons/icon.svg`: a card, a board, a pawn) is inlined in the page by `build.js`; the PNG icons are
+  renderings of it. Clicking the title goes back to the page as it opens.
 - **Rules that follow the settings**: the "Rules" list is written from the rules of the game on screen
   (new, saved, loaded or live). What differs from the original game (the video: shared pile, numbers
   1 to 4, Skip / Reverse / +2, checkmate) is shown in green, with the number of differences next to

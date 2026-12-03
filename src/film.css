@@ -133,3 +133,17 @@
 .fend button, .fend a { font: inherit; font-size: 20px; font-weight: 700; padding: 10px 18px; border-radius: 10px; border: 2px solid #fff8; background: #ffffff1a; color: #fff; cursor: pointer; text-decoration: none; }
 .fend button.pri { background: #1f6f4a; border-color: #1f6f4a; }
 .ftitle p a { color: #f6e36b; overflow-wrap: anywhere; }
+
+/* phones: keep clear of notches and rounded corners; when the screen is low (phone held sideways) the bars shrink and the top one moves beside the picture */
+#film { box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.fbar button { touch-action: manipulation; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .fbar { padding: 3px 10px; gap: 6px; }
+  .fbar > button { min-width: 36px; min-height: 32px; padding: 2px 8px; font-size: 13px; }
+  .fprog { height: 32px; }
+  #film > .fbar:first-child { position: absolute; z-index: 3; top: calc(6px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); flex-direction: column; padding: 0; }
+  #film > .fbar:first-child .ft { display: none; }
+  #film > .fbar:first-child button { width: 38px; min-height: 36px; padding: 0; overflow: hidden; }
+  #film > .fbar:first-child .fclose { font-size: 0; } #film > .fbar:first-child .fclose::before { content: "✕"; font-size: 15px; }
+}
+@media (max-width: 480px) { .fbar { padding: 6px 8px; gap: 6px; } .fbar .ft { font-size: 14px; } }

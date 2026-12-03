@@ -2,8 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chess à la Carte</title>
+<meta name="description" content="Classical chess, one card per turn: numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back.">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1a18" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIgMzIpIHNjYWxlKDEuMDgpIHRyYW5zbGF0ZSgtMzIgLTMyKSI+PGcgZmlsdGVyPSJub25lIj48ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOCAzMiAzMikiPgo8cmVjdCB4PSIxMyIgc3Ryb2tlPSIjMDAwMyIgc3Ryb2tlLXdpZHRoPSIuOCIgeT0iNSIgd2lkdGg9IjM4IiBoZWlnaHQ9IjU0IiByeD0iNyIgZmlsbD0iI2ZmZiIvPgo8Y2xpcFBhdGggaWQ9ImsiPjxyZWN0IHg9IjE3IiB5PSI5IiB3aWR0aD0iMzAiIGhlaWdodD0iNDYiIHJ4PSI0Ii8+PC9jbGlwUGF0aD4KPGcgY2xpcC1wYXRoPSJ1cmwoI2spIj48cmVjdCB4PSIxNyIgeT0iOSIgd2lkdGg9IjMwIiBoZWlnaHQ9IjQ2IiBmaWxsPSIjZWNkY2I5Ii8+CjxyZWN0IHg9IjMyIiB5PSI5IiB3aWR0aD0iMTUiIGhlaWdodD0iMTUuNCIgZmlsbD0iI2E5ODI1YSIvPjxyZWN0IHg9IjE3IiB5PSIyNC40IiB3aWR0aD0iMTUiIGhlaWdodD0iMTUuMyIgZmlsbD0iI2E5ODI1YSIvPjxyZWN0IHg9IjMyIiB5PSIzOS43IiB3aWR0aD0iMTUiIGhlaWdodD0iMTUuMyIgZmlsbD0iI2E5ODI1YSIvPjwvZz4KPGcgZmlsbD0iIzFjMWExNyIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgcGFpbnQtb3JkZXI9InN0cm9rZSI+PGNpcmNsZSBjeD0iMzIiIGN5PSIyNCIgcj0iNi4yIi8+PHBhdGggZD0iTTI2LjUgMzBoMTFsLTIuMiAyLjZjLjYgNC42IDIuMiA3LjYgNC4yIDEwLjRoLTE1YzItMi44IDMuNjAwLTUuODAwIDQuMjAwLTEwLjQwMHoiLz48cmVjdCB4PSIyMi41MDAiIHk9IjQzIiB3aWR0aD0iMTkiIGhlaWdodD0iNS40MDAiIHJ4PSIyIi8+PC9nPgo8L2c+PC9nPjwvZz48L3N2Zz4=" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chess à la Carte">
 <style>
 :root {
   --bg: #f4f1ea; --panel: #fffdf8; --ink: #23201b; --muted: #6f685c; --line: #d9d2c3;
@@ -17,8 +25,14 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 1280px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 20px; }
 h1 { font-size: 20px; margin: 0; letter-spacing: .02em; }
+#home { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; } #home span { color: inherit; font-size: inherit; } #home .logo { width: 30px; height: 30px; flex: none; }
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); -webkit-tap-highlight-color: transparent; }
+button, select, summary, .sq { touch-action: manipulation; }
+#logp[hidden], #install[hidden] { display: none; }
+#more { margin-top: 8px; } #more > .btns { margin-top: 6px; }
+#install { font: inherit; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
 header { max-width: 1280px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-header span { color: var(--muted); font-size: 13px; }
+header > span { color: var(--muted); font-size: 13px; }
 footer { max-width: 1280px; margin: 0 auto; padding: 6px 16px 22px; display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
 header #langs { order: 3; margin-left: auto; display: flex; gap: 4px; }
 #langs button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
@@ -127,14 +141,19 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   main { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; }
   .right, .left { display: contents; }
   #tour { order: 0; } #play { order: 1; } #boardsec { order: 2; } #logp { order: 3; } #gamep { order: 4; }
-  header { padding: 10px 12px 0; } header span { display: none; }
+  header { padding: 8px 12px 0; align-items: center; } header > span:not(#langs) { display: none; }
+  h1 { font-size: 18px; } #home .logo { width: 26px; height: 26px; }
+  #turn { display: none !important; } /* the strips around the board already say whose turn it is */
+  #play { padding: 8px 12px; } #status { min-height: 0; } #hint { min-height: 0; }
+  .player { min-height: 36px; padding: 3px 8px; } .pool .lbl { display: none; } .pool { min-height: 0; }
+  #nav .b { min-height: 36px; }
   .panel { padding: 10px 12px; }
   #board { margin: 6px 0; }
   .sq { font-size: min(9.6vw, 56px); }
-  .card { width: 84px; height: 120px; font-size: 40px; border-width: 3px; border-radius: 10px; }
+  .card { width: 70px; height: 100px; font-size: 34px; border-width: 3px; border-radius: 9px; }
   .card.back { font-size: 14px; } .card.wild { font-size: 18px; } .card.none { font-size: 12px; }
-  .card.mini { width: 50px; height: 72px; font-size: 24px; margin-right: -18px; } .card.mini.wild { font-size: 10px; }
-  .cards { gap: 10px; margin: 8px 0 4px; }
+  .card.mini { width: 44px; height: 63px; font-size: 21px; margin-right: -16px; } .card.mini.wild { font-size: 10px; }
+  .cards { gap: 10px; margin: 6px 0 2px; }
   .card.small { max-width: 96px; font-size: clamp(18px, 7cqw, 46px); }
   .card.small.wild { font-size: 10px; }
   button.b, select { min-height: 40px; }
@@ -278,10 +297,30 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 .fend button, .fend a { font: inherit; font-size: 20px; font-weight: 700; padding: 10px 18px; border-radius: 10px; border: 2px solid #fff8; background: #ffffff1a; color: #fff; cursor: pointer; text-decoration: none; }
 .fend button.pri { background: #1f6f4a; border-color: #1f6f4a; }
 .ftitle p a { color: #f6e36b; overflow-wrap: anywhere; }
+
+/* phones: keep clear of notches and rounded corners; when the screen is low (phone held sideways) the bars shrink and the top one moves beside the picture */
+#film { box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.fbar button { touch-action: manipulation; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .fbar { padding: 3px 10px; gap: 6px; }
+  .fbar > button { min-width: 36px; min-height: 32px; padding: 2px 8px; font-size: 13px; }
+  .fprog { height: 32px; }
+  #film > .fbar:first-child { position: absolute; z-index: 3; top: calc(6px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); flex-direction: column; padding: 0; }
+  #film > .fbar:first-child .ft { display: none; }
+  #film > .fbar:first-child button { width: 38px; min-height: 36px; padding: 0; overflow: hidden; }
+  #film > .fbar:first-child .fclose { font-size: 0; } #film > .fbar:first-child .fclose::before { content: "✕"; font-size: 15px; }
+}
+@media (max-width: 480px) { .fbar { padding: 6px 8px; gap: 6px; } .fbar .ft { font-size: 14px; } }
 </style>
 </head>
 <body>
-<header><h1>Chess à la Carte</h1><span id="langs" role="group" aria-label="Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></span><span>classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back</span></header>
+<header><h1><a id="home" href="./" title="Back to the home page"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="translate(32 32) scale(1.08) translate(-32 -32)"><g filter="none"><g transform="rotate(-8 32 32)">
+<rect x="13" stroke="#0003" stroke-width=".8" y="5" width="38" height="54" rx="7" fill="#fff"/>
+<clipPath id="logok"><rect x="17" y="9" width="30" height="46" rx="4"/></clipPath>
+<g clip-path="url(#logok)"><rect x="17" y="9" width="30" height="46" fill="#ecdcb9"/>
+<rect x="32" y="9" width="15" height="15.4" fill="#a9825a"/><rect x="17" y="24.4" width="15" height="15.3" fill="#a9825a"/><rect x="32" y="39.7" width="15" height="15.3" fill="#a9825a"/></g>
+<g fill="#1c1a17" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"><circle cx="32" cy="24" r="6.2"/><path d="M26.5 30h11l-2.2 2.6c.6 4.6 2.2 7.6 4.2 10.4h-15c2-2.8 3.600-5.800 4.200-10.400z"/><rect x="22.500" y="43" width="19" height="5.400" rx="2"/></g>
+</g></g></g></svg><span>Chess à la Carte</span></a></h1><span id="langs" role="group" aria-label="Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></span><span>classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back</span></header>
 <main>
   <section class="left">
   <div id="boardsec">
@@ -296,12 +335,16 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       </div>
       <div class="btns">
         <button class="b primary" id="new">New game</button>
-        <button class="b" id="demo" title="Replays the game shown in the video (which uses number cards up to 4)">Replay the video game</button>
         <button class="b" id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">▶ Watch the film</button>
-        <button class="b" id="filmRulesBtn" title="An example game played by the computer with the rules chosen below, shown as an animation">▶ Film with these rules</button>
+      </div>
+      <details id="more"><summary>More: tour of the variants, examples, video</summary>
+      <div class="btns">
         <button class="b" id="tourBtn" title="A guided tour: each rule variant explained and shown on the board">Tour of the variants</button>
+        <button class="b" id="filmRulesBtn" title="An example game played by the computer with the rules chosen below, shown as an animation">▶ Film with these rules</button>
+        <button class="b" id="demo" title="Replays the game shown in the video (which uses number cards up to 4)">Replay the video game</button>
         <a id="video" href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener" style="align-self:center;font-size:14px;white-space:nowrap">Watch the video ↗</a>
       </div>
+      </details>
       <div id="pending" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
       <div id="live" hidden style="margin:6px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">
         <div id="liveMsg" role="status" style="font-weight:600"></div>
@@ -392,7 +435,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
   </section>
 </main>
-<footer><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
+<footer><button id="install" hidden>Install the app</button><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/* Chess à la Carte engine — implements RULES.md. Works in Node (module.exports) and in the browser (window.ChessALaCarte). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -2095,6 +2138,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Load a game file": "Charger un fichier de partie",
     "Opens a game file downloaded from this page": "Ouvre un fichier de partie téléchargé depuis cette page",
     "Nothing has been played yet.": "Rien n'a encore été joué.",
+    "More: tour of the variants, examples, video": "Plus : visite des variantes, exemples, vidéo",
+    "Back to the home page": "Retour à l'accueil",
+    "Install the app": "Installer l'application",
     "The idea comes from": "L'idée vient de",
     "+2": "+2",
     "0": "0",
@@ -2841,7 +2887,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         : (kinds[1 - a] !== 'human' || live) ? tr('your turn') : pn(a));
       tb.append(d, t, s2);
     }
-    renderRules();
+    renderRules(); $('logp').hidden = !G.log.length;
     const navTotal = NOW().history.length;
     if (REV) hint = REV.n === 0 ? tr('Looking back at the start of the game.') : tr(REV.G.result ? 'Looking back at action {0} of {1}.' : 'Looking back at action {0} of {1}. Go to the end (⏭) to continue the game.', REV.n, navTotal);
     $('nav').hidden = !!script || !navTotal; $('nav').classList.toggle('rev', !!REV);
@@ -3201,6 +3247,14 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }
   showCustom(); if ($('custom').textContent || $('p0').value !== 'human') $('adv').open = true;
   renderSaved();
+  // home: the title leads back to the page as it opens (no tour, no link, no rules in the address); the game in progress stays in the saved games
+  $('home').href = location.pathname;
+  // installable as an app: a manifest, icons and a service worker (https or localhost only), and a button when the browser offers the installation
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install').hidden = false; });
+  window.addEventListener('appinstalled', () => { installEvt = null; $('install').hidden = true; track('app_installed'); });
+  $('install').onclick = () => { if (!installEvt) return; installEvt.prompt(); installEvt = null; $('install').hidden = true; };
   const joinCode = /(?:^|[#&])(?:join|watch)=([A-Za-z0-9]{4})/.exec(location.hash), watchLink = /(?:^|[#&])watch=/.test(location.hash);
   if (joinCode) { // invitation link to a live game, to play or to watch
     $('p1').value = 'live'; start(); $('pending').textContent = '';
