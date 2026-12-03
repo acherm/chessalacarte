@@ -626,6 +626,18 @@
     const players = Array.isArray(d.players) && d.players.length === 2 && d.players.every(k => kinds.includes(k)) ? d.players.slice() : ['human', 'human'];
     return { G, players, date: typeof d.date === 'string' ? d.date : null };
   }
+  /** Like importGame, for a file that holds one game or several ({ format, version, games: [...] }). Returns a list of { G, players, date }. */
+  function importGames(text) {
+    let d = text;
+    if (typeof text === 'string') { try { d = JSON.parse(text); } catch (e) { throw new Error('this file is not JSON'); } }
+    if (!d || typeof d !== 'object' || !Array.isArray(d.games)) return [importGame(d)];
+    if (d.format !== FILE_FORMAT) throw new Error('this is not a Chess à la Carte game file');
+    if (d.version !== FILE_VERSION) throw new Error('unsupported file version ' + d.version);
+    if (!d.games.length || d.games.length > 500) throw new Error('the list of games is empty or too long');
+    return d.games.map((g, i) => { try { return importGame(g); } catch (e) { throw new Error('game ' + (i + 1) + ': ' + e.message); } });
+  }
+  /** One file for several games: list = [{ G, players, date }]. */
+  function exportGames(list) { return { format: FILE_FORMAT, version: FILE_VERSION, games: list.map(x => exportGame(x.G, x)) }; }
   function applyAction(G, a) {
     if (G.result) throw new Error('game is over');
     const acts = actions(G), color = G.pos.stm, who = actor(G);
@@ -708,6 +720,6 @@
     colorOf, typeOf, mk, sqName, sqOf, mFrom, mTo, mPromo, mFlag,
     initialPos, emptyPos, clonePos, posKey, attacked, inCheck, genPseudo, make, dropPos, legalMoves, hasLegal,
     normalizeCfg, buildDeck, deckProbs, mulberry32, seriesOptions, dropOptions, canResolveByDrops,
-    newGame, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction, exportGame, importGame,
+    newGame, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction, exportGame, importGame, exportGames, importGames,
   };
 });

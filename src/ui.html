@@ -75,6 +75,8 @@ select.tourset { outline: 2px solid var(--accent); outline-offset: 1px; }
 #status { font-weight: 600; min-height: 22px; }
 #status.over { color: var(--accent); font-size: 17px; }
 #hint { color: var(--muted); font-size: 13px; min-height: 20px; }
+#nav { display: flex; gap: 6px; align-items: center; margin: 6px 0 2px; } #nav[hidden] { display: none; } #nav .b { padding: 4px 11px; } #navN { font-size: 13px; color: var(--muted); min-width: 6.5em; text-align: center; font-variant-numeric: tabular-nums; }
+#nav.rev #navN { color: var(--accent); font-weight: 700; }
 .cards { display: flex; gap: 16px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
 .card { width: 120px; height: 172px; border-radius: 12px; border: 4px solid #fff; box-shadow: 0 1px 4px #0006; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 58px; color: #fff; background: #555; flex: none; }
 .card.back { background: repeating-linear-gradient(45deg, #2b2b33, #2b2b33 6px, #3a3a46 6px, #3a3a46 12px); font-size: 13px; text-align: center; cursor: default; border-color: #888; }
@@ -182,7 +184,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <details id="savedBox" style="margin-top:4px"><summary>Saved games <span id="savedN"></span></summary>
         <div id="saved" style="font-size:13.5px;margin-top:6px"></div>
         <div class="btns"><button class="b" id="copyAny">Copy a link to the current game</button></div>
-        <div class="btns"><button class="b" id="dlGame" title="Saves the current game as a file (JSON): rules, cards and every move">Download this game</button><button class="b" id="loadGame" title="Opens a game file downloaded from this page">Load a game file</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div>
+        <div class="btns"><button class="b" id="dlGame" title="Saves the current game as a file (JSON): rules, cards and every move">Download this game</button><button class="b" id="dlAll" title="Saves every saved game of this browser in one file (JSON)">Download all</button><button class="b" id="loadGame" title="Opens a game file downloaded from this page">Load a game file</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div>
         <div class="paste" style="display:flex;gap:8px;margin-top:8px"><input class="pasteIn" aria-label="Paste a game link" placeholder="Paste the link you received" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b pasteGo">Open</button></div>
         <div style="color:var(--muted);font-size:12.5px;margin-top:4px">Games are saved automatically in this browser only. A link carries a game to another device or person.</div>
       </details>
@@ -242,6 +244,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <div id="status" aria-live="polite"></div>
       <div id="hint"></div>
       <div id="say" role="status" aria-live="polite"></div>
+      <div id="nav" hidden><button class="b" id="navFirst" title="Go to the start of the game">⏮</button><button class="b" id="navPrev" title="Previous action (left arrow)">◀</button><span id="navN"></span><button class="b" id="navNext" title="Next action (right arrow)">▶</button><button class="b" id="navLast" title="Go to the end of the game">⏭</button></div>
       <div class="cards">
         <button class="card back" id="deck" title="Draw a card">draw<br>a card</button>
         <div><div class="stack"><div class="card mini" id="prevCard" hidden></div><div class="card none" id="card">no card yet</div></div><div id="cardBy"></div></div>
@@ -271,6 +274,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const GLYPH = ['', '♟︎', '♞︎', '♝︎', '♜︎', '♛︎', '♚︎'];
   const CNAME = ['White', 'Black'];
   let G, kinds, agents, sel = null, timer = null, script = null, trail = [], promo = null, remote = false, me = 0;
+  let REV = null; // { G: the real game, n } while looking back: G is then a copy replayed up to action n, and nothing can be played
+  const NOW = () => REV ? REV.G : G; // the real game, whatever is on screen
   let say = null, sayShown = 0, holdUntil = 0, shownCards = 0; // what the last card did, in words; automation waits until holdUntil so that it can be read
   let tour = null; // { i, saved } while the guided tour of the variants is open
   let live = false; // true while a peer-to-peer session exists (host or guest)
@@ -328,6 +333,19 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Load a game file": "Charger un fichier de partie",
     "Opens a game file downloaded from this page": "Ouvre un fichier de partie téléchargé depuis cette page",
     "Nothing has been played yet.": "Rien n'a encore été joué.",
+    "Download all": "Tout télécharger",
+    "Saves every saved game of this browser in one file (JSON)": "Enregistre toutes les parties sauvegardées de ce navigateur dans un seul fichier (JSON)",
+    "{0} games downloaded: {1}": "{0} parties téléchargées : {1}",
+    "{0} games loaded from {1}: they are in the saved games, the most recent one is open.": "{0} parties chargées depuis {1} : elles sont dans les parties sauvegardées, la plus récente est ouverte.",
+    "the list of games is empty or too long": "la liste des parties est vide ou trop longue",
+    "Go to the start of the game": "Aller au début de la partie",
+    "Previous action (left arrow)": "Action précédente (flèche gauche)",
+    "Next action (right arrow)": "Action suivante (flèche droite)",
+    "Go to the end of the game": "Aller à la fin de la partie",
+    "start": "début",
+    "Looking back at action {0} of {1}. Go to the end (⏭) to continue the game.": "Retour sur l'action {0} sur {1}. Allez à la fin (⏭) pour continuer la partie.",
+    "Looking back at action {0} of {1}.": "Retour sur l'action {0} sur {1}.",
+    "Looking back at the start of the game.": "Retour au début de la partie.",
     "Game downloaded: {0}": "Partie téléchargée : {0}",
     "Game loaded from {0}: {1} turns, {2}.": "Partie chargée depuis {0} : {1} tours, {2}.",
     "game in progress": "partie en cours",
@@ -678,7 +696,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       deck: $('deckSel').value, maxNumber: $('deckSel').value === 'tame' ? undefined : Number($('max').value), winCondition: $('win').value, checkInSeries: $('chk').value, checkEvasion: $('eva').value, mustPlayAll: $('all').value === '1' };
   }
   function start(scriptSteps, loaded) { // loaded = { G, kinds } when resuming a saved or linked game
-    clearTimeout(timer);
+    clearTimeout(timer); REV = null;
     if (live && !NET.host && !(loaded && loaded.net)) liveStop();              // a guest who starts something else leaves the session
     if (!live && !loaded && !scriptSteps && $('p1').value === 'live') { $('pending').textContent = tr('Create a game or join one with a code (see below).'); }
     if (loaded) { G = loaded.G; kinds = loaded.kinds; }
@@ -697,7 +715,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     render(); tick();
     if (live && NET.host) sendInit(); // the host's game is the reference: a new or reopened game is pushed to the guest
   }
-  const humanToAct = () => !G.result && !script && kinds[E.actor(G)] === 'human' && (!live || NET.status === 'connected');
+  const humanToAct = () => !REV && !G.result && !script && kinds[E.actor(G)] === 'human' && (!live || NET.status === 'connected');
 
   // ---------- live play: peer-to-peer over WebRTC through PeerJS (its free broker is used for signalling only) ----------
   const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', PEER_PREFIX = 'chessalacarte-';
@@ -725,14 +743,14 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const netSend = msg => { if (NET.conn && NET.conn.open) { try { NET.conn.send(msg); } catch (e) { /* the close handler reports it */ } } };
   const sendTo = (c, msg) => { if (c && c.open) { try { c.send(msg); } catch (e) { /* its close handler removes it */ } } };
   const castWatch = msg => { for (const c of NET.watchers) sendTo(c, msg); };
-  const sendInit = () => { const m = { t: 'init', g: E.serialize(G) }; netSend(m); castWatch(m); };
+  const sendInit = () => { const m = { t: 'init', g: E.serialize(NOW()) }; netSend(m); castWatch(m); };
   function attachWatcher(c) { // host: someone follows the game with the code; they receive everything and what they send is ignored, except a request to be sent the game again
     if (NET.watchers.length >= 30) { try { c.close(); } catch (e) { /* gone */ } return; }
     NET.watchers.push(c);
     const gone = () => { NET.watchers = NET.watchers.filter(x => x !== c); renderLive(); };
-    const hello = () => { if (G) sendTo(c, { t: 'init', g: E.serialize(G) }); renderLive(); };
+    const hello = () => { if (G) sendTo(c, { t: 'init', g: E.serialize(NOW()) }); renderLive(); };
     c.on('open', hello); if (c.open) hello();
-    c.on('data', d => { try { if (typeof d === 'string') d = JSON.parse(d); if (d && d.t === 'sync' && G) sendTo(c, { t: 'init', g: E.serialize(G) }); } catch (e) { /* ignored */ } });
+    c.on('data', d => { try { if (typeof d === 'string') d = JSON.parse(d); if (d && d.t === 'sync' && G) sendTo(c, { t: 'init', g: E.serialize(NOW()) }); } catch (e) { /* ignored */ } });
     c.on('close', gone); c.on('error', gone);
   }
   function attach(c) {
@@ -750,6 +768,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       if (d.t === 'init' && !NET.host) start(null, { G: E.deserialize(d.g), kinds: NET.watch ? ['remote', 'remote'] : ['remote', 'human'], net: true });
       else if (d.t === 'sync' && NET.host) sendInit();
       else if (d.t === 'act') {
+        if (REV) { G = REV.G; REV = null; } // an action arrives: back to the present
         if (d.n === G.history.length && (NET.watch || E.actor(G) !== me) && !G.result) act(E.decodeAction(d.a), true);
         else if (d.n >= G.history.length) throw new Error('out of step');
       }
@@ -875,6 +894,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   const modeName = () => script ? 'video replay' : live ? 'live' : remote ? 'link' : kinds[0] !== 'human' ? 'ai vs ai' : kinds[1] === 'human' ? 'two humans' : kinds[1] + ' ai';
   function act(a, fromNet) {
+    if (REV) { G = REV.G; REV = null; }
     if (a.t === 'draw') trail = [];
     if (a.t === 'move') trail.push(E.mFrom(a.m), E.mTo(a.m));
     if (a.t === 'drop') trail.push(a.sq);
@@ -919,7 +939,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const sayArg = a => a && a.col !== undefined ? tr(CNAME[a.col]) : a && a.card ? cardL(a.card)[0].toUpperCase() + cardL(a.card).slice(1) : a && a.p !== undefined ? (isMe(a.p) ? tr('You') : a.plain ? pn(a.p) : pn(a.p) + ' (' + tr(CNAME[a.c]) + ')') : a;
   function tick() {
     clearTimeout(timer);
-    if (G.result) return;
+    if (REV || G.result) return;
     const delay = Number($('speed').value), wait = Math.max(0, holdUntil - Date.now());
     if (script) { timer = setTimeout(scriptStep, Math.max(wait, tour ? 800 : Math.max(delay, 350))); return; }
     const ag = agents[E.actor(G)];
@@ -991,7 +1011,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       $('shareMsg').textContent = msg;
       $('shareRow').style.display = showLink ? 'flex' : 'none'; $('shareNote').hidden = !showLink;
       if (!showLink) $('copyMsg').textContent = '';
-      $('shareLink').value = linkFor(E.serialize(G), 1 - me);
+      $('shareLink').value = linkFor(E.serialize(NOW()), 1 - me);
     }
     // status
     const who = pn(E.actor(G)) + ' (' + tr(CNAME[color]) + ')';
@@ -1027,6 +1047,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         : (kinds[1 - a] !== 'human' || live) ? tr('your turn') : pn(a));
       tb.append(d, t, s2);
     }
+    const navTotal = NOW().history.length;
+    if (REV) hint = REV.n === 0 ? tr('Looking back at the start of the game.') : tr(REV.G.result ? 'Looking back at action {0} of {1}.' : 'Looking back at action {0} of {1}. Go to the end (⏭) to continue the game.', REV.n, navTotal);
+    $('nav').hidden = !!script || !navTotal; $('nav').classList.toggle('rev', !!REV);
+    $('navN').textContent = (REV ? REV.n || tr('start') : navTotal) + ' / ' + navTotal;
+    $('navFirst').disabled = $('navPrev').disabled = REV ? REV.n === 0 : false; $('navNext').disabled = $('navLast').disabled = !REV;
     $('hint').textContent = hint;
     // cards
     const deck = $('deck'), handMode = G.cfg.cardSource === 'hand';
@@ -1159,7 +1184,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     const inp = row.querySelector('.pasteIn'), go = () => { openPasted(inp.value.trim()); inp.value = ''; };
     row.querySelector('.pasteGo').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
   });
-  $('copyAny').onclick = () => copyText(linkFor(E.serialize(G), remote ? 1 - me : undefined), $('copyAny'));
+  $('copyAny').onclick = () => copyText(linkFor(E.serialize(NOW()), remote ? 1 - me : undefined), $('copyAny'));
   window.addEventListener('hashchange', () => { if (location.hash.includes('g=')) openLink(); else if (/[#&](max|deck|src|free|esc|win|chk|eva|all|p0|p1)=/.test(location.hash)) location.reload(); }); // a rules link pasted into an open page
   const RULE_IDS = ['max', 'deckSel', 'src', 'free', 'esc', 'win', 'chk', 'eva', 'all'];
   const isDefault = id => $(id).options[$(id).selectedIndex].defaultSelected || ($(id).selectedIndex === 0 && !Array.from($(id).options).some(o => o.defaultSelected));
@@ -1261,22 +1286,69 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   // ---------- game files: download the current game, load one back ----------
   const overText = g => g.result ? (g.result.winner === null ? tr('draw (result)').replace(' (result)', '') : tr('P{0} won', g.result.winner)) : tr('game in progress');
-  $('dlGame').onclick = () => {
-    if (!G || !G.history.length) { $('pending').textContent = tr('Nothing has been played yet.'); return; }
-    const d = new Date(), z = n => String(n).padStart(2, '0'), name = 'chessalacarte-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + '.json';
-    const text = JSON.stringify(E.exportGame(G, { date: d.toISOString(), players: kinds.map(k => k === 'remote' ? 'human' : k) }), null, 1);
+  const stamp = d => { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()); };
+  function downloadText(name, text) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $('dlGame').onclick = () => {
+    if (!G || !NOW().history.length) { $('pending').textContent = tr('Nothing has been played yet.'); return; }
+    const d = new Date(), name = 'chessalacarte-' + stamp(d) + '.json';
+    const text = JSON.stringify(E.exportGame(NOW(), { date: d.toISOString(), players: kinds.map(k => k === 'remote' ? 'human' : k) }), null, 1);
+    downloadText(name, text);
     $('pending').textContent = tr('Game downloaded: {0}', name); track('game_download');
+  };
+  const filePlayers = k => k.map(x => x === 'remote' ? 'human' : x);
+  $('dlAll').onclick = () => {
+    const list = [];
+    for (const x of readSaved()) { try { list.push({ G: E.deserialize(x.code), players: filePlayers(x.kinds), date: new Date(x.t).toISOString() }); } catch (e) { /* an unreadable saved game is left out */ } }
+    if (!list.length) { $('pending').textContent = tr('No saved game yet.'); return; }
+    const name = 'chessalacarte-all-' + stamp(new Date()) + '.json';
+    downloadText(name, JSON.stringify(E.exportGames(list), null, 1));
+    $('pending').textContent = tr('{0} games downloaded: {1}', list.length, name); track('game_download_all');
   };
   function loadGameText(text, name) {
     try {
-      const L = E.importGame(text);
+      const all = E.importGames(text);
       if (live) liveStop();
-      start(null, { G: L.G, kinds: L.players }); save();
-      $('pending').textContent = tr('Game loaded from {0}: {1} turns, {2}.', name, L.G.turn + (L.G.result ? 1 : 0), overText(L.G)); track('game_load');
-    } catch (e) { $('pending').textContent = tr('This file cannot be read: {0}', FR[e.message] !== undefined ? tr(e.message) : e.message); }
+      if (all.length > 1) { // every game goes to the saved games (a longer version already saved here is kept), the most recent one is opened
+        const entry = x => ({ id: String(x.G.seed), code: E.serialize(x.G), kinds: x.players, t: Date.parse(x.date) || Date.now(), turn: x.G.turn, over: x.G.result ? (x.G.result.winner === null ? 'draw' : 'P' + x.G.result.winner + ' won') : '', n: x.G.history.length });
+        const mine = readSaved(), len = y => { try { return E.deserialize(y.code).history.length; } catch (e) { return -1; } };
+        for (const x of all.map(entry)) { const i = mine.findIndex(y => y.id === x.id), n = x.n; delete x.n; if (i < 0) mine.push(x); else if (len(mine[i]) < n) mine[i] = x; }
+        mine.sort((p, q) => q.t - p.t); writeSaved(mine); renderSaved();
+      }
+      const L = all.slice().sort((p, q) => (Date.parse(q.date) || 0) - (Date.parse(p.date) || 0))[0];
+      start(null, { G: L.G, kinds: L.players });
+      if (all.length === 1) save();
+      $('pending').textContent = all.length > 1 ? tr('{0} games loaded from {1}: they are in the saved games, the most recent one is open.', all.length, name) : tr('Game loaded from {0}: {1} turns, {2}.', name, L.G.turn + (L.G.result ? 1 : 0), overText(L.G)); track('game_load');
+    } catch (e) { const m = /^game (\d+): (.*)$/.exec(e.message), why = m ? m[2] : e.message; $('pending').textContent = tr('This file cannot be read: {0}', (m ? '#' + m[1] + ' — ' : '') + (FR[why] !== undefined ? tr(why) : why)); }
   }
+  // ---------- looking back: the board, cards and log at any earlier action of the game ----------
+  function revGo(n) {
+    if (!G || script) return;
+    const full = NOW(), N = full.history.length, was = REV ? REV.n : N;
+    n = Math.max(0, Math.min(N, n)); if (n === was) return;
+    clearTimeout(timer); sel = null; promo = null; say = null; holdUntil = 0; shownCards = -1;
+    let n0 = -1;
+    if (n === N) { REV = null; G = full; }
+    else {
+      if (REV && n === was + 1) n0 = G.log.length; // one step forward: the copy on screen plays one more action
+      else { G = E.newGame(full.cfgIn, full.seed); for (let i = 0; i < n; i++) E.apply(G, E.decodeAction(full.history[i])); }
+      if (n0 >= 0) E.apply(G, E.decodeAction(full.history[n - 1]));
+      REV = { G: full, n };
+    }
+    trail = [];
+    for (let i = 0; i < n; i++) { const a = E.decodeAction(full.history[i]); if (a.t === 'draw' || a.t === 'play' || a.t === 'nocard' || a.t === 'take' || a.t === 'mulligan') trail = []; if (a.t === 'move') trail.push(E.mFrom(a.m), E.mTo(a.m)); if (a.t === 'drop') trail.push(a.sq); }
+    if (n0 >= 0) { explain(G.log.slice(n0)); holdUntil = 0; }
+    render(); tick();
+  }
+  const revAt = () => REV ? REV.n : NOW().history.length;
+  $('navFirst').onclick = () => revGo(0); $('navPrev').onclick = () => revGo(revAt() - 1); $('navNext').onclick = () => revGo(revAt() + 1); $('navLast').onclick = () => revGo(Infinity);
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || $('nav').hidden) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector('dialog[open]')) return;
+    e.preventDefault(); revGo(revAt() + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
   $('loadGame').onclick = () => $('loadFile').click();
   $('loadFile').onchange = e => {
     const f = e.target.files[0]; e.target.value = '';
@@ -1287,7 +1359,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   $('filmRulesBtn').onclick = () => { track('film_rules'); FILM.open(filmOfRules(), { onPlay: () => start() }); };
   $('video').onclick = () => track('video_link');
   $('giri').onclick = () => start(GIRI);
-  window.__chessalacarte = { get game() { return G; }, loadGameText, film: FILM, filmOfRules, act, setLang, missing, get lang() { return lang; } }; // debugging / test hook
+  window.__chessalacarte = { get game() { return G; }, get now() { return NOW(); }, get rev() { return REV ? REV.n : null; }, revGo, loadGameText, film: FILM, filmOfRules, act, setLang, missing, get lang() { return lang; } }; // debugging / test hook
   // optional deep links: chessalacarte.html#demo , #giri , #p0=smart&p1=smart&deck=tame&speed=0
   const h = location.hash.slice(1);
   for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }

@@ -59,6 +59,13 @@ turn that into a short URL-safe text and rebuild the game from it (`serialize` /
   `players`, `result` and `turns` (card and moves of each turn, in algebraic notation) are there for
   people and other tools and are ignored by the loader. A file whose actions are not legal is refused,
   with the number of the first action that fails. In code: `exportGame(G, meta)` / `importGame(text)`.
+  "Download all" writes every saved game in one file (`"games": [...]`, each entry as above); loading
+  such a file adds the games to the saved games (a longer version already saved is kept) and opens the
+  most recent one (`exportGames(list)` / `importGames(text)`).
+- **Looking back**: once something has been played, ⏮ ◀ ▶ ⏭ above the cards (or the left / right
+  arrow keys) show the board, cards and log at any earlier action of the game. Nothing can be played
+  while looking back, and the computer waits; going to the end resumes the game. In a live game, an
+  action that arrives brings the page back to the present.
 - **Remote play, turn by turn**: choose the opponent "A friend, by link". After your turn the page
   shows a link to send (mail, chat…); your friend opens it, sees the board from their side, plays,
   and sends back the link the page gives them. Opening an outdated link does not rewind a game the

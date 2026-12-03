@@ -380,4 +380,16 @@ test('importGame rejects what is not a valid game file', () => {
   assert.deepStrictEqual(E.importGame(Object.assign({}, ok, { players: ['x', 'y'] })).players, ['human', 'human']);
 });
 
+test('exportGames / importGames: several games in one file; a single-game file is read as a list of one', () => {
+  const mk = (cfg, seed, n) => { const G = E.newGame(cfg, seed); for (let i = 0; i < n && !G.result; i++) { const a = E.actions(G); E.apply(G, a[(i * 5) % a.length]); } return G; };
+  const list = [{ G: mk({}, 1, 30), players: ['human', 'smart'], date: 'a' }, { G: mk({ cardSource: 'hand' }, 2, 50), players: ['greedy', 'human'], date: 'b' }];
+  const back = E.importGames(JSON.stringify(E.exportGames(list)));
+  assert.strictEqual(back.length, 2);
+  back.forEach((x, i) => { assert.strictEqual(E.serialize(x.G), E.serialize(list[i].G)); assert.deepStrictEqual(x.players, list[i].players); assert.strictEqual(x.date, list[i].date); });
+  assert.strictEqual(E.importGames(JSON.stringify(E.exportGame(list[0].G))).length, 1);
+  const broken = E.exportGames(list); broken.games[1].actions = ['zz'];
+  assert.throws(() => E.importGames(broken), /game 2: action 1/);
+  assert.throws(() => E.importGames({ format: 'chess-a-la-carte', version: 1, games: [] }), /empty/);
+});
+
 console.log(passed + ' tests passed');
