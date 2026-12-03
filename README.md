@@ -62,6 +62,11 @@ turn that into a short URL-safe text and rebuild the game from it (`serialize` /
   "Download all" writes every saved game in one file (`"games": [...]`, each entry as above); loading
   such a file adds the games to the saved games (a longer version already saved is kept) and opens the
   most recent one (`exportGames(list)` / `importGames(text)`).
+- **Rules that follow the settings**: the "Rules" list is written from the rules of the game on screen
+  (new, saved, loaded or live). What differs from the original game (the video: shared pile, numbers
+  1 to 4, Skip / Reverse / +2, checkmate) is shown in green, with the number of differences next to
+  the title. If the settings are changed during a game, a line says the list describes the game in
+  progress.
 - **Looking back**: once something has been played, ⏮ ◀ ▶ ⏭ above the cards (or the left / right
   arrow keys) show the board, cards and log at any earlier action of the game. Nothing can be played
   while looking back, and the computer waits; going to the end resumes the game. In a live game, an

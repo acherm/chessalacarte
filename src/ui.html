@@ -75,6 +75,7 @@ select.tourset { outline: 2px solid var(--accent); outline-offset: 1px; }
 #status { font-weight: 600; min-height: 22px; }
 #status.over { color: var(--accent); font-size: 17px; }
 #hint { color: var(--muted); font-size: 13px; min-height: 20px; }
+.rdiff { color: var(--accent); font-weight: 600; background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 3px; padding: 0 2px; }
 #nav { display: flex; gap: 6px; align-items: center; margin: 6px 0 2px; } #nav[hidden] { display: none; } #nav .b { padding: 4px 11px; } #navN { font-size: 13px; color: var(--muted); min-width: 6.5em; text-align: center; font-variant-numeric: tabular-nums; }
 #nav.rev #navN { color: var(--accent); font-weight: 700; }
 .cards { display: flex; gap: 16px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
@@ -188,16 +189,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <div class="paste" style="display:flex;gap:8px;margin-top:8px"><input class="pasteIn" aria-label="Paste a game link" placeholder="Paste the link you received" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b pasteGo">Open</button></div>
         <div style="color:var(--muted);font-size:12.5px;margin-top:4px">Games are saved automatically in this browser only. A link carries a game to another device or person.</div>
       </details>
-      <details style="margin-top:4px"><summary>Rules</summary>
-        <ul>
-          <li>Ordinary chess, but each turn starts by drawing a card. The idea comes from <a href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener">the video</a> this game replays.</li>
-          <li><b>Number n</b> (1 to 3; <a href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener">the video</a> also has 4s, see “Configure the rules” below): play n chess moves in a row. Giving check ends your series.</li>
-          <li><b>Skip</b>: you lose your turn.</li>
-          <li><b>Reverse</b>: the two players swap colours (the board turns); the other player then moves the colour you had.</li>
-          <li><b>+2</b>: instead of moving, put back up to 2 of your captured pieces on empty squares.</li>
-          <li>Kings are never captured: the game is won by checkmate. In check, a card that cannot answer it is void and you draw again.</li>
-          <li>"P0" and "P1" are the two people; colours can change hands.</li>
-        </ul>
+      <details id="rulesBox" style="margin-top:4px"><summary>Rules <span id="rulesN" style="color:var(--accent);font-weight:600"></span></summary>
+        <div id="rulesNote" style="font-size:13px;margin:6px 0 0"></div>
+        <ul id="rules"></ul>
       </details>
       <details id="adv" style="margin-top:6px"><summary>Configure the rules (advanced options) <span id="custom" style="color:var(--accent);font-weight:600"></span></summary>
         <p style="margin:8px 0;font-size:13px;color:var(--muted)">By default the game follows <a href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener">the video</a>, except that number cards stop at 3 instead of 4 (with a 4, the first card can win the game by force). Each option is explained in RULES.md and AMBIGUITIES.md.</p>
@@ -333,6 +327,43 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Load a game file": "Charger un fichier de partie",
     "Opens a game file downloaded from this page": "Ouvre un fichier de partie téléchargé depuis cette page",
     "Nothing has been played yet.": "Rien n'a encore été joué.",
+    "The idea comes from": "L'idée vient de",
+    "+2": "+2",
+    "0": "0",
+    "Ordinary chess, but each turn starts with a card.": "Les échecs ordinaires, mais chaque tour commence par une carte.",
+    "The card is drawn from a shared pile.": "La carte est tirée d'une pioche commune.",
+    "Each player holds {0} cards, plays one of them each turn, then draws back to {0}.": "Chaque joueur a {0} cartes en main, en joue une à chaque tour, puis repioche jusqu'à {0}.",
+    "Each player holds {0} coloured cards and plays one of them each turn: it must match the last card played, by colour or by symbol.": "Chaque joueur a {0} cartes de couleur en main et en joue une à chaque tour : elle doit correspondre à la dernière carte jouée, par la couleur ou par le symbole.",
+    "Instead of playing a card, you may draw one and pass.": "Au lieu de jouer une carte, vous pouvez en piocher une et passer.",
+    "Emptying your hand also wins the game.": "Vider sa main fait aussi gagner la partie.",
+    "(1 to {0})": "(1 à {0})",
+    "(1 to {0}; the video has 1 to 4)": "(1 à {0} ; la vidéo va de 1 à 4)",
+    "(only 1s; the video has 1 to 4)": "(uniquement des 1 ; la vidéo va de 1 à 4)",
+    "(1 to 3, with more 1s than 2s and 3s; the video has 1 to 4, in equal numbers)": "(1 à 3, avec plus de 1 que de 2 et de 3 ; la vidéo va de 1 à 4, en nombres égaux)",
+    ": play n chess moves in a row.": " : jouez n coups d'échecs à la suite.",
+    ": play one chess move.": " : jouez un coup d'échecs.",
+    "Giving check ends your series.": "Donner échec met fin à votre série.",
+    "Only the last move of a series may give check (unless no other move exists).": "Seul le dernier coup d'une série peut donner échec (sauf s'il n'existe aucun autre coup).",
+    "Giving check does not end your series.": "Donner échec ne met pas fin à votre série.",
+    "You may stop a series early, after at least one move.": "Vous pouvez arrêter une série avant la fin, après au moins un coup.",
+    ": no move this turn, like Skip.": " : aucun coup ce tour-ci, comme Passe.",
+    "Wild +4": "Joker +4",
+    ": you choose what it becomes: a number, Skip, Reverse or +2.": " : vous choisissez ce qu'il devient : un nombre, Passe, Inversion ou +2.",
+    ": instead of moving, put back up to 4 of your captured pieces on empty squares.": " : au lieu de jouer un coup, remettez jusqu'à 4 de vos pièces capturées sur des cases vides.",
+    "You may also play without a card: one ordinary chess move.": "Vous pouvez aussi jouer sans carte : un coup d'échecs ordinaire.",
+    "You may also play without a card: one ordinary chess move, and you draw a card.": "Vous pouvez aussi jouer sans carte : un coup d'échecs ordinaire, et vous piochez une carte.",
+    "Kings are never captured: the game is won by checkmate.": "Les rois ne sont jamais capturés : on gagne par échec et mat.",
+    "In check, a card that cannot answer it is void and you draw again.": "En échec, une carte qui ne permet pas d'y répondre est sans effet et vous repiochez.",
+    "In check, only a card that can answer it may be played; with none in hand, you draw.": "En échec, seule une carte qui permet d'y répondre peut être jouée ; si vous n'en avez aucune, vous piochez.",
+    "In check, drawing a card that cannot answer it (Skip, or +2 with nothing to put back) loses the game.": "En échec, tirer une carte qui ne permet pas d'y répondre (Passe, ou +2 sans pièce à remettre) fait perdre la partie.",
+    "In check, only a card that can answer it may be played; with none in hand, you lose the game.": "En échec, seule une carte qui permet d'y répondre peut être jouée ; si vous n'en avez aucune, vous perdez la partie.",
+    "Checkmate does not end the game at once: the checkmated player still gets a card, and a number of 2 or more, or a +2, may save the king.": "L'échec et mat ne termine pas tout de suite la partie : le joueur maté a encore droit à une carte, et un nombre de 2 ou plus, ou un +2, peut sauver le roi.",
+    "The game is won by capturing the king: there is no check or checkmate, and a king may be left attacked.": "On gagne en capturant le roi : il n'y a ni échec ni mat, et un roi peut rester attaqué.",
+    "In green: what differs from the original game (the video).": "En vert : ce qui diffère du jeu d'origine (la vidéo).",
+    "These are the rules of the original game (the video).": "Ce sont les règles du jeu d'origine (la vidéo).",
+    "These are the rules of the game in progress; the settings chosen below apply to the next game.": "Ce sont les règles de la partie en cours ; les réglages choisis plus bas s'appliqueront à la prochaine partie.",
+    "· {0} differences from the original": "· {0} différences avec l'original",
+    "· {0} difference from the original": "· {0} différence avec l'original",
     "Download all": "Tout télécharger",
     "Saves every saved game of this browser in one file (JSON)": "Enregistre toutes les parties sauvegardées de ce navigateur dans un seul fichier (JSON)",
     "{0} games downloaded: {1}": "{0} parties téléchargées : {1}",
@@ -357,18 +388,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "the list of actions is missing or invalid": "la liste des actions est absente ou invalide",
     "Games are saved automatically in this browser only. A link carries a game to another device or person.": "Les parties sont sauvegardées automatiquement, dans ce navigateur uniquement. Un lien permet d'emporter une partie sur un autre appareil ou de la passer à quelqu'un.",
     "Rules": "Règles",
-    "Ordinary chess, but each turn starts by drawing a card. The idea comes from": "Les échecs ordinaires, mais chaque tour commence par le tirage d'une carte. L'idée vient de",
     "the video": "la vidéo",
-    "this game replays.": "que ce jeu permet de rejouer.",
     "Number n": "Nombre n",
-    "(1 to 3;": "(1 à 3 ;",
-    "also has 4s, see “Configure the rules” below): play n chess moves in a row. Giving check ends your series.": "a aussi des 4, voir « Configurer les règles » plus bas) : jouez n coups d'échecs à la suite. Donner échec met fin à votre série.",
     "Skip": "Passe",
     ": you lose your turn.": " : vous perdez votre tour.",
     "Reverse": "Inversion",
     ": the two players swap colours (the board turns); the other player then moves the colour you had.": " : les deux joueurs échangent leurs couleurs (l'échiquier se retourne) ; l'autre joueur joue alors la couleur que vous aviez.",
     ": instead of moving, put back up to 2 of your captured pieces on empty squares.": " : au lieu de jouer un coup, remettez jusqu'à 2 de vos pièces capturées sur des cases vides.",
-    "Kings are never captured: the game is won by checkmate. In check, a card that cannot answer it is void and you draw again.": "Les rois ne sont jamais capturés : on gagne par échec et mat. En échec, une carte qui ne permet pas d'y répondre est sans effet et vous repiochez.",
     "\"P0\" and \"P1\" are the two people; colours can change hands.": "« J0 » et « J1 » sont les deux joueurs ; les couleurs peuvent changer de mains.",
     "Configure the rules (advanced options)": "Configurer les règles (options avancées)",
     "By default the game follows": "Par défaut, le jeu suit",
@@ -1047,6 +1073,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         : (kinds[1 - a] !== 'human' || live) ? tr('your turn') : pn(a));
       tb.append(d, t, s2);
     }
+    renderRules();
     const navTotal = NOW().history.length;
     if (REV) hint = REV.n === 0 ? tr('Looking back at the start of the game.') : tr(REV.G.result ? 'Looking back at action {0} of {1}.' : 'Looking back at action {0} of {1}. Go to the end (⏭) to continue the game.', REV.n, navTotal);
     $('nav').hidden = !!script || !navTotal; $('nav').classList.toggle('rev', !!REV);
@@ -1204,7 +1231,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     showCustom();
     if (id === 'p1') { if (live && $('p1').value !== 'live') liveStop(); if ($('p1').value === 'live' && !live) { $('pending').textContent = ''; return renderLive(); } }
     if (live && !NET.host) { $('pending').textContent = tr('The player who created the game chooses the rules.'); return; }
-    if (!G.log.length) start(); else { $('pending').textContent = tr('Changed settings apply to the next game — click "New game".'); }
+    if (!G.log.length) start(); else { $('pending').textContent = tr('Changed settings apply to the next game — click "New game".'); renderRules(); }
   };
   for (const b of document.querySelectorAll('#langs button')) b.onclick = () => setLang(b.dataset.lang);
   // a link that carries the chosen rules (and an AI opponent): index.html#src=refill&max=4
@@ -1283,6 +1310,47 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       if (!best || score > best.score) best = { score, seed, script };
     }
     return { t: "An example game", lead: "Here is one possible game with the rules chosen on this page, played by the computer. Each time, a different game.", outro: "That was one possible game with these rules. Your turn!", cfg, seed: best.seed, script: best.script };
+  }
+  // ---------- the Rules list: the rules of the game on screen, with what differs from the original game (the video) in green ----------
+  let rulesKey = '';
+  function renderRules() {
+    const c = NOW().cfg, f = E.normalizeCfg(cfgFromForm());
+    const sig = x => JSON.stringify([x.cardSource, x.handPolicy, x.unoWin, x.cardless, x.mateEscape, x.deckName, x.deck.numbers, x.winCondition, x.checkInSeries, x.checkEvasion, x.mustPlayAll, x.handSize]);
+    const pendingChange = !script && sig(c) !== sig(f), key = lang + sig(c) + pendingChange;
+    if (key === rulesKey) return; rulesKey = key;
+    const ul = $('rules'); ul.innerHTML = ''; let nd = 0;
+    const S = (k, diff, ...a) => { const e = document.createElement('span'); e.textContent = tr(k, ...a); if (diff) { e.className = 'rdiff'; nd++; } return e; };
+    const B = (k, diff) => { const e = document.createElement('b'); e.textContent = tr(k); if (diff) e.className = 'rdiff'; return e; };
+    const li = (...parts) => { const e = document.createElement('li'); parts.filter(Boolean).forEach((x, i) => { if (i && !(typeof x !== 'string' && /^[ :]/.test(x.textContent))) e.append(' '); e.append(x); }); ul.appendChild(e); };
+    const hand = c.cardSource === 'hand', uno = hand && c.handPolicy === 'uno', cm = c.winCondition === 'checkmate', full = c.deck.wild > 0 || c.deck.wild4 > 0 ;
+    const nums = c.numbersAvail.filter(n => n > 0), max = nums[nums.length - 1], tame = c.deckName === 'tame';
+    const v = document.createElement('a'); v.href = $('video').href; v.target = '_blank'; v.rel = 'noopener'; v.textContent = tr('the video');
+    const idea = document.createElement('span'); idea.append(tr('The idea comes from') + ' ', v, '.');
+    li(S('Ordinary chess, but each turn starts with a card.'), idea);
+    if (!hand) li(S('The card is drawn from a shared pile.'));
+    else if (!uno) li(S('Each player holds {0} cards, plays one of them each turn, then draws back to {0}.', true, c.handSize));
+    else li(S('Each player holds {0} coloured cards and plays one of them each turn: it must match the last card played, by colour or by symbol.', true, c.handSize), c.cardless !== 'oneMove' && S('Instead of playing a card, you may draw one and pass.', true), c.unoWin && S('Emptying your hand also wins the game.', true));
+    li(B('Number n'), tame ? S('(1 to 3, with more 1s than 2s and 3s; the video has 1 to 4, in equal numbers)', true) : max === 4 ? S('(1 to {0})', false, 4) : max === 1 ? S('(only 1s; the video has 1 to 4)', true) : S('(1 to {0}; the video has 1 to 4)', true, max),
+      S(max === 1 ? ': play one chess move.' : ': play n chess moves in a row.'),
+      cm && max > 1 && (c.checkInSeries === 'endsSeries' ? S('Giving check ends your series.') : c.checkInSeries === 'lastOnly' ? S('Only the last move of a series may give check (unless no other move exists).', true) : S('Giving check does not end your series.', true)),
+      !c.mustPlayAll && max > 1 && S('You may stop a series early, after at least one move.', true));
+    if (c.deck.numbers[0] > 0) { nd++; li(B('0', true), S(': no move this turn, like Skip.')); }
+    li(B('Skip'), S(': you lose your turn.'));
+    li(B('Reverse'), S(': the two players swap colours (the board turns); the other player then moves the colour you had.'));
+    li(B('+2'), S(': instead of moving, put back up to 2 of your captured pieces on empty squares.'));
+    if (c.deck.wild > 0) { nd++; li(B('Wild', true), S(': you choose what it becomes: a number, Skip, Reverse or +2.')); }
+    if (c.deck.wild4 > 0) { nd++; li(B('Wild +4', true), S(': instead of moving, put back up to 4 of your captured pieces on empty squares.')); }
+    if (c.cardless === 'oneMove') li(S(uno ? 'You may also play without a card: one ordinary chess move, and you draw a card.' : 'You may also play without a card: one ordinary chess move.', true));
+    if (!cm) li(S('The game is won by capturing the king: there is no check or checkmate, and a king may be left attacked.', true));
+    else li(S('Kings are never captured: the game is won by checkmate.'),
+      c.checkEvasion === 'redraw' ? (hand ? S('In check, only a card that can answer it may be played; with none in hand, you draw.', true) : S('In check, a card that cannot answer it is void and you draw again.'))
+        : hand ? S('In check, only a card that can answer it may be played; with none in hand, you lose the game.', true) : S('In check, drawing a card that cannot answer it (Skip, or +2 with nothing to put back) loses the game.', true),
+      c.mateEscape === 'card' && S('Checkmate does not end the game at once: the checkmated player still gets a card, and a number of 2 or more, or a +2, may save the king.', true));
+    li(S('"P0" and "P1" are the two people; colours can change hands.'));
+    const note = $('rulesNote'); note.innerHTML = '';
+    const head = document.createElement('div'); head.append(nd ? S('In green: what differs from the original game (the video).', true) : S('These are the rules of the original game (the video).')); if (nd) nd--; note.append(head);
+    if (pendingChange) { const d = document.createElement('div'); d.style.cssText = 'color:var(--muted);margin-top:3px'; d.textContent = tr('These are the rules of the game in progress; the settings chosen below apply to the next game.'); note.append(d); }
+    $('rulesN').textContent = nd ? tr(nd > 1 ? '· {0} differences from the original' : '· {0} difference from the original', nd) : '';
   }
   // ---------- game files: download the current game, load one back ----------
   const overText = g => g.result ? (g.result.winner === null ? tr('draw (result)').replace(' (result)', '') : tr('P{0} won', g.result.winner)) : tr('game in progress');
