@@ -159,6 +159,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <button class="b primary" id="new">New game</button>
         <button class="b" id="demo" title="Replays the game shown in the video (which uses number cards up to 4)">Replay the video game</button>
         <button class="b" id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">▶ Watch the film</button>
+        <button class="b" id="filmRulesBtn" title="An example game played by the computer with the rules chosen below, shown as an animation">▶ Film with these rules</button>
         <button class="b" id="tourBtn" title="A guided tour: each rule variant explained and shown on the board">Tour of the variants</button>
         <a id="video" href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener" style="align-self:center;font-size:14px;white-space:nowrap">Watch the video ↗</a>
       </div>
@@ -385,7 +386,19 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Play a game": "Jouer une partie",
     "Watch again": "Revoir",
     "To be continued…": "À suivre…",
-    "Chess, but every turn starts with a card drawn from a shared pile. Here is the game from the video: the same cards, the same moves.": "Les échecs, mais chaque tour commence par une carte tirée d'une pioche commune. Voici la partie de la vidéo : les mêmes cartes, les mêmes coups.",
+    "▶ Film with these rules": "▶ Film avec ces règles",
+    "Change the player facing you": "Changer la joueuse en face",
+    "An example game played by the computer with the rules chosen below, shown as an animation": "Un exemple de partie jouée par l'ordinateur avec les règles choisies ci-dessous, sous forme d'animation",
+    "An example game": "Un exemple de partie",
+    "Here is one possible game with the rules chosen on this page, played by the computer. Each time, a different game.": "Voici une partie possible avec les règles choisies sur cette page, jouée par l'ordinateur. À chaque fois, une partie différente.",
+    "That was one possible game with these rules. Your turn!": "C'était une partie possible avec ces règles. À vous de jouer !",
+    "{0} plays a card from the hand": "{0} joue une carte de sa main",
+    "{0} draws back to {1} cards": "{0} repioche pour revenir à {1} cartes",
+    "{0} does not play a card: draws one and passes": "{0} ne joue pas de carte : pioche et passe",
+    "{0} is in check with no card that answers it: draws one": "{0} est en échec sans carte pour y répondre : pioche une carte",
+    "In check with no card that answers it: {0} replaces the whole hand": "En échec sans carte pour y répondre : {0} remplace toute sa main",
+    "Wild: the player chooses what it becomes": "Joker : le joueur choisit ce qu'il devient",
+    "Chess, but every turn starts with a card drawn from a shared pile. Here is a demonstration of a possible game, with the same cards and moves as in Alexandre Berthaut's Instagram video": "Les échecs, mais chaque tour commence par une carte tirée d'une pioche commune. Voici une démonstration d'une partie possible, avec les mêmes cartes et coups que dans la vidéo Instagram d'Alexandre Berthaut",
     "One Reverse card was enough to hand over the winning position. Your turn!": "Une seule carte Inversion a suffi pour offrir la position gagnante. À vous de jouer !",
     "{0} draws a card": "{0} pioche une carte",
     "{0} plays without a card: one classical move": "{0} joue sans carte : un coup classique",
@@ -1188,12 +1201,26 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   $('demo').onclick = () => start(DEMO);
   // the film: the video's game (shared pile, number cards up to 4), run by the engine and shown as an animation
   const FILM = ChessALaCarteFilm({ E, tr, pn, sanL, paintCard, GLYPH, CNAME });
-  const FILM_DEMO = { t: "The original game", lead: "Chess, but every turn starts with a card drawn from a shared pile. Here is the game from the video: the same cards, the same moves.", outro: "One Reverse card was enough to hand over the winning position. Your turn!", cfg: { maxNumber: 4 }, script: DEMO, video: $('video').href };
+  const FILM_DEMO = { t: "The original game", lead: "Chess, but every turn starts with a card drawn from a shared pile. Here is a demonstration of a possible game, with the same cards and moves as in Alexandre Berthaut's Instagram video", outro: "One Reverse card was enough to hand over the winning position. Your turn!", cfg: { maxNumber: 4 }, script: DEMO, video: $('video').href };
   const filmOpen = () => { track('film_open'); FILM.open(FILM_DEMO, { onPlay: () => start() }); };
   $('filmBtn').onclick = filmOpen;
+  function filmOfRules() { // an example game with the rules of the form: the computer plays a few short games against itself and the liveliest one is kept
+    const cfg = cfgFromForm(), slim = a => a.t === 'move' ? { t: 'move', m: a.m } : a.t === 'drop' ? { t: 'drop', type: a.type, sq: a.sq } : a.t === 'play' ? { t: 'play', i: a.i } : a.t === 'wild' ? { t: 'wild', as: a.as } : { t: a.t };
+    let best = null;
+    for (let i = 0; i < 12; i++) {
+      const seed = (Math.random() * 2 ** 31) | 0, rng = E.mulberry32(seed), g = E.newGame(cfg, seed), kinds = [['smart', 'smart'], ['greedy', 'greedy'], ['greedy', 'smart'], ['random', 'greedy']][i % 4];
+      const ag = kinds.map(k => AI.makeAgent(k, rng, AI_OPTS)), script = [], seen = new Set();
+      for (let n = 0; !g.result && g.turn < 9 && n < 400; n++) { const a = ag[E.actor(g)].act(g); script.push(slim(a)); E.apply(g, a); seen.add(a.t === 'play' ? 'c' + a.card.k : a.t === 'move' ? (a.o && a.o.cap ? 'x' : 'm') : a.t); }
+      for (const l of g.log) if (l.type === 'card') seen.add('c' + l.card);
+      const score = (g.result ? 25 : 0) + 6 * seen.size - 4 * Math.abs(g.turn - 6) - (g.turn < 3 ? 40 : 0);
+      if (!best || score > best.score) best = { score, seed, script };
+    }
+    return { t: "An example game", lead: "Here is one possible game with the rules chosen on this page, played by the computer. Each time, a different game.", outro: "That was one possible game with these rules. Your turn!", cfg, seed: best.seed, script: best.script };
+  }
+  $('filmRulesBtn').onclick = () => { track('film_rules'); FILM.open(filmOfRules(), { onPlay: () => start() }); };
   $('video').onclick = () => track('video_link');
   $('giri').onclick = () => start(GIRI);
-  window.__chessalacarte = { get game() { return G; }, film: FILM, act, setLang, missing, get lang() { return lang; } }; // debugging / test hook
+  window.__chessalacarte = { get game() { return G; }, film: FILM, filmOfRules, act, setLang, missing, get lang() { return lang; } }; // debugging / test hook
   // optional deep links: chessalacarte.html#demo , #giri , #p0=smart&p1=smart&deck=tame&speed=0
   const h = location.hash.slice(1);
   for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }
