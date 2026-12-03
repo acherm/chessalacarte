@@ -98,6 +98,7 @@ button.card.small:not(:disabled) { box-shadow: 0 0 0 2px var(--accent), 0 2px 6p
 .pip { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); }
 .pip.done { background: var(--accent); }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.btns[hidden] { display: none; }
 button.b { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
 button.b.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button.b:disabled { opacity: .45; cursor: default; }
@@ -164,6 +165,18 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <a id="video" href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener" style="align-self:center;font-size:14px;white-space:nowrap">Watch the video ↗</a>
       </div>
       <div id="pending" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
+      <div id="live" hidden style="margin:6px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">
+        <div id="liveMsg" role="status" style="font-weight:600"></div>
+        <div id="liveCode" style="font-size:34px;font-weight:800;letter-spacing:.18em;margin:4px 0" hidden></div>
+        <div id="liveInvite" class="btns" hidden><button class="b primary" id="liveCopy">Copy invitation link</button><button class="b" id="liveSend" hidden>Send…</button></div>
+        <div id="liveStart" class="btns" style="align-items:center">
+          <button class="b primary" id="liveHost">Create a game</button>
+          <span style="color:var(--muted)">or</span>
+          <input id="liveIn" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Code received from your friend" placeholder="CODE" style="width:6.5em;font:inherit;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:7px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+          <button class="b" id="liveJoin">Join</button>
+        </div>
+        <div style="color:var(--muted);font-size:12.5px;margin-top:6px">Live play connects the two browsers directly (WebRTC). A public PeerJS server is used only to put you in touch, and a public relay if your networks require it. Both browsers hold the whole game, including the order of the cards.</div>
+      </div>
       <details id="savedBox" style="margin-top:4px"><summary>Saved games <span id="savedN"></span></summary>
         <div id="saved" style="font-size:13.5px;margin-top:6px"></div>
         <div class="btns"><button class="b" id="copyAny">Copy a link to the current game</button></div>
@@ -232,18 +245,6 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <div><div class="pips" id="pips"></div><div class="btns" id="choices"></div></div>
       </div>
       <div id="hands"></div>
-      <div id="live" hidden style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
-        <div id="liveMsg" role="status" style="font-weight:600"></div>
-        <div id="liveCode" style="font-size:34px;font-weight:800;letter-spacing:.18em;margin:4px 0" hidden></div>
-        <div id="liveInvite" class="btns" hidden><button class="b primary" id="liveCopy">Copy invitation link</button><button class="b" id="liveSend" hidden>Send…</button></div>
-        <div id="liveStart" class="btns" style="align-items:center">
-          <button class="b primary" id="liveHost">Create a game</button>
-          <span style="color:var(--muted)">or</span>
-          <input id="liveIn" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Code received from your friend" placeholder="CODE" style="width:6.5em;font:inherit;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:7px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
-          <button class="b" id="liveJoin">Join</button>
-        </div>
-        <div style="color:var(--muted);font-size:12.5px;margin-top:6px">Live play connects the two browsers directly (WebRTC). A public PeerJS server is used only to put you in touch, and a public relay if your networks require it. Both browsers hold the whole game, including the order of the cards.</div>
-      </div>
       <div id="share" hidden style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
         <div id="shareMsg" style="font-weight:600"></div>
         <div id="shareRow" style="display:flex;gap:8px;margin-top:6px"><input id="shareLink" readonly aria-label="Link to this game" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b primary" id="copy">Copy link</button><button class="b" id="send" hidden>Send…</button></div>
@@ -479,7 +480,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Language": "Langue",
     "White": "Blancs",
     "Black": "Noirs",
-    "Create a game or join one with a code (see above).": "Créez une partie ou rejoignez-en une avec un code (voir ci-dessus).",
+    "Create a game or join one with a code (see below).": "Créez une partie ou rejoignez-en une avec un code (voir ci-dessous).",
     "No game found with this code.": "Aucune partie trouvée avec ce code.",
     "This code is taken, trying another.": "Ce code est déjà pris, essai d'un autre.",
     "Network problem: cannot reach the connection server.": "Problème de réseau : serveur de connexion injoignable.",
@@ -655,11 +656,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   function start(scriptSteps, loaded) { // loaded = { G, kinds } when resuming a saved or linked game
     clearTimeout(timer);
     if (live && !NET.host && !(loaded && loaded.net)) liveStop();              // a guest who starts something else leaves the session
-    if (!live && !loaded && !scriptSteps && $('p1').value === 'live') { $('pending').textContent = tr('Create a game or join one with a code (see above).'); }
+    if (!live && !loaded && !scriptSteps && $('p1').value === 'live') { $('pending').textContent = tr('Create a game or join one with a code (see below).'); }
     if (loaded) { G = loaded.G; kinds = loaded.kinds; }
     else {
       G = E.newGame(scriptSteps ? Object.assign(cfgFromForm(), { cardSource: 'pile', maxNumber: Math.max(4, Number($('max').value)) }) : cfgFromForm());
-      kinds = scriptSteps ? ['human', 'human'] : $('p1').value === 'remote' || $('p1').value === 'live' ? ['human', 'remote'] : [$('p0').value, $('p1').value];
+      kinds = scriptSteps ? ['human', 'human'] : $('p1').value === 'remote' || ($('p1').value === 'live' && live) ? ['human', 'remote'] : $('p1').value === 'live' ? ['human', 'human'] : [$('p0').value, $('p1').value];
       if (location.hash.includes('g=')) history.replaceState(null, '', location.pathname + location.search);
     }
     if (live && NET.host) kinds = ['human', 'remote'];                         // the host is always P0
@@ -745,6 +746,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   function renderLive() {
     const show = live || $('p1').value === 'live' || NET.status === 'error';
+    if (show && $('live').hidden) $('gamep').open = true; // live play is set up in the Game panel, right under "New game"
     $('live').hidden = !show; if (!show) return;
     const st = NET.status, hostWaiting = st === 'hosting';
     $('liveMsg').textContent = st === 'connected' ? (NET.host ? tr('Connected: you are playing live (code {0}).', NET.code) : tr('Connected: you are playing live.'))
