@@ -317,6 +317,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <details id="savedBox" style="margin-top:4px"><summary>Saved games <span id="savedN"></span></summary>
         <div id="saved" style="font-size:13.5px;margin-top:6px"></div>
         <div class="btns"><button class="b" id="copyAny">Copy a link to the current game</button></div>
+        <div class="btns"><button class="b" id="dlGame" title="Saves the current game as a file (JSON): rules, cards and every move">Download this game</button><button class="b" id="loadGame" title="Opens a game file downloaded from this page">Load a game file</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div>
         <div class="paste" style="display:flex;gap:8px;margin-top:8px"><input class="pasteIn" aria-label="Paste a game link" placeholder="Paste the link you received" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b pasteGo">Open</button></div>
         <div style="color:var(--muted);font-size:12.5px;margin-top:4px">Games are saved automatically in this browser only. A link carries a game to another device or person.</div>
       </details>
@@ -977,6 +978,52 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     for (const x of data[3] ? String(data[3]).split(' ') : []) apply(G, decodeAction(x));
     return G;
   }
+  // ---------- game files: the same content as a link, as readable JSON that can be downloaded and loaded again ----------
+  const FILE_FORMAT = 'chess-a-la-carte', FILE_VERSION = 1;
+  /** A plain object for JSON.stringify. The loader uses "rules", "seed" and "actions"; "turns", "result", "players" and "date" are there for people and other tools. */
+  function exportGame(G, meta) {
+    const rules = {};
+    for (const k of Object.keys(G.cfgIn)) if (G.cfgIn[k] !== undefined && G.cfgIn[k] !== DEFAULTS[k]) rules[k] = G.cfgIn[k];
+    const turns = [];
+    let cur = null;
+    for (const l of G.log) {
+      if (l.type === 'card') { cur = { turn: l.turn + 1, player: l.who, colour: l.color ? 'black' : 'white', card: l.card + (l.col ? ' ' + l.col : ''), moves: [] }; turns.push(cur); }
+      else if (l.type === 'wild' && cur) cur.as = l.as;
+      else if ((l.type === 'move' || l.type === 'drop') && cur) cur.moves.push(l.san);
+      else if (l.type === 'redraw' && cur) cur.redraw = String(l.card && l.card.k !== undefined ? l.card.k : l.card);
+    }
+    const out = { format: FILE_FORMAT, version: FILE_VERSION };
+    if (meta && meta.date) out.date = meta.date;
+    if (meta && meta.players) out.players = meta.players;
+    out.result = G.result ? { winner: G.result.winner, reason: G.result.reason } : null;
+    out.rules = rules; out.seed = G.seed; out.actions = G.history.slice(); out.turns = turns;
+    return out;
+  }
+  /** Rebuilds a game from the text of a game file (or from an object already parsed). Returns { G, players, date }. Throws with a readable message. */
+  function importGame(text) {
+    let d = text;
+    if (typeof text === 'string') { try { d = JSON.parse(text); } catch (e) { throw new Error('this file is not JSON'); } }
+    if (!d || typeof d !== 'object' || d.format !== FILE_FORMAT) throw new Error('this is not a Chess à la Carte game file');
+    if (d.version !== FILE_VERSION) throw new Error('unsupported file version ' + d.version);
+    if (!Number.isInteger(d.seed) || d.seed < 0 || d.seed > 0xffffffff) throw new Error('the seed is missing or invalid');
+    if (!Array.isArray(d.actions) || d.actions.length > 20000 || d.actions.some(x => typeof x !== 'string' || !x || x.length > 12)) throw new Error('the list of actions is missing or invalid');
+    const rules = {};
+    if (d.rules !== undefined) {
+      if (!d.rules || typeof d.rules !== 'object' || Array.isArray(d.rules)) throw new Error('the rules are invalid');
+      for (const k of Object.keys(d.rules)) {
+        if (!Object.prototype.hasOwnProperty.call(DEFAULTS, k)) throw new Error('unknown rule "' + k + '"');
+        const v = d.rules[k];
+        if (v !== null && !['string', 'number', 'boolean'].includes(typeof v)) throw new Error('invalid value for the rule "' + k + '"');
+        if (v !== null) rules[k] = v;
+      }
+    }
+    let G;
+    try { G = newGame(rules, d.seed); } catch (e) { throw new Error('the rules are invalid: ' + e.message); }
+    d.actions.forEach((x, i) => { try { apply(G, decodeAction(x)); } catch (e) { throw new Error('action ' + (i + 1) + ' ("' + x + '") cannot be played: ' + e.message); } });
+    const kinds = ['human', 'random', 'greedy', 'smart'];
+    const players = Array.isArray(d.players) && d.players.length === 2 && d.players.every(k => kinds.includes(k)) ? d.players.slice() : ['human', 'human'];
+    return { G, players, date: typeof d.date === 'string' ? d.date : null };
+  }
   function applyAction(G, a) {
     if (G.result) throw new Error('game is over');
     const acts = actions(G), color = G.pos.stm, who = actor(G);
@@ -1059,7 +1106,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     colorOf, typeOf, mk, sqName, sqOf, mFrom, mTo, mPromo, mFlag,
     initialPos, emptyPos, clonePos, posKey, attacked, inCheck, genPseudo, make, dropPos, legalMoves, hasLegal,
     normalizeCfg, buildDeck, deckProbs, mulberry32, seriesOptions, dropOptions, canResolveByDrops,
-    newGame, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction,
+    newGame, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction, exportGame, importGame,
   };
 });
 </script>
@@ -2032,6 +2079,20 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Watch the video ↗": "Voir la vidéo ↗",
     "Saved games": "Parties sauvegardées",
     "Copy a link to the current game": "Copier un lien vers la partie en cours",
+    "Download this game": "Télécharger cette partie",
+    "Saves the current game as a file (JSON): rules, cards and every move": "Enregistre la partie en cours dans un fichier (JSON) : règles, cartes et tous les coups",
+    "Load a game file": "Charger un fichier de partie",
+    "Opens a game file downloaded from this page": "Ouvre un fichier de partie téléchargé depuis cette page",
+    "Nothing has been played yet.": "Rien n'a encore été joué.",
+    "Game downloaded: {0}": "Partie téléchargée : {0}",
+    "Game loaded from {0}: {1} turns, {2}.": "Partie chargée depuis {0} : {1} tours, {2}.",
+    "game in progress": "partie en cours",
+    "This file cannot be read: {0}": "Ce fichier ne peut pas être lu : {0}",
+    "the file is too large": "le fichier est trop volumineux",
+    "this file is not JSON": "ce fichier n'est pas du JSON",
+    "this is not a Chess à la Carte game file": "ce n'est pas un fichier de partie Chess à la Carte",
+    "the seed is missing or invalid": "la graine du mélange est absente ou invalide",
+    "the list of actions is missing or invalid": "la liste des actions est absente ou invalide",
     "Games are saved automatically in this browser only. A link carries a game to another device or person.": "Les parties sont sauvegardées automatiquement, dans ce navigateur uniquement. Un lien permet d'emporter une partie sur un autre appareil ou de la passer à quelqu'un.",
     "Rules": "Règles",
     "Ordinary chess, but each turn starts by drawing a card. The idea comes from": "Les échecs ordinaires, mais chaque tour commence par le tirage d'une carte. L'idée vient de",
@@ -2954,10 +3015,35 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     }
     return { t: "An example game", lead: "Here is one possible game with the rules chosen on this page, played by the computer. Each time, a different game.", outro: "That was one possible game with these rules. Your turn!", cfg, seed: best.seed, script: best.script };
   }
+  // ---------- game files: download the current game, load one back ----------
+  const overText = g => g.result ? (g.result.winner === null ? tr('draw (result)').replace(' (result)', '') : tr('P{0} won', g.result.winner)) : tr('game in progress');
+  $('dlGame').onclick = () => {
+    if (!G || !G.history.length) { $('pending').textContent = tr('Nothing has been played yet.'); return; }
+    const d = new Date(), z = n => String(n).padStart(2, '0'), name = 'chessalacarte-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + '.json';
+    const text = JSON.stringify(E.exportGame(G, { date: d.toISOString(), players: kinds.map(k => k === 'remote' ? 'human' : k) }), null, 1);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    $('pending').textContent = tr('Game downloaded: {0}', name); track('game_download');
+  };
+  function loadGameText(text, name) {
+    try {
+      const L = E.importGame(text);
+      if (live) liveStop();
+      start(null, { G: L.G, kinds: L.players }); save();
+      $('pending').textContent = tr('Game loaded from {0}: {1} turns, {2}.', name, L.G.turn + (L.G.result ? 1 : 0), overText(L.G)); track('game_load');
+    } catch (e) { $('pending').textContent = tr('This file cannot be read: {0}', FR[e.message] !== undefined ? tr(e.message) : e.message); }
+  }
+  $('loadGame').onclick = () => $('loadFile').click();
+  $('loadFile').onchange = e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    if (f.size > 2e6) { $('pending').textContent = tr('This file cannot be read: {0}', tr('the file is too large')); return; }
+    const r = new FileReader(); r.onload = () => loadGameText(String(r.result), f.name); r.onerror = () => { $('pending').textContent = tr('This file cannot be read: {0}', f.name); }; r.readAsText(f);
+  };
   $('filmRulesBtn').onclick = () => { track('film_rules'); FILM.open(filmOfRules(), { onPlay: () => start() }); };
   $('video').onclick = () => track('video_link');
   $('giri').onclick = () => start(GIRI);
-  window.__chessalacarte = { get game() { return G; }, film: FILM, filmOfRules, act, setLang, missing, get lang() { return lang; } }; // debugging / test hook
+  window.__chessalacarte = { get game() { return G; }, loadGameText, film: FILM, filmOfRules, act, setLang, missing, get lang() { return lang; } }; // debugging / test hook
   // optional deep links: chessalacarte.html#demo , #giri , #p0=smart&p1=smart&deck=tame&speed=0
   const h = location.hash.slice(1);
   for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }

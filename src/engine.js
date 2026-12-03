@@ -580,6 +580,52 @@
     for (const x of data[3] ? String(data[3]).split(' ') : []) apply(G, decodeAction(x));
     return G;
   }
+  // ---------- game files: the same content as a link, as readable JSON that can be downloaded and loaded again ----------
+  const FILE_FORMAT = 'chess-a-la-carte', FILE_VERSION = 1;
+  /** A plain object for JSON.stringify. The loader uses "rules", "seed" and "actions"; "turns", "result", "players" and "date" are there for people and other tools. */
+  function exportGame(G, meta) {
+    const rules = {};
+    for (const k of Object.keys(G.cfgIn)) if (G.cfgIn[k] !== undefined && G.cfgIn[k] !== DEFAULTS[k]) rules[k] = G.cfgIn[k];
+    const turns = [];
+    let cur = null;
+    for (const l of G.log) {
+      if (l.type === 'card') { cur = { turn: l.turn + 1, player: l.who, colour: l.color ? 'black' : 'white', card: l.card + (l.col ? ' ' + l.col : ''), moves: [] }; turns.push(cur); }
+      else if (l.type === 'wild' && cur) cur.as = l.as;
+      else if ((l.type === 'move' || l.type === 'drop') && cur) cur.moves.push(l.san);
+      else if (l.type === 'redraw' && cur) cur.redraw = String(l.card && l.card.k !== undefined ? l.card.k : l.card);
+    }
+    const out = { format: FILE_FORMAT, version: FILE_VERSION };
+    if (meta && meta.date) out.date = meta.date;
+    if (meta && meta.players) out.players = meta.players;
+    out.result = G.result ? { winner: G.result.winner, reason: G.result.reason } : null;
+    out.rules = rules; out.seed = G.seed; out.actions = G.history.slice(); out.turns = turns;
+    return out;
+  }
+  /** Rebuilds a game from the text of a game file (or from an object already parsed). Returns { G, players, date }. Throws with a readable message. */
+  function importGame(text) {
+    let d = text;
+    if (typeof text === 'string') { try { d = JSON.parse(text); } catch (e) { throw new Error('this file is not JSON'); } }
+    if (!d || typeof d !== 'object' || d.format !== FILE_FORMAT) throw new Error('this is not a Chess à la Carte game file');
+    if (d.version !== FILE_VERSION) throw new Error('unsupported file version ' + d.version);
+    if (!Number.isInteger(d.seed) || d.seed < 0 || d.seed > 0xffffffff) throw new Error('the seed is missing or invalid');
+    if (!Array.isArray(d.actions) || d.actions.length > 20000 || d.actions.some(x => typeof x !== 'string' || !x || x.length > 12)) throw new Error('the list of actions is missing or invalid');
+    const rules = {};
+    if (d.rules !== undefined) {
+      if (!d.rules || typeof d.rules !== 'object' || Array.isArray(d.rules)) throw new Error('the rules are invalid');
+      for (const k of Object.keys(d.rules)) {
+        if (!Object.prototype.hasOwnProperty.call(DEFAULTS, k)) throw new Error('unknown rule "' + k + '"');
+        const v = d.rules[k];
+        if (v !== null && !['string', 'number', 'boolean'].includes(typeof v)) throw new Error('invalid value for the rule "' + k + '"');
+        if (v !== null) rules[k] = v;
+      }
+    }
+    let G;
+    try { G = newGame(rules, d.seed); } catch (e) { throw new Error('the rules are invalid: ' + e.message); }
+    d.actions.forEach((x, i) => { try { apply(G, decodeAction(x)); } catch (e) { throw new Error('action ' + (i + 1) + ' ("' + x + '") cannot be played: ' + e.message); } });
+    const kinds = ['human', 'random', 'greedy', 'smart'];
+    const players = Array.isArray(d.players) && d.players.length === 2 && d.players.every(k => kinds.includes(k)) ? d.players.slice() : ['human', 'human'];
+    return { G, players, date: typeof d.date === 'string' ? d.date : null };
+  }
   function applyAction(G, a) {
     if (G.result) throw new Error('game is over');
     const acts = actions(G), color = G.pos.stm, who = actor(G);
@@ -662,6 +708,6 @@
     colorOf, typeOf, mk, sqName, sqOf, mFrom, mTo, mPromo, mFlag,
     initialPos, emptyPos, clonePos, posKey, attacked, inCheck, genPseudo, make, dropPos, legalMoves, hasLegal,
     normalizeCfg, buildDeck, deckProbs, mulberry32, seriesOptions, dropOptions, canResolveByDrops,
-    newGame, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction,
+    newGame, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction, exportGame, importGame,
   };
 });

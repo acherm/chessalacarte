@@ -52,6 +52,13 @@ turn that into a short URL-safe text and rebuild the game from it (`serialize` /
 - **Saved games**: every game is saved automatically in the browser (last 30), listed under
   "Saved games" with Open / Delete. This storage is per browser; nothing is uploaded.
 - **Links**: "Copy a link to the current game" gives a URL that reopens the game anywhere.
+- **Game files**: under "Saved games", "Download this game" writes the current game as a JSON file and
+  "Load a game file" opens such a file (the game can be continued if it is not over). The format
+  (`"format": "chess-a-la-carte", "version": 1`): `rules` (only what differs from the defaults), `seed`
+  (the shuffle) and `actions` (the engine's action codes, in order) rebuild the game exactly; `date`,
+  `players`, `result` and `turns` (card and moves of each turn, in algebraic notation) are there for
+  people and other tools and are ignored by the loader. A file whose actions are not legal is refused,
+  with the number of the first action that fails. In code: `exportGame(G, meta)` / `importGame(text)`.
 - **Remote play, turn by turn**: choose the opponent "A friend, by link". After your turn the page
   shows a link to send (mail, chat…); your friend opens it, sees the board from their side, plays,
   and sends back the link the page gives them. Opening an outdated link does not rewind a game the

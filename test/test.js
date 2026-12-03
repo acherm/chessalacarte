@@ -355,4 +355,29 @@ test('maxNumber: deck holds 8 of each number 1..max plus the specials; default d
   const H = E.deserialize(E.serialize(G)); assert.strictEqual(H.cfg.maxNumber, 7); assert.strictEqual(H.deck.length, G.deck.length);
 });
 
+// ---- game files ----
+test('exportGame / importGame: a file rebuilds exactly the same game, for pile and hand rules', () => {
+  for (const cfg of [{}, { maxNumber: 6 }, { cardSource: 'hand' }, { cardSource: 'hand', handPolicy: 'uno', unoWin: true, deck: 'fullUno' }]) {
+    const G = E.newGame(cfg, 77);
+    for (let i = 0; i < 60 && !G.result; i++) { const acts = E.actions(G); E.apply(G, acts[(i * 7) % acts.length]); }
+    const file = JSON.stringify(E.exportGame(G, { players: ['human', 'smart'], date: '2026-12-03T10:00:00.000Z' }));
+    const L = E.importGame(file);
+    assert.deepStrictEqual(L.G.history, G.history); assert.strictEqual(E.posKey(L.G.pos), E.posKey(G.pos));
+    assert.strictEqual(E.serialize(L.G), E.serialize(G)); assert.deepStrictEqual(L.players, ['human', 'smart']);
+    const d = JSON.parse(file); assert.strictEqual(d.format, 'chess-a-la-carte'); assert.ok(d.turns.length > 0 && d.turns[0].card);
+  }
+});
+test('importGame rejects what is not a valid game file', () => {
+  const ok = E.exportGame(E.newGame({}, 5));
+  assert.throws(() => E.importGame('hello'), /not JSON/);
+  assert.throws(() => E.importGame('{"a":1}'), /not a Chess/);
+  assert.throws(() => E.importGame(Object.assign({}, ok, { version: 2 })), /version/);
+  assert.throws(() => E.importGame(Object.assign({}, ok, { seed: 'x' })), /seed/);
+  assert.throws(() => E.importGame(Object.assign({}, ok, { actions: 'd' })), /actions/);
+  assert.throws(() => E.importGame(Object.assign({}, ok, { rules: { nope: 1 } })), /unknown rule/);
+  assert.throws(() => E.importGame(Object.assign({}, ok, { rules: { maxNumber: 99 } })), /rules are invalid/);
+  assert.throws(() => E.importGame(Object.assign({}, ok, { actions: ['d3', 'm' + (4 | 60 << 6).toString(36)] })), /action 2/);
+  assert.deepStrictEqual(E.importGame(Object.assign({}, ok, { players: ['x', 'y'] })).players, ['human', 'human']);
+});
+
 console.log(passed + ' tests passed');
