@@ -45,6 +45,17 @@ moves are made.
   normal page without the ability to play. Spectators connect to the host, who sends them the game and then every
   action of both players. Up to 30 at a time; hands stay hidden on their screen, but like the guest they receive
   the whole game state.
+- **When the two browsers cannot reach each other** (typically a phone on a mobile network): the
+  free TURN relay of the ICE configuration no longer answers (checked in December 2026: no relay
+  address is handed out), so a direct connection is not always possible. If it has not opened after
+  6 seconds, the guest asks for the same game through the Nostr relays of the lobby and the game is
+  played that way: the same messages (`init`, `act`, `sync`), each in a short-lived signed event (kind
+  21078, topic `chessalacarte-g-<code>`, addressed to the other browser's key). The page says so under
+  the connection status. Events can be lost, so every 5 s each side says how many actions it holds and
+  a difference that lasts makes the host send the whole game again; 30 s without news closes the
+  connection. A host therefore listens on the relays as soon as its game has a code, listed or not;
+  and a relayed game, card order included, can be read on the relays by whoever knows its code.
+  `localStorage['chessalacarte.nortc'] = '1'` forbids the direct connection, to try this path.
 - **Reconnection**: if the guest drops, the host keeps the code alive and the guest can join again and
   receives the current game. If the *host* closes the page, the session is gone; the game is still in
   the host's saved games and can be reopened after creating a new live game.
@@ -140,6 +151,12 @@ turn that into a short URL-safe text and rebuild the game from it (`serialize` /
   1 to 4, Skip / Reverse / +2, checkmate) is shown in green, with the number of differences next to
   the title. If the settings are changed during a game, a line says the list describes the game in
   progress.
+- **Hands of cards are hidden**: in the hand variants a player sees only their own cards; the other
+  hand is shown face down with its number of cards. On a shared screen (two people, one device) both
+  hands are face down and the player to act asks for theirs ("Show the cards of P0"); they are hidden
+  again when the turn passes. "Hands of cards: Open" in the advanced options shows both hands (never in
+  a game with a friend or in the lobby). Hands are shown when the game is over. This is what the page
+  displays, not a protection: the browser still holds the whole game.
 - **Looking back**: once something has been played, ⏮ ◀ ▶ ⏭ above the cards (or the left / right
   arrow keys) show the board, cards and log at any earlier action of the game. Nothing can be played
   while looking back, and the computer waits; going to the end resumes the game. In a live game, an

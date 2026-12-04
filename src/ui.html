@@ -263,6 +263,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <div id="pending" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
       <div id="live" hidden style="margin:6px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">
         <div id="liveMsg" role="status" style="font-weight:600"></div>
+        <div id="liveVia" hidden style="color:var(--muted);font-size:12.5px">Your two networks cannot connect directly: the moves go through public relays, a little more slowly.</div>
         <div id="liveCode" style="font-size:34px;font-weight:800;letter-spacing:.18em;margin:4px 0" hidden></div>
         <div id="liveInvite" class="btns" hidden><button class="b primary" id="liveCopy">Copy invitation link</button><button class="b" id="liveSend" hidden>Send…</button></div>
         <div id="liveWatchRow" class="btns" style="align-items:center" hidden><button class="b" id="liveWatchCopy">Copy spectator link</button><span id="liveWatchN" style="color:var(--muted);font-size:13px"></span></div>
@@ -308,6 +309,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <label for="chk">Check in a series</label><select id="chk"><option value="endsSeries">A check ends your series</option><option value="lastOnly">Only the last move may check</option><option value="free">Checks do not stop the series</option></select>
         <label for="eva">Skip / +2 when in check</label><select id="eva"><option value="redraw">Card is void, draw again</option><option value="lose">You lose ("card mate")</option></select>
         <label for="all">Series length</label><select id="all"><option value="1">Must play all n moves</option><option value="0">May stop early (at least 1)</option></select>
+        <label for="open">Hands of cards</label><select id="open"><option value="hidden">Hidden: each player sees only their own cards</option><option value="open">Open: both hands are visible (not in games with a friend or in the lobby)</option></select>
         <label for="speed">AI delay</label><input type="range" id="speed" min="0" max="1500" step="50" value="550">
         </div>
         <div class="btns">
@@ -365,6 +367,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const NOW = () => REV ? REV.G : G; // the real game, whatever is on screen
   let say = null, sayShown = 0, holdUntil = 0, shownCards = 0; // what the last card did, in words; automation waits until holdUntil so that it can be read
   let tour = null; // { i, saved } while the guided tour of the variants is open
+  let peek = null; // shared screen: the player who asked to see their own hand, for this turn
   let live = false; // true while a peer-to-peer session exists (host or guest)
   const NET = { peer: null, conn: null, code: null, host: false, status: 'off', info: '', watch: false, watchers: [], public: false, opp: '', oppId: '' }; // watch: this page only follows the game; watchers: the host's connections to those who follow
   const AI_OPTS = { winNodes: 30000, riskLen: 3, riskNodes: 1200 };
@@ -710,6 +713,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "No game is being played in the lobby.": "Aucune partie en cours dans le salon.",
     "No game has been published yet.": "Aucune partie publiée pour l'instant.",
     "Anonymous": "Anonyme",
+    "Hands of cards": "Mains de cartes",
+    "Hidden: each player sees only their own cards": "Cachées : chaque joueur ne voit que ses propres cartes",
+    "Open: both hands are visible (not in games with a friend or in the lobby)": "Ouvertes : les deux mains sont visibles (sauf dans les parties avec un ami ou dans le salon)",
+    "Show the cards of P{0}": "Montrer les cartes de J{0}",
+    "Your two networks cannot connect directly: the moves go through public relays, a little more slowly.": "Vos deux réseaux ne peuvent pas se connecter directement : les coups passent par des relais publics, un peu plus lentement.",
     "default rules": "règles par défaut",
     "{0} rule variant": "{0} variante de règle",
     "{0} rule variants": "{0} variantes de règles",
@@ -904,6 +912,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
     { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
     { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] } };
+  // test switch: localStorage 'chessalacarte.nortc' = '1' makes the direct connection impossible, so that the relayed one can be tried
+  const NO_RTC = (() => { try { return localStorage.getItem('chessalacarte.nortc') === '1'; } catch (e) { return false; } })();
+  if (NO_RTC) { PEER_OPTS.config.iceServers = []; PEER_OPTS.config.iceTransportPolicy = 'relay'; }
   const makeCode = () => Array.from({ length: 4 }, () => CODE_ALPHABET[(Math.random() * CODE_ALPHABET.length) | 0]).join('');
   const netError = e => { const k = { 'peer-unavailable': 'No game found with this code.', 'unavailable-id': 'This code is taken, trying another.', network: 'Network problem: cannot reach the connection server.', 'browser-incompatible': 'This browser does not support live play.' }[e && e.type]; return k ? tr(k) : tr('Connection error{0}.', e && e.type ? ' (' + e.type + ')' : ''); };
   function loadPeerJs() {
@@ -919,6 +930,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   function liveStop() {
     live = false; const p = NET.peer; NET.peer = null; NET.conn = null; NET.code = null; NET.status = 'off'; NET.info = ''; NET.watch = false; NET.watchers = []; NET.public = false; NET.opp = ''; NET.oppId = '';
     if (p) { try { p.destroy(); } catch (e) { /* already gone */ } }
+    relayStop();
     lobbyAnnounce(); // a listed game leaves the lobby
   }
   const netSend = msg => { if (NET.conn && NET.conn.open) { try { NET.conn.send(msg); } catch (e) { /* the close handler reports it */ } } };
@@ -960,18 +972,19 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     const bye = () => { sendTo(c, { t: 'full' }); setTimeout(() => { try { c.close(); } catch (e) { /* gone */ } }, 800); };
     c.on('open', bye); if (c.open) bye();
   }
+  function incoming(c) { // host: someone arrives, directly (PeerJS) or through the relays
+    const md = c.metadata || {};
+    if (md.watch) return attachWatcher(c);
+    if (NET.public && NET.conn && NET.conn.open && String(md.id || '') !== NET.oppId) return refuse(c); // with a friend's code, a new connection replaces the old one (that is how a friend comes back)
+    NET.oppId = String(md.id || ''); NET.opp = cleanName(md.name); attach(c);
+  }
   async function liveHost(attempt, pub) { // pub: the game is listed in the lobby
     try { await loadPeerJs(); } catch (e) { live = false; return setLive('error', tr('Live play is unavailable: {0}.', e.message)); }
     if (!attempt) { liveStop(); live = true; NET.host = true; NET.public = !!pub; setLive('connecting'); }
     const code = makeCode(), p = new window.Peer(PEER_PREFIX + code, PEER_OPTS);
     NET.peer = p;
-    p.on('open', () => { if (NET.peer !== p) return; NET.code = code; NET.status = 'hosting'; start(); });
-    p.on('connection', c => {
-      if (NET.peer !== p) return; const md = c.metadata || {};
-      if (md.watch) return attachWatcher(c);
-      if (NET.public && NET.conn && NET.conn.open && String(md.id || '') !== NET.oppId) return refuse(c); // with a friend's code, a new connection replaces the old one (that is how a friend comes back)
-      NET.oppId = String(md.id || ''); NET.opp = cleanName(md.name); attach(c);
-    });
+    p.on('open', () => { if (NET.peer !== p) return; NET.code = code; NET.status = 'hosting'; relayListen(code); start(); });
+    p.on('connection', c => { if (NET.peer === p) incoming(c); });
     p.on('disconnected', () => { if (NET.peer === p) { try { p.reconnect(); } catch (e) { /* destroyed */ } } });
     p.on('error', e => {
       if (NET.peer !== p) return;
@@ -986,14 +999,20 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     liveStop(); live = true; NET.host = false; NET.watch = !!watch; NET.code = code; setLive('connecting');
     const p = new window.Peer(PEER_OPTS); NET.peer = p;
     const fail = msg => { if (NET.peer === p && NET.status !== 'connected') { liveStop(); setLive('error', msg); } };
-    p.on('open', () => { if (NET.peer !== p) return; attach(p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json', metadata: { watch: !!watch, id: clientId(), name: lobbyName() } })); setTimeout(() => fail(tr('Could not connect. Check the code and that your friend still has the page open.')), 15000); });
-    p.on('error', e => fail(netError(e)));
+    const md = { watch: !!watch, id: clientId(), name: lobbyName() };
+    // the direct connection is tried first; if it has not opened after a few seconds (mobile networks, strict firewalls), the same game is asked for through the relays
+    const viaRelays = () => { if (NET.peer === p && NET.status !== 'connected') relayJoin(code, md, p); };
+    p.on('open', () => { if (NET.peer !== p) return; attach(p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json', metadata: md })); setTimeout(viaRelays, NO_RTC ? 0 : 6000); });
+    setTimeout(viaRelays, 9000); // also when the connection server itself does not answer
+    setTimeout(() => fail(tr('Could not connect. Check the code and that your friend still has the page open.')), 28000);
+    p.on('error', e => { if (e && e.type === 'peer-unavailable') fail(netError(e)); else viaRelays(); });
   }
   function renderLive() {
     const show = live || $('p1').value === 'live' || NET.status === 'error';
     if (show && $('live').hidden) $('gamep').open = true; // live play is set up in the Game panel, right under "New game"
     $('live').hidden = !show; if (!show) return;
     const st = NET.status, hostWaiting = st === 'hosting';
+    $('liveVia').hidden = !(st === 'connected' && NET.conn && NET.conn.relay);
     $('liveMsg').textContent = st === 'connected' && NET.watch ? tr('You are watching this game live (code {0}).', NET.code) : st === 'connected' ? (NET.host ? (NET.public ? tr('Connected: you are playing live with {0} (code {1}).', NET.opp || tr('Anonymous'), NET.code) : tr('Connected: you are playing live (code {0}).', NET.code)) : tr('Connected: you are playing live.'))
       : hostWaiting ? (G && G.history.length ? tr(NET.public ? 'Your opponent is disconnected. They can come back with this code:' : 'Your friend is disconnected. They can come back with this code:') : tr(NET.public ? 'Your game is listed in the lobby: it starts when someone joins. A friend can also join with this code:' : 'Give this code to your friend and wait for them to join:'))
       : st === 'connecting' ? tr('Connecting…') : st === 'lost' ? tr('Connection lost. Join again with the code to continue.') : st === 'error' ? NET.info : tr('Play live with a friend: one of you creates a game, the other joins with the code.');
@@ -1069,6 +1088,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         r.up = true; r.tries = 0;
         ws.send(JSON.stringify(['REQ', 'ads', { kinds: [LOBBY_KIND], '#t': [LOBBY_TAG], since: nowS() - LOBBY_FRESH - 300 }])); // stays open: later announcements arrive as they are published
         ws.send(JSON.stringify(['REQ', 'games', { kinds: [LOBBY_KIND], '#t': [GAMES_TAG], limit: 40 }]));
+        if (RELAY.topic) ws.send(relaySub());
         for (const k of ['ad', 'game']) if (LOBBY.keep[k]) ws.send(LOBBY.keep[k]); // what this page last published, for a relay that was not reachable then
         lobbyDraw();
       };
@@ -1080,7 +1100,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   /** Connects to the relays while the lobby is on screen or a game of this page is listed, and leaves them otherwise. */
   async function lobbySync() {
-    const want = LOBBY.view || LOBBY.sticky || (live && NET.public) || LOBBY.listed;
+    const want = LOBBY.view || LOBBY.sticky || (live && NET.public) || LOBBY.listed || !!RELAY.topic;
     if (want && !LOBBY.on) {
       LOBBY.on = true; LOBBY.err = ''; LOBBY.slow = false; const gen = ++LOBBY.gen; renderLobby();
       try { await loadNostr(); if (!LOBBY.key) lobbyKey(); } catch (e) { if (gen === LOBBY.gen) { LOBBY.on = false; LOBBY.err = e.message; renderLobby(); } return; }
@@ -1122,12 +1142,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (!want) lobbySync();
   }
   function lobbyEvent(ev, own) {
-    if (!ev || typeof ev !== 'object' || ev.kind !== LOBBY_KIND || typeof ev.id !== 'string' || LOBBY.seen.has(ev.id) || typeof ev.content !== 'string' || ev.content.length > 20000 || !Array.isArray(ev.tags)) return;
+    if (!ev || typeof ev !== 'object' || (ev.kind !== LOBBY_KIND && ev.kind !== GAME_KIND) || typeof ev.id !== 'string' || LOBBY.seen.has(ev.id) || typeof ev.content !== 'string' || ev.content.length > 20000 || !Array.isArray(ev.tags)) return;
     if (LOBBY.seen.size > 5000) LOBBY.seen.clear();
     LOBBY.seen.add(ev.id);
     try {
       if (!own && !window.NostrTools.verifyEvent(ev)) return;
       const topic = (ev.tags.find(x => Array.isArray(x) && x[0] === 't') || [])[1], c = JSON.parse(ev.content);
+      if (ev.kind === GAME_KIND) { if (!own && c && c.v === 1 && topic === RELAY.topic && Math.abs(nowS() - ev.created_at) < 90) relayEvent(ev.pubkey, (ev.tags.find(x => Array.isArray(x) && x[0] === 'p') || [])[1], c.m); return; }
       if (!c || c.v !== 1) return;
       if (topic === LOBBY_TAG) {
         const old = LOBBY.ads.get(ev.pubkey);
@@ -1144,6 +1165,77 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       } else return;
       lobbyDraw();
     } catch (e) { /* not one of ours, or not a legal game: ignored */ }
+  }
+  // ---------- a live game through the relays, when the two browsers cannot reach each other directly ----------
+  // Same messages as on the direct connection (init, act, sync…), each one in a short-lived event (kind 21078, not stored by relays)
+  // on the topic chessalacarte-g-<code>, addressed to the other browser's key. A relayed connection has the few methods of a PeerJS
+  // connection that the rest of the page uses, so nothing else changes. Events may be lost: every 5 s each side says how many actions
+  // it has, and a difference that lasts makes the host send the whole game again.
+  const GAME_KIND = 21078, RELAY = { topic: '', conns: new Map(), join: null, timer: null, n: 0 };
+  const relaySub = () => JSON.stringify(['REQ', 'play', { kinds: [GAME_KIND], '#t': [RELAY.topic], since: nowS() - 10 }]);
+  function relayListen(code) { // host, as soon as the game has its code; guest, when it falls back on the relays
+    RELAY.topic = 'chessalacarte-g-' + code;
+    for (const r of LOBBY.socks) if (r.up) { try { r.ws.send(relaySub()); } catch (e) { /* its close handler reconnects */ } }
+    if (!RELAY.timer) RELAY.timer = setInterval(relayBeat, 5000);
+    lobbySync();
+  }
+  function relayStop() {
+    if (!RELAY.topic) return;
+    for (const c of RELAY.conns.values()) { relaySend(c.pub, { t: 'bye' }); c.dead = true; c.open = false; }
+    RELAY.conns.clear(); RELAY.join = null; RELAY.topic = '';
+    for (const r of LOBBY.socks) if (r.up) { try { r.ws.send(JSON.stringify(['CLOSE', 'play'])); } catch (e) { /* closed */ } }
+    lobbySync();
+  }
+  function relaySend(to, m) {
+    if (!LOBBY.key || !RELAY.topic) return;
+    const ev = window.NostrTools.finalizeEvent({ kind: GAME_KIND, created_at: nowS(), tags: [['t', RELAY.topic], ['p', to]], content: JSON.stringify({ v: 1, i: ++RELAY.n, m }) }, LOBBY.key), msg = JSON.stringify(['EVENT', ev]);
+    LOBBY.seen.add(ev.id);
+    for (const r of LOBBY.socks) if (r.up) { try { r.ws.send(msg); } catch (e) { /* its close handler reconnects */ } }
+  }
+  function relayConn(pub, metadata) {
+    const h = {}, c = { relay: true, open: true, dead: false, pub, metadata: metadata || {}, last: Date.now(), lag: 0,
+      on(e, fn) { (h[e] = h[e] || []).push(fn); }, emit(e, d) { for (const fn of h[e] || []) fn(d); },
+      send(m) { if (!c.dead) relaySend(pub, m); },
+      close() { if (c.dead) return; relaySend(pub, { t: 'bye' }); c.dead = true; c.open = false; RELAY.conns.delete(pub); c.emit('close'); } };
+    RELAY.conns.set(pub, c); return c;
+  }
+  function relayJoin(code, md, p) { // guest: ask the host for the game through the relays, until it answers
+    if (RELAY.join) return;
+    RELAY.join = { md, p }; relayListen(code);
+    const ask = () => { if (!RELAY.join || RELAY.join.p !== p || NET.peer !== p) return; relaySend('host', { t: 'hello', md }); setTimeout(ask, 2000); };
+    ask();
+  }
+  function relayEvent(from, to, m) {
+    if (!m || typeof m !== 'object' || from === LOBBY.pub || (to !== LOBBY.pub && !(to === 'host' && live && NET.host))) return;
+    let c = RELAY.conns.get(from);
+    if (m.t === 'hello') { // host: a browser asks for the game (it asks again until it is answered)
+      if (!(live && NET.host)) return;
+      const md = m.md && typeof m.md === 'object' ? m.md : {};
+      if (!md.watch && NET.conn && NET.conn.open && !NET.conn.relay && String(md.id || '') === NET.oppId) return; // that browser is already connected directly: its request crossed the connection
+      relaySend(from, { t: 'welcome' });
+      if (!c) incoming(relayConn(from, m.md && typeof m.md === 'object' ? m.md : {}));
+      return;
+    }
+    if (m.t === 'welcome') { // guest: the host answered, the game goes through the relays from now on
+      const j = RELAY.join; if (!j || NET.peer !== j.p || NET.status === 'connected') return;
+      RELAY.join = null; try { j.p.destroy(); } catch (e) { /* gone */ } // the direct attempt is given up, so that it cannot open later and confuse the host
+      track('live_relayed'); attach(relayConn(from)); return;
+    }
+    if (!c) { if (m.t !== 'bye') relaySend(from, { t: 'bye' }); return; } // someone this page no longer knows: tell them, so that they can join again
+    c.last = Date.now();
+    if (m.t === 'bye') { c.dead = true; c.open = false; RELAY.conns.delete(from); c.emit('close'); return; }
+    if (m.t === 'ping') { // the other side's number of actions: a difference that lasts means an event was lost
+      const mine = G ? NOW().history.length : 0; c.lag = m.n === mine ? 0 : c.lag + 1;
+      if (c.lag >= 2) { c.lag = 0; if (NET.host) { if (G) c.send({ t: 'init', g: E.serialize(NOW()) }); } else c.send({ t: 'sync' }); }
+      return;
+    }
+    c.emit('data', m);
+  }
+  function relayBeat() {
+    for (const c of Array.from(RELAY.conns.values())) {
+      if (Date.now() - c.last > 30000) c.close(); // not heard of for 30 s: gone
+      else c.send({ t: 'ping', n: G ? NOW().history.length : 0 });
+    }
   }
   function lobbyDraw() { if (!LOBBY.draw) LOBBY.draw = setTimeout(() => { LOBBY.draw = null; renderLobby(); }, 60); } // many events may arrive together
   function renderLobby() {
@@ -1455,7 +1547,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       const row = document.createElement('div'); row.className = 'hand';
       const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = tr('P{0} hand', person); row.appendChild(lbl);
       const mine = !G.result && human && E.actor(G) === person && G.phase === 'choose';
-      const faceUp = G.result || (kinds[person] === 'human' && (kinds[1 - person] !== 'human' || E.actor(G) === person));
+      // a hand is seen by its owner only. On a shared screen the player to act asks for their cards, and they are hidden again when the turn passes.
+      const shared = kinds[0] === 'human' && kinds[1] === 'human', myTurn = !G.result && E.actor(G) === person;
+      if (peek !== null && (peek.person !== E.actor(G) || peek.turn !== G.turn)) peek = null;
+      const faceUp = G.result || ($('open').value === 'open' && !remote) || (kinds[person] === 'human' && (!shared || (myTurn && peek !== null)));
+      if (!faceUp && shared && myTurn && !REV) { const b = document.createElement('button'); b.className = 'b'; b.textContent = tr('Show the cards of P{0}', person); b.onclick = () => { peek = { person, turn: G.turn }; render(); }; row.appendChild(b); }
       if (!faceUp) { const n = document.createElement('span'); n.className = 'card small back'; n.textContent = G.hands[person].length; n.title = tr('{0} cards', G.hands[person].length); row.appendChild(n); }
       else G.hands[person].forEach((c, i) => {
         const b = document.createElement('button'); paintCard(b, c, 'small ');
@@ -1597,6 +1693,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (live && !NET.host) { $('pending').textContent = tr('The player who created the game chooses the rules.'); return; }
     if (!G.log.length) start(); else { $('pending').textContent = tr('Changed settings apply to the next game — click "New game".'); renderRules(); }
   };
+  $('open').onchange = () => { if (G) render(); };
   for (const b of document.querySelectorAll('#langs button')) b.onclick = () => setLang(b.dataset.lang);
   // a link that carries the chosen rules (and an AI opponent): index.html#src=refill&max=4
   const rulesLink = () => { const q = RULE_IDS.filter(id => !isDefault(id)).map(id => (id === 'deckSel' ? 'deck' : id) + '=' + $(id).value); if (['human', 'random', 'greedy'].includes($('p1').value)) q.push('p1=' + $('p1').value); return baseUrl() + (q.length ? '#' + q.join('&') : ''); };
