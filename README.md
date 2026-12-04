@@ -3,6 +3,14 @@
 Classical chess where each turn starts by drawing a card: a number `n` gives `n` moves in a row,
 Skip loses the turn, Reverse swaps the players' colours, +2 puts two captured pieces back on the board.
 
+The name says two things. It is chess played **with cards**; and it is a game composed **à la carte**:
+each rule is an option (highest number, kind of deck, pile or hand, how the game is won, what a check
+does to a series…), and each combination of options is a variant that can be played at once, against
+the computer, a friend or anyone in the lobby. That space of variants is modelled (`chessalacarte.uvl`,
+`RULES.md`, `AMBIGUITIES.md`, the Lean formalization, the simulation campaigns in `sim/`) and is the
+subject of research on one question: **which features, and which combinations of them, make the most
+interesting variants of Chess à la Carte?**
+
 The idea comes from [a video](https://www.instagram.com/reel/Ddg737mMDe8/) in which chess is played with UNO® cards;
 its demonstration game is the reference test case here. UNO is a trademark of Mattel;
 this project is not affiliated with or endorsed by Mattel. Where the documents below mention Uno, it is
@@ -52,9 +60,21 @@ in three columns: those waiting for an opponent (Join), those being played (Watc
 finished (Open). "Play with anyone" creates a live game and lists it; the first person who clicks Join
 plays it. Games created with "Create a game" (a friend's code) are never listed.
 
-- **Rules**: "Configure the rules" is in the lobby too (the same form as in the Game panel, moved from
-  one view to the other, without the fields that only matter against the computer). A listed game
-  shows how many rules differ from the defaults, and which.
+- **Rules, à la carte**: in the lobby the logo is a control panel. Each of its parts stands for one
+  field of the rules form and a click moves that field to its next choice: the left badge is the
+  highest number card, the right badge and the cards behind are the pile or the hand, the piece is the
+  way to win (it turns into a red king when kings can be captured), and the six squares are the other
+  cards, playing without a card, the last chance when checkmated, checks in a series, Skip / +2 when in
+  check and the length of a series (green or amber when not the default). Chips under the logo do the
+  same for keyboards and small screens. Next to it, the text of the rules is rewritten at each click,
+  with what differs from the original game in green. "Configure the rules" (the same form as in the
+  Game panel, moved from one view to the other) is still there. A listed game shows how many rules
+  differ from the defaults, and which.
+- **Against the computer**: "Play against the computer" in the lobby starts a game on this page only,
+  with the level and the rules chosen there. Nothing is published.
+- **Elsewhere in the page**: the tour of the variants, the films, the replay of the video game and the
+  link to the video are in the "Discover" menu of the header (they were in the Game panel); the
+  opponent "Anyone, online (lobby)" of the Game panel leads to the lobby.
 - **Status**: a dot and a line say how many relays are reached; a card says where this page stands
   (listed and waiting, with Cancel; connecting; in a live game; refused). The board comes back by
   itself when a game starts, when one is watched or when a played game is opened. Once the lobby has

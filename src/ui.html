@@ -29,13 +29,16 @@ h1 { font-size: 20px; margin: 0; letter-spacing: .02em; }
 body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); -webkit-tap-highlight-color: transparent; }
 button, select, summary, .sq { touch-action: manipulation; }
 #logp[hidden], #install[hidden] { display: none; }
-#more { margin-top: 8px; } #more > .btns { margin-top: 6px; }
 #install { font: inherit; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
 header { max-width: 1280px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-header > span { color: var(--muted); font-size: 13px; }
+header > span { color: var(--muted); font-size: 13px; } header > span:not(#langs) { order: 5; flex-basis: 100%; } /* the tagline has a line of its own, under the title and the buttons */
 footer { max-width: 1280px; margin: 0 auto; padding: 6px 16px 22px; display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
 header #langs { order: 3; display: flex; gap: 4px; }
-#lobbyBtn { order: 2; margin-left: auto; font: inherit; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; white-space: nowrap; }
+#disc { order: 2; position: relative; } #disc > summary { list-style: none; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; } #disc > summary::-webkit-details-marker { display: none; }
+#disc[open] > summary { background: var(--line); color: var(--ink); }
+#discMenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 230px; display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px #0003; }
+#discMenu button, #discMenu a { font: inherit; font-size: 14px; text-align: left; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; text-decoration: none; } #discMenu button:hover, #discMenu a:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#lobbyBtn { order: 1; margin-left: auto; font: inherit; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; white-space: nowrap; }
 #lobbyBtn[aria-pressed="true"] { background: var(--accent); color: #fff; }
 #langs button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
 #langs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -120,12 +123,28 @@ button.card.small:not(:disabled) { box-shadow: 0 0 0 2px var(--accent), 0 2px 6p
 .btns[hidden] { display: none; }
 main[hidden], #lobbyPage[hidden], #lobbyMine[hidden] { display: none; }
 /* ---- the lobby: a view of its own, shown instead of the board ---- */
-#lobbyPage { max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+#lobbyPage { max-width: 1280px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.lobbyA, .lobbyCols { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .lobbyTop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .lobbyTop h2 { margin: 0; } #lobbyMsg { flex: 1; min-width: 10em; color: var(--muted); font-size: 13px; }
 #lobbyDot { width: 10px; height: 10px; border-radius: 50%; background: #d9a400; flex: none; } #lobbyDot.ok { background: var(--accent); } #lobbyDot.bad { background: var(--danger); }
 #lobbyMine { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, transparent); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } #lobbyMineT { flex: 1; min-width: 12em; font-weight: 600; }
 #lobbyRules { margin-top: 10px; } #lobbyPage label[for=p0], #lobbyPage #p0, #lobbyPage label[for=speed], #lobbyPage #speed, #lobbyPage #giri { display: none; }
-.lobbyCols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+/* the rules, à la carte: the logo is the control panel */
+.carte { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-top: 8px; } #logoBox { flex: 0 1 250px; min-width: 200px; margin: 0 auto; } #lobbyRulesBox { flex: 1 1 260px; min-width: 0; font-size: 13.5px; }
+#lobbyRulesList { margin: 6px 0 0; padding-left: 18px; } #lobbyRulesNote { font-size: 13px; }
+#logoCfg svg { display: block; width: 100%; max-width: 250px; margin: 0 auto; overflow: visible; } #logoCfg [data-o] { cursor: pointer; } #logoCfg [data-o]:hover { filter: brightness(1.12) drop-shadow(0 0 1px #0006); }
+#logoCfg .sq.l { fill: #ecdcb9; } #logoCfg .sq.d { fill: #a9825a; } #logoCfg .sq.on { fill: #2e9b68; } #logoCfg .sq.on2 { fill: #d9a400; }
+#logoCfg .gl { font: 700 4.6px system-ui, sans-serif; fill: #1c1a17; opacity: .6; pointer-events: none; text-anchor: middle; }
+#logoCfg .piece > * { fill: #1c1a17; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; } #logoCfg .piece .crown { display: none; fill: none; stroke: #b3261e; stroke-width: 1.8; stroke-linecap: round; } #logoCfg .piece.on > * { fill: #b3261e; } #logoCfg .piece.on .crown { display: inline; fill: none; }
+#logoCfg .badge circle { fill: #fff; stroke: #1c1a17; stroke-width: 1; } #logoCfg .badge text { font: 800 6.4px system-ui, sans-serif; fill: #1c1a17; text-anchor: middle; pointer-events: none; }
+#logoCfg .badge.on circle { fill: #2e9b68; stroke: #2e9b68; } #logoCfg .badge.on text { fill: #fff; } #logoCfg .badge.gold circle { fill: #d9a400; stroke: #d9a400; } #logoCfg .badge.dim { opacity: .45; }
+#logoCfg .fan, #logoCfg .pile { stroke: #0004; stroke-width: .8; } #logoCfg .pile { fill: #7a2f2a; } #logoCfg .fan { fill: #fff; display: none; }
+#logoCfg .s-refill .fan, #logoCfg .s-uno .fan, #logoCfg .s-unowin .fan { display: inline; } #logoCfg .s-refill .pile, #logoCfg .s-uno .pile, #logoCfg .s-unowin .pile { display: none; }
+#logoCfg .s-uno .f1, #logoCfg .s-unowin .f1 { fill: #d64541; } #logoCfg .s-uno .f2, #logoCfg .s-unowin .f2 { fill: #2f6fd0; }
+#logoCap { min-height: 3.2em; margin-top: 4px; font-size: 13px; text-align: center; } #logoCap b { color: var(--accent); }
+#logoChips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; } #logoChips button { font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+#logoChips button.on { border-color: var(--accent); color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+#lobbyAi { width: auto; }
 .lobbyL { font-size: 13.5px; max-height: 460px; overflow: auto; } .lobbyL small { display: block; color: var(--muted); }
 .lobbyL > div { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px dotted var(--line); } .lobbyL > div > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .lobbyL > .none { color: var(--muted); border: 0; }
 button.b { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
@@ -152,7 +171,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   /* phone / narrow: one column — cards first, then the board, then log and settings */
   main { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; }
   .right, .left { display: contents; }
-  #lobbyPage { padding: 10px; gap: 10px; } .lobbyCols { grid-template-columns: minmax(0, 1fr); gap: 10px; } .lobbyL { max-height: none; }
+  #lobbyPage { display: flex; flex-direction: column; padding: 10px; gap: 10px; } .lobbyA { display: contents; } .lobbyCols { order: 2; gap: 10px; } #lobbyTopP { order: 1; } #cartep { order: 3; } .lobbyL { max-height: none; }
   #tour { order: 0; } #play { order: 1; } #boardsec { order: 2; } #logp { order: 3; } #gamep { order: 4; }
   header { padding: 8px 12px 0; align-items: center; } header > span:not(#langs) { display: none; }
   h1 { font-size: 18px; } #home .logo { width: 26px; height: 26px; }
@@ -178,17 +197,38 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 <style>/*__FILMCSS__*/</style>
 </head>
 <body>
-<header><h1><a id="home" href="./" title="Back to the home page"><!--__LOGO__--><span>Chess à la Carte</span></a></h1><button id="lobbyBtn" aria-pressed="false" title="Play with anyone, watch live games, browse played games">Lobby<span id="lobbyN"></span></button><span id="langs" role="group" aria-label="Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></span><span>classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back</span></header>
+<header><h1><a id="home" href="./" title="Back to the home page"><!--__LOGO__--><span>Chess à la Carte</span></a></h1><button id="lobbyBtn" aria-pressed="false" title="Play with anyone or against the computer, compose the rules, watch live games, browse played games">Lobby<span id="lobbyN"></span></button><details id="disc"><summary>Discover</summary><div id="discMenu">
+<button id="tourBtn" title="A guided tour: each rule variant explained and shown on the board">Tour of the variants</button>
+<button id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">▶ Watch the film</button>
+<button id="filmRulesBtn" title="An example game played by the computer with the rules chosen in the settings, shown as an animation">▶ Film with these rules</button>
+<button id="demo" title="Replays the game shown in the video (which uses number cards up to 4)">Replay the video game</button>
+<a id="video" href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener">Watch the video ↗</a>
+</div></details><span id="langs" role="group" aria-label="Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></span><span>classical chess, one card per turn: numbers let you play several moves in a row, Reverse swaps sides, +2 brings captured pieces back, plus many other surprises and rules you can configure… à la carte</span></header>
 <section id="lobbyPage" hidden>
-  <div class="panel">
+  <div class="lobbyA">
+  <div class="panel" id="lobbyTopP">
     <div class="lobbyTop"><h2>Lobby</h2><span id="lobbyDot"></span><span id="lobbyMsg" role="status"></span><button class="b" id="lobbyBack">Back to the board</button></div>
     <div class="btns" style="align-items:center">
       <input id="lobbyName" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Your name in the lobby" placeholder="Your name" style="width:11em;font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
       <button class="b primary" id="lobbyHost" title="Creates a live game with the rules chosen here and lists it in the lobby until someone joins">Play with anyone</button>
     </div>
+    <div class="btns" style="align-items:center">
+      <span style="color:var(--muted);font-size:13.5px">or, without the lobby:</span>
+      <select id="lobbyAi" aria-label="Level of the computer"><option value="random">Random AI (plays anything)</option><option value="greedy">Greedy AI (grabs material)</option><option value="smart" selected>Smart AI (looks for mates)</option></select>
+      <button class="b" id="lobbyAiGo" title="Starts a game against the computer with the rules chosen here; nothing is published">Play against the computer</button>
+    </div>
     <div id="lobbyMine" hidden><span id="lobbyMineT" role="status"></span><button class="b" id="lobbyBoard">Go to the board</button><button class="b" id="lobbyCancel">Cancel</button></div>
-    <div id="lobbyRules"></div>
     <div style="color:var(--muted);font-size:12.5px;margin-top:8px">The lobby is public: the name you type, the code of your game and, once it is over, the game itself are published on public Nostr relays, where anyone can read them. Games created with "Create a game" are never listed. Playing with a stranger connects your two browsers directly, as with a friend.</div>
+  </div>
+  <div class="panel" id="cartep">
+    <h2>Your game, à la carte <span id="lobbyRulesN" style="color:var(--accent);text-transform:none;letter-spacing:0"></span></h2>
+    <div style="font-size:13.5px">Chess à la Carte is chess played with cards, and also a game you compose à la carte: each rule is an option, each combination of options is a variant. Click on the logo to change the rules of your next game.</div>
+    <div class="carte">
+      <div id="logoBox"><div id="logoCfg"></div><div id="logoCap" role="status"></div><div id="logoChips"></div></div>
+      <div id="lobbyRulesBox"><div id="lobbyRulesNote"></div><ul id="lobbyRulesList"></ul></div>
+    </div>
+    <div id="lobbyRules"></div>
+  </div>
   </div>
   <div class="lobbyCols">
     <div class="panel"><h2>Waiting for an opponent <span id="lobbyNs"></span></h2><div id="lobbySeeks" class="lobbyL"></div></div>
@@ -206,21 +246,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <details class="panel" id="gamep" open>
       <summary id="gameSum" title="Show or hide this panel"><h2>Game</h2></summary>
       <div class="grid">
-        <label for="p1">Opponent</label><select id="p1"><option value="human">Another person, same screen</option><option value="live">A friend, live (with a code)</option><option value="remote">A friend, by link (turn by turn)</option><option value="random">Random AI (plays anything)</option><option value="greedy">Greedy AI (grabs material)</option><option value="smart" selected>Smart AI (looks for mates)</option></select>
+        <label for="p1">Opponent</label><select id="p1"><option value="human">Another person, same screen</option><option value="live">A friend, live (with a code)</option><option value="lobby">Anyone, online (lobby)</option><option value="remote">A friend, by link (turn by turn)</option><option value="random">Random AI (plays anything)</option><option value="greedy">Greedy AI (grabs material)</option><option value="smart" selected>Smart AI (looks for mates)</option></select>
       </div>
       <div class="btns">
         <button class="b primary" id="new">New game</button>
-        <button class="b" id="lobbyOpen" title="Play with anyone, watch live games, browse played games">Play online: lobby</button>
-        <button class="b" id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">▶ Watch the film</button>
       </div>
-      <details id="more"><summary>More: tour of the variants, examples, video</summary>
-      <div class="btns">
-        <button class="b" id="tourBtn" title="A guided tour: each rule variant explained and shown on the board">Tour of the variants</button>
-        <button class="b" id="filmRulesBtn" title="An example game played by the computer with the rules chosen below, shown as an animation">▶ Film with these rules</button>
-        <button class="b" id="demo" title="Replays the game shown in the video (which uses number cards up to 4)">Replay the video game</button>
-        <a id="video" href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener" style="align-self:center;font-size:14px;white-space:nowrap">Watch the video ↗</a>
-      </div>
-      </details>
       <div id="pending" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
       <div id="live" hidden style="margin:6px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">
         <div id="liveMsg" role="status" style="font-weight:600"></div>
@@ -248,7 +278,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <ul id="rules"></ul>
       </details>
       <details id="adv" style="margin-top:6px"><summary>Configure the rules (advanced options) <span id="custom" style="color:var(--accent);font-weight:600"></span></summary>
-        <p style="margin:8px 0;font-size:13px;color:var(--muted)">By default the game follows <a href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener">the video</a>, except that number cards stop at 3 instead of 4 (with a 4, the first card can win the game by force). Each option is explained in RULES.md and AMBIGUITIES.md.</p>
+        <p style="margin:8px 0;font-size:13px;color:var(--muted)">By default the game follows <a href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener">the video</a>, except that number cards stop at 3 instead of 4 (with a 4, the first card can win the game by force). The space of variants and the features of the game (its options) are modelled and are the subject of serious research (see <a href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">the project on GitHub</a>), to answer one question: which features, and which combinations of them, make the most interesting variants of Chess à la Carte?</p>
         <div class="grid">
         <label for="p0">First player (P0)</label><select id="p0"><option value="human">Human</option><option value="random">Random AI</option><option value="greedy">Greedy AI</option><option value="smart">Smart AI</option></select>
         <label for="max">Highest number card</label><select id="max">
@@ -332,7 +362,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 
   // ---------- languages: English is the source text, FR maps each English string to French ----------
   const FR = {
-    "classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back": "les échecs classiques, une carte par tour — les nombres donnent plusieurs coups à la suite, Inversion échange les camps, +2 fait revenir des pièces capturées",
+    "classical chess, one card per turn: numbers let you play several moves in a row, Reverse swaps sides, +2 brings captured pieces back, plus many other surprises and rules you can configure… à la carte": "les échecs classiques, une carte par tour : les nombres permettent de jouer plusieurs coups à la suite, Inversion échange les camps, +2 fait revenir des pièces capturées, et plein d'autres surprises et règles qu'on peut configurer… à la carte",
     "draw": "piocher",
     "a card": "une carte",
     "Draw a card": "Piocher une carte",
@@ -381,7 +411,6 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Load a game file": "Charger un fichier de partie",
     "Opens a game file downloaded from this page": "Ouvre un fichier de partie téléchargé depuis cette page",
     "Nothing has been played yet.": "Rien n'a encore été joué.",
-    "More: tour of the variants, examples, video": "Plus : visite des variantes, exemples, vidéo",
     "Back to the home page": "Retour à l'accueil",
     "Install the app": "Installer l'application",
     "The idea comes from": "L'idée vient de",
@@ -455,7 +484,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "\"P0\" and \"P1\" are the two people; colours can change hands.": "« J0 » et « J1 » sont les deux joueurs ; les couleurs peuvent changer de mains.",
     "Configure the rules (advanced options)": "Configurer les règles (options avancées)",
     "By default the game follows": "Par défaut, le jeu suit",
-    ", except that number cards stop at 3 instead of 4 (with a 4, the first card can win the game by force). Each option is explained in RULES.md and AMBIGUITIES.md.": ", sauf que les cartes nombre s'arrêtent à 3 au lieu de 4 (avec un 4, la première carte peut gagner la partie de force). Chaque option est expliquée dans RULES.md et AMBIGUITIES.md (en anglais).",
+    ", except that number cards stop at 3 instead of 4 (with a 4, the first card can win the game by force). The space of variants and the features of the game (its options) are modelled and are the subject of serious research (see": ", sauf que les cartes nombre s'arrêtent à 3 au lieu de 4 (avec un 4, la première carte peut gagner la partie de force). L'espace de variabilité et les différentes « features » (les options) du jeu sont modélisés et font l'objet de recherche sérieuse (cf.",
+    "the project on GitHub": "le projet sur GitHub",
+    "), to answer one question: which features, and which combinations of them, make the most interesting variants of Chess à la Carte?": "), pour répondre à la question suivante : quelles sont les « features », et les combinaisons de « features », qui donnent les variantes de Chess à la Carte les plus intéressantes ?",
     "First player (P0)": "Premier joueur (J0)",
     "Human": "Humain",
     "Random AI": "IA aléatoire",
@@ -625,8 +656,18 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Play live with a friend: one of you creates a game, the other joins with the code.": "Jouez en direct avec un ami : l'un crée une partie, l'autre la rejoint avec le code.",
     "No saved game yet.": "Aucune partie sauvegardée pour l'instant.",
     "Lobby": "Salon",
-    "Play online: lobby": "Jouer en ligne : salon",
-    "Play with anyone, watch live games, browse played games": "Jouer avec n'importe qui, regarder des parties en direct, parcourir les parties jouées",
+    "Play with anyone or against the computer, compose the rules, watch live games, browse played games": "Jouer avec n'importe qui ou contre l'ordinateur, composer les règles, regarder des parties en direct, parcourir les parties jouées",
+    "Discover": "Découvrir",
+    "An example game played by the computer with the rules chosen in the settings, shown as an animation": "Un exemple de partie jouée par l'ordinateur avec les règles choisies dans les réglages, montré en animation",
+    "Anyone, online (lobby)": "N'importe qui, en ligne (salon)",
+    "or, without the lobby:": "ou, hors salon :",
+    "Level of the computer": "Niveau de l'ordinateur",
+    "Play against the computer": "Jouer contre l'ordinateur",
+    "Starts a game against the computer with the rules chosen here; nothing is published": "Lance une partie contre l'ordinateur avec les règles choisies ici ; rien n'est publié",
+    "Your game, à la carte": "Votre partie, à la carte",
+    "Chess à la Carte is chess played with cards, and also a game you compose à la carte: each rule is an option, each combination of options is a variant. Click on the logo to change the rules of your next game.": "Chess à la Carte, ce sont les échecs joués avec des cartes, et aussi un jeu que l'on compose à la carte : chaque règle est une option, chaque combinaison d'options est une variante. Cliquez sur le logo pour changer les règles de votre prochaine partie.",
+    "Each part of the logo is a rule: the two round badges, the cards behind, the six squares, the piece.": "Chaque partie du logo est une règle : les deux pastilles rondes, les cartes derrière, les six cases, la pièce.",
+    "· the default rules": "· les règles par défaut",
     "Back to the board": "Retour à l'échiquier",
     "Go to the board": "Aller à l'échiquier",
     "Cancel": "Annuler",
@@ -1094,6 +1135,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     $('lobbyN').textContent = LOBBY.on && open ? ' (' + open + ')' : ''; // in the header, whatever is on screen: games one could join now
     $('lobbyBtn').setAttribute('aria-pressed', String(LOBBY.view));
     if (!LOBBY.view) return;
+    lobbyForm();
     const up = LOBBY.socks.filter(r => r.up).length, busy = lobbyBusy(), st = NET.status;
     $('lobbyDot').className = LOBBY.err || (!up && LOBBY.slow) ? 'bad' : up ? 'ok' : '';
     $('lobbyMsg').textContent = LOBBY.err ? tr('The lobby is unavailable: {0}.', LOBBY.err) : !LOBBY.on ? '' : up ? tr('Connected to the lobby ({0} of {1} relays).', up, LOBBY.socks.length)
@@ -1104,7 +1146,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       : live && st === 'connecting' ? tr('Connecting…') : waiting ? tr(NET.public ? 'Your game is listed: waiting for an opponent (code {0}). You can stay here or go to the board.' : 'You are waiting for a friend (code {0}): that game is not listed.', NET.code)
       : st === 'error' ? NET.info : st === 'lost' ? tr('Connection lost. Join again with the code to continue.') : '';
     $('lobbyMine').hidden = !txt; $('lobbyMineT').textContent = txt; $('lobbyCancel').hidden = !waiting; $('lobbyBoard').hidden = !(live && (st === 'connected' || waiting));
-    $('lobbyHost').disabled = busy;
+    $('lobbyHost').disabled = $('lobbyAiGo').disabled = busy;
     $('lobbyNs').textContent = n(seeks); $('lobbyNl').textContent = n(playing); $('lobbyNd').textContent = n(done);
     const fill = (id, list, none, text, sub, label, fn) => {
       const box = $(id); box.innerHTML = '';
@@ -1506,11 +1548,15 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const RULE_IDS = ['max', 'deckSel', 'src', 'free', 'esc', 'win', 'chk', 'eva', 'all'];
   const isDefault = id => $(id).options[$(id).selectedIndex].defaultSelected || ($(id).selectedIndex === 0 && !Array.from($(id).options).some(o => o.defaultSelected));
   const toDefault = id => { const o = Array.from($(id).options); $(id).selectedIndex = Math.max(0, o.findIndex(x => x.defaultSelected)); };
-  const showCustom = () => { const n = RULE_IDS.filter(id => !isDefault(id)).length; $('custom').textContent = n ? tr(n > 1 ? '· {0} rule variants active' : '· {0} rule variant active', n) : ''; };
+  const showCustom = () => { const n = RULE_IDS.filter(id => !isDefault(id)).length; $('custom').textContent = n ? tr(n > 1 ? '· {0} rule variants active' : '· {0} rule variant active', n) : ''; lobbyForm(); };
   $('reset').onclick = () => { for (const id of RULE_IDS) toDefault(id); $('p0').value = 'human'; showCustom(); start(); };
   // a changed setting takes effect at once if the game has not started, otherwise at the next game
   $('liveHost').onclick = () => liveHost();
-  $('lobbyBtn').onclick = () => lobbyView(!LOBBY.view); $('lobbyOpen').onclick = () => lobbyView(true);
+  $('lobbyBtn').onclick = () => lobbyView(!LOBBY.view);
+  $('lobbyAiGo').onclick = () => { if (lobbyBusy()) return; if (live) liveStop(); $('p0').value = 'human'; $('p1').value = $('lobbyAi').value; track('lobby_ai', { level: $('lobbyAi').value }); lobbyView(false); start(); }; // a game on this page only
+  // "Discover" in the header: the tour, the films, the video. Each of them needs the board.
+  $('discMenu').addEventListener('click', () => { $('disc').open = false; if (LOBBY.view) lobbyView(false); }, true);
+  document.addEventListener('click', e => { if ($('disc').open && !$('disc').contains(e.target)) $('disc').open = false; });
   $('lobbyBack').onclick = $('lobbyBoard').onclick = () => lobbyView(false);
   $('lobbyCancel').onclick = () => { $('p1').value = 'smart'; liveStop(); start(); }; // back to a game against the computer
   window.addEventListener('hashchange', lobbyApply);
@@ -1527,6 +1573,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   if (navigator.share) { $('liveSend').hidden = false; $('liveSend').onclick = () => navigator.share({ title: document.title, text: tr('Join my game with code {0}', NET.code), url: inviteLink() }).catch(() => {}); }
   for (const id of ['p0', 'p1', 'max', 'deckSel', 'src', 'free', 'esc', 'win', 'chk', 'eva', 'all']) $(id).onchange = () => {
     showCustom();
+    if (id === 'p1' && $('p1').value === 'lobby') { $('p1').value = live ? 'live' : remote ? 'remote' : kinds[1]; return lobbyView(true); } // not an opponent yet: the way to the lobby
     if (id === 'p1') { if (live && $('p1').value !== 'live') liveStop(); if ($('p1').value === 'live' && !live) { $('pending').textContent = ''; return renderLive(); } }
     if (live && !NET.host) { $('pending').textContent = tr('The player who created the game chooses the rules.'); return; }
     if (!G.log.length) start(); else { $('pending').textContent = tr('Changed settings apply to the next game — click "New game".'); renderRules(); }
@@ -1610,13 +1657,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     return { t: "An example game", lead: "Here is one possible game with the rules chosen on this page, played by the computer. Each time, a different game.", outro: "That was one possible game with these rules. Your turn!", cfg, seed: best.seed, script: best.script };
   }
   // ---------- the Rules list: the rules of the game on screen, with what differs from the original game (the video) in green ----------
-  let rulesKey = '';
-  function renderRules() {
-    const c = NOW().cfg, f = E.normalizeCfg(cfgFromForm());
+  let rulesKey = '', formRulesKey = '';
+  function renderRules(ofForm) { // ofForm: the rules chosen in the form, as shown in the lobby; otherwise those of the game on screen
+    const f = E.normalizeCfg(cfgFromForm()), c = ofForm ? f : NOW().cfg;
     const sig = x => JSON.stringify([x.cardSource, x.handPolicy, x.unoWin, x.cardless, x.mateEscape, x.deckName, x.deck.numbers, x.winCondition, x.checkInSeries, x.checkEvasion, x.mustPlayAll, x.handSize]);
-    const pendingChange = !script && sig(c) !== sig(f), key = lang + sig(c) + pendingChange;
-    if (key === rulesKey) return; rulesKey = key;
-    const ul = $('rules'); ul.innerHTML = ''; let nd = 0;
+    const pendingChange = !ofForm && !script && sig(c) !== sig(f), key = lang + sig(c) + pendingChange;
+    if (key === (ofForm ? formRulesKey : rulesKey)) return; if (ofForm) formRulesKey = key; else rulesKey = key;
+    const ul = $(ofForm ? 'lobbyRulesList' : 'rules'); ul.innerHTML = ''; let nd = 0;
     const S = (k, diff, ...a) => { const e = document.createElement('span'); e.textContent = tr(k, ...a); if (diff) { e.className = 'rdiff'; nd++; } return e; };
     const B = (k, diff) => { const e = document.createElement('b'); e.textContent = tr(k); if (diff) e.className = 'rdiff'; return e; };
     const li = (...parts) => { const e = document.createElement('li'); parts.filter(Boolean).forEach((x, i) => { if (i && !(typeof x !== 'string' && /^[ :]/.test(x.textContent))) e.append(' '); e.append(x); }); ul.appendChild(e); };
@@ -1645,11 +1692,50 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         : hand ? S('In check, only a card that can answer it may be played; with none in hand, you lose the game.', true) : S('In check, drawing a card that cannot answer it (Skip, or +2 with nothing to put back) loses the game.', true),
       c.mateEscape === 'card' && S('Checkmate does not end the game at once: the checkmated player still gets a card, and a number of 2 or more, or a +2, may save the king.', true));
     li(S('"P0" and "P1" are the two people; colours can change hands.'));
-    const note = $('rulesNote'); note.innerHTML = '';
+    const note = $(ofForm ? 'lobbyRulesNote' : 'rulesNote'); note.innerHTML = '';
     const head = document.createElement('div'); head.append(nd ? S('In green: what differs from the original game (the video).', true) : S('These are the rules of the original game (the video).')); if (nd) nd--; note.append(head);
     if (pendingChange) { const d = document.createElement('div'); d.style.cssText = 'color:var(--muted);margin-top:3px'; d.textContent = tr('These are the rules of the game in progress; the settings chosen below apply to the next game.'); note.append(d); }
-    $('rulesN').textContent = nd ? tr(nd > 1 ? '· {0} differences from the original' : '· {0} difference from the original', nd) : '';
+    if (ofForm) { const k = RULE_IDS.filter(id => !isDefault(id)).length; $('lobbyRulesN').textContent = k ? tr(k > 1 ? '· {0} rule variants active' : '· {0} rule variant active', k) : tr('· the default rules'); }
+    else $('rulesN').textContent = nd ? tr(nd > 1 ? '· {0} differences from the original' : '· {0} difference from the original', nd) : '';
   }
+  // ---------- the rules, à la carte: the logo as a control panel (in the lobby) ----------
+  // Each part of the logo stands for one field of the rules form; a click moves that field to its next choice, as if it had been changed in the form.
+  const LOGO_SQ = [['deckSel', 17, 9, 'l', '★', 20.5, 14], ['free', 32, 9, 'd', '∅', 43.5, 14], ['esc', 17, 24.4, 'd', '↺', 20.3, 35.5], ['chk', 32, 24.4, 'l', '+', 43.7, 35.5], ['eva', 17, 39.7, 'l', '!', 20.5, 53.6], ['all', 32, 39.7, 'd', 'n', 43.5, 53.6]];
+  const LOGO_IDS = ['max', 'src', 'win'].concat(LOGO_SQ.map(q => q[0])), LOGO_SYM = { max: '3', src: '7', win: '♟' };
+  for (const q of LOGO_SQ) LOGO_SYM[q[0]] = q[4];
+  function logoBuild() {
+    const card = 'x="13" y="5" width="38" height="54" rx="7"';
+    $('logoCfg').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 -5 82 74" role="group"><g transform="rotate(-8 32 32)">'
+      + '<g data-o="src"><title></title><rect class="fan f1" ' + card + ' transform="rotate(-13 32 59)"/><rect class="fan f2" ' + card + ' transform="rotate(13 32 59)"/><rect class="pile" x="16.5" y="8.5" width="38" height="54" rx="7"/></g>'
+      + '<rect ' + card + ' fill="#fff" stroke="#0003" stroke-width=".8"/><clipPath id="logoClip"><rect x="17" y="9" width="30" height="46" rx="4"/></clipPath><g clip-path="url(#logoClip)">'
+      + LOGO_SQ.map(q => '<rect class="sq ' + q[3] + '" data-o="' + q[0] + '" x="' + q[1] + '" y="' + q[2] + '" width="15" height="15.4"><title></title></rect>').join('') + '</g>'
+      + LOGO_SQ.map(q => '<text class="gl" x="' + q[5] + '" y="' + q[6] + '">' + q[4] + '</text>').join('')
+      + '<g class="piece" data-o="win"><title></title><path class="crown" d="M32 10.500v6M29.300 13h5.400"/><circle cx="32" cy="24" r="6.2"/><path d="M26.5 30h11l-2.2 2.6c.6 4.6 2.2 7.6 4.2 10.4h-15c2-2.8 3.600-5.800 4.200-10.400z"/><rect x="22.500" y="43" width="19" height="5.400" rx="2"/></g>'
+      + '<g class="badge" data-o="max"><title></title><circle cx="13.5" cy="6.500" r="5.600"/><text x="13.5" y="8.800"></text></g>'
+      + '<g class="badge" data-o="src"><title></title><circle cx="50.5" cy="6.500" r="5.600"/><text x="50.5" y="8.800"></text></g></g></svg>';
+    $('logoCfg').onclick = e => { const t = e.target.closest && e.target.closest('[data-o]'); if (t) logoCycle(t.getAttribute('data-o')); };
+    for (const id of LOGO_IDS) { const b = document.createElement('button'); b.dataset.o = id; b.onclick = () => logoCycle(id); $('logoChips').appendChild(b); }
+  }
+  const logoLabel = id => document.querySelector('label[for=' + id + ']').textContent, logoValue = id => $(id).options[$(id).selectedIndex].textContent;
+  function logoCycle(id) {
+    const sel = $(id); sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+    sel.dispatchEvent(new Event('change')); // the form's own handler does the rest
+    const cap = $('logoCap'), b = document.createElement('b'); cap.textContent = ''; b.textContent = logoLabel(id); cap.append(b, ' → ' + logoValue(id)); cap.dataset.set = '1';
+    track('logo_rule', { rule: id });
+  }
+  function logoSync() {
+    const svg = $('logoCfg').firstChild; if (!svg) return;
+    const rank = id => { const o = Array.from($(id).options), others = o.map((x, i) => i).filter(i => !(o[i].defaultSelected || (i === 0 && !o.some(x => x.defaultSelected)))); return isDefault(id) ? -1 : others.indexOf($(id).selectedIndex); };
+    for (const q of LOGO_SQ) { const el = svg.querySelector('.sq[data-o=' + q[0] + ']'), r = rank(q[0]); el.classList.toggle('on', r === 0); el.classList.toggle('on2', r > 0); }
+    svg.querySelector('.piece').classList.toggle('on', !isDefault('win'));
+    const bm = svg.querySelector('.badge[data-o=max]'), tame = $('deckSel').value === 'tame'; bm.lastChild.textContent = tame ? '~' : $('max').value; bm.classList.toggle('on', !tame && !isDefault('max')); bm.classList.toggle('dim', tame);
+    const bs = svg.querySelector('.badge[data-o=src]'), src = $('src').value; bs.lastChild.textContent = src === 'pile' ? '1' : '7'; bs.classList.toggle('on', src === 'refill' || src === 'uno'); bs.classList.toggle('gold', src === 'unowin');
+    svg.firstChild.setAttribute('class', 's-' + src);
+    for (const el of svg.querySelectorAll('[data-o]')) el.firstChild.textContent = logoLabel(el.getAttribute('data-o')) + ': ' + logoValue(el.getAttribute('data-o'));
+    for (const b of $('logoChips').children) { const id = b.dataset.o; b.textContent = (id === 'max' ? $('max').value : id === 'src' ? (src === 'pile' ? '1' : '7') : LOGO_SYM[id]) + ' ' + logoLabel(id); b.title = logoValue(id); b.classList.toggle('on', !isDefault(id)); }
+    if (!$('logoCap').dataset.set) $('logoCap').textContent = tr('Each part of the logo is a rule: the two round badges, the cards behind, the six squares, the piece.');
+  }
+  function lobbyForm() { if (!LOBBY.view) return; if (!$('logoCfg').firstChild) logoBuild(); logoSync(); renderRules(true); } // the lobby's picture and text of the rules follow the form
   // ---------- game files: download the current game, load one back ----------
   const overText = g => g.result ? (g.result.winner === null ? tr('draw (result)').replace(' (result)', '') : tr('P{0} won', g.result.winner)) : tr('game in progress');
   const stamp = d => { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()); };
@@ -1729,6 +1815,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   // optional deep links: chessalacarte.html#demo , #giri , #p0=smart&p1=smart&deck=tame&speed=0
   const h = location.hash.slice(1);
   for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }
+  if ($('p1').value === 'lobby') $('p1').value = 'smart';
   showCustom(); if ($('custom').textContent || $('p0').value !== 'human') $('adv').open = true;
   renderSaved();
   // home: the title leads back to the page as it opens (no tour, no link, no rules in the address); the game in progress stays in the saved games
