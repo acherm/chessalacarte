@@ -130,7 +130,15 @@ main[hidden], #lobbyPage[hidden], #lobbyMine[hidden] { display: none; }
 #lobbyMine { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, transparent); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } #lobbyMineT { flex: 1; min-width: 12em; font-weight: 600; }
 #lobbyRules { margin-top: 10px; } #lobbyPage label[for=p0], #lobbyPage #p0, #lobbyPage label[for=speed], #lobbyPage #speed, #lobbyPage #giri { display: none; }
 /* the rules, à la carte: the logo is the control panel */
-.carte { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-top: 8px; } #logoBox { flex: 0 1 250px; min-width: 200px; margin: 0 auto; } #lobbyRulesBox { flex: 1 1 260px; min-width: 0; font-size: 13.5px; }
+.carte { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-top: 8px; } #logoBox { flex: 0 1 230px; min-width: 190px; margin: 0 auto; } #lobbyRulesBox { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; }
+#optCard { flex: 1 1 280px; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
+#optCard h3 { margin: 0; font-size: 16px; } #optCard h3 small { font-size: 12px; font-weight: 600; color: var(--accent); margin-left: 6px; } #optWhy { margin: 4px 0 8px; font-size: 13.5px; color: var(--muted); }
+#optChoices { display: flex; flex-direction: column; gap: 5px; } #optChoices.nums { flex-direction: row; flex-wrap: wrap; }
+#optChoices button { font: inherit; font-size: 13.5px; text-align: left; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+#optChoices.nums button { min-width: 38px; text-align: center; font-weight: 700; } #optChoices button small { color: var(--muted); margin-left: 6px; }
+#optChoices button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); font-weight: 700; box-shadow: inset 0 0 0 1px var(--accent); }
+#optNow { margin-top: 6px; font-size: 13px; min-height: 1.4em; } #carteReset { margin-top: 8px; }
+#logoCfg .sel { filter: drop-shadow(0 0 1.2px #d9a400) drop-shadow(0 0 1.2px #d9a400) drop-shadow(0 0 .6px #d9a400); }
 #lobbyRulesList { margin: 6px 0 0; padding-left: 18px; } #lobbyRulesNote { font-size: 13px; }
 #logoCfg svg { display: block; width: 100%; max-width: 250px; margin: 0 auto; overflow: visible; } #logoCfg [data-o] { cursor: pointer; } #logoCfg [data-o]:hover { filter: brightness(1.12) drop-shadow(0 0 1px #0006); }
 #logoCfg .sq.l { fill: #ecdcb9; } #logoCfg .sq.d { fill: #a9825a; } #logoCfg .sq.on { fill: #2e9b68; } #logoCfg .sq.on2 { fill: #d9a400; }
@@ -141,9 +149,9 @@ main[hidden], #lobbyPage[hidden], #lobbyMine[hidden] { display: none; }
 #logoCfg .fan, #logoCfg .pile { stroke: #0004; stroke-width: .8; } #logoCfg .pile { fill: #7a2f2a; } #logoCfg .fan { fill: #fff; display: none; }
 #logoCfg .s-refill .fan, #logoCfg .s-uno .fan, #logoCfg .s-unowin .fan { display: inline; } #logoCfg .s-refill .pile, #logoCfg .s-uno .pile, #logoCfg .s-unowin .pile { display: none; }
 #logoCfg .s-uno .f1, #logoCfg .s-unowin .f1 { fill: #d64541; } #logoCfg .s-uno .f2, #logoCfg .s-unowin .f2 { fill: #2f6fd0; }
-#logoCap { min-height: 3.2em; margin-top: 4px; font-size: 13px; text-align: center; } #logoCap b { color: var(--accent); }
-#logoChips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; } #logoChips button { font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+#logoChips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 6px; } #logoChips button { font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
 #logoChips button.on { border-color: var(--accent); color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+#logoChips button[aria-pressed="true"] { box-shadow: 0 0 0 2px #d9a400; color: var(--ink); }
 #lobbyAi { width: auto; }
 .lobbyL { font-size: 13.5px; max-height: 460px; overflow: auto; } .lobbyL small { display: block; color: var(--muted); }
 .lobbyL > div { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px dotted var(--line); } .lobbyL > div > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .lobbyL > .none { color: var(--muted); border: 0; }
@@ -377,11 +385,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   </div>
   <div class="panel" id="cartep">
     <h2>Your game, à la carte <span id="lobbyRulesN" style="color:var(--accent);text-transform:none;letter-spacing:0"></span></h2>
-    <div style="font-size:13.5px">Chess à la Carte is chess played with cards, and also a game you compose à la carte: each rule is an option, each combination of options is a variant. Click on the logo to change the rules of your next game.</div>
+    <div style="font-size:13.5px">Chess à la Carte is chess played with cards, and also a game you compose à la carte: each rule is an option, each combination of options is a variant. Pick a part of the logo, or a name under it, to see what that rule does and choose among its options.</div>
     <div class="carte">
-      <div id="logoBox"><div id="logoCfg"></div><div id="logoCap" role="status"></div><div id="logoChips"></div></div>
-      <div id="lobbyRulesBox"><div id="lobbyRulesNote"></div><ul id="lobbyRulesList"></ul></div>
+      <div id="logoBox"><div id="logoCfg"></div><div id="logoChips"></div></div>
+      <div id="optCard"><h3 id="optT"></h3><div id="optWhy"></div><div id="optChoices" role="group"></div><div id="optNow" role="status"></div><button class="b" id="carteReset" hidden>Back to the default rules</button></div>
     </div>
+    <div id="lobbyRulesBox"><div id="lobbyRulesNote"></div><ul id="lobbyRulesList"></ul></div>
     <div id="lobbyRules"></div>
   </div>
   </div>
@@ -2453,8 +2462,18 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Play against the computer": "Jouer contre l'ordinateur",
     "Starts a game against the computer with the rules chosen here; nothing is published": "Lance une partie contre l'ordinateur avec les règles choisies ici ; rien n'est publié",
     "Your game, à la carte": "Votre partie, à la carte",
-    "Chess à la Carte is chess played with cards, and also a game you compose à la carte: each rule is an option, each combination of options is a variant. Click on the logo to change the rules of your next game.": "Chess à la Carte, ce sont les échecs joués avec des cartes, et aussi un jeu que l'on compose à la carte : chaque règle est une option, chaque combinaison d'options est une variante. Cliquez sur le logo pour changer les règles de votre prochaine partie.",
-    "Each part of the logo is a rule: the two round badges, the cards behind, the six squares, the piece.": "Chaque partie du logo est une règle : les deux pastilles rondes, les cartes derrière, les six cases, la pièce.",
+    "Chess à la Carte is chess played with cards, and also a game you compose à la carte: each rule is an option, each combination of options is a variant. Pick a part of the logo, or a name under it, to see what that rule does and choose among its options.": "Chess à la Carte, ce sont les échecs joués avec des cartes, et aussi un jeu que l'on compose à la carte : chaque règle est une option, chaque combinaison d'options est une variante. Choisissez une partie du logo, ou un nom en dessous, pour voir ce que fait cette règle et choisir parmi ses options.",
+    "default": "par défaut",
+    "changed": "modifié",
+    "The more moves a single card can give, the more brutal the game. With a 4, the very first card can already win by force; with only 1s, it is almost ordinary chess.": "Plus une carte peut donner de coups, plus le jeu est brutal. Avec un 4, la toute première carte peut déjà gagner de force ; avec seulement des 1, ce sont presque les échecs ordinaires.",
+    "The cards of the deck besides the numbers. The full set adds 0 (no move), Wild (you choose what it is) and Wild +4 (four pieces back). The weighted deck calms the game down: mostly 1s.": "Les cartes du paquet en plus des nombres. Le jeu complet ajoute 0 (aucun coup), Joker (vous choisissez ce qu'il devient) et Joker +4 (quatre pièces de retour). Le paquet pondéré calme le jeu : surtout des 1.",
+    "Luck or choice. With the pile you play the card you draw. With a hand you choose which card to play; the matching rule limits that choice to the colour or the symbol of the last card played.": "Hasard ou choix. Avec la pioche, vous jouez la carte tirée. Avec une main, vous choisissez la carte à jouer ; la règle de correspondance limite ce choix à la couleur ou au symbole de la dernière carte jouée.",
+    "Checkmate, as in chess; or the wilder reading where kings can be captured: there is no check any more, and a series of moves can simply take the king.": "L'échec et mat, comme aux échecs ; ou la lecture plus sauvage où les rois peuvent être capturés : il n'y a plus d'échec, et une série de coups peut tout simplement prendre le roi.",
+    "A way out of the cards: instead of a card, one ordinary chess move. A safety net against bad draws, and a real choice each turn.": "Une échappatoire aux cartes : au lieu d'une carte, un coup d'échecs ordinaire. Un filet de sécurité contre les mauvais tirages, et un vrai choix à chaque tour.",
+    "Is checkmate final? With the last chance, the checkmated player still gets a card: 2 moves or more, or a +2, may save the king.": "Le mat est-il définitif ? Avec la dernière chance, le joueur maté reçoit encore une carte : 2 coups ou plus, ou un +2, peuvent sauver le roi.",
+    "What a check does to a series of moves: end it, be allowed only on the last move, or change nothing. It decides how easily several moves in a row lead to mate.": "Ce qu'un échec fait à une série de coups : y mettre fin, n'être permis qu'au dernier coup, ou ne rien changer. Cela décide de la facilité avec laquelle plusieurs coups à la suite mènent au mat.",
+    "In check, a Skip or a +2 with nothing to put back cannot save the king. Either the card is void and you draw again, or you lose at once: a \"card mate\".": "En échec, un Passe ou un +2 sans rien à remettre ne peut pas sauver le roi. Soit la carte est sans effet et vous repiochez, soit vous perdez aussitôt : un « mat à la carte ».",
+    "Must all the moves of a card be played? Being forced to go on can spoil a good position; being free to stop makes big numbers safer.": "Faut-il jouer tous les coups d'une carte ? Être forcé de continuer peut gâcher une bonne position ; pouvoir s'arrêter rend les grands nombres plus sûrs.",
     "· the default rules": "· les règles par défaut",
     "Back to the board": "Retour à l'échiquier",
     "Go to the board": "Aller à l'échiquier",
@@ -2635,7 +2654,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   function setLang(l) {
     lang = l; try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* not kept */ }
-    applyStatic(); $('pending').textContent = ''; $('copyMsg').textContent = ''; showCustom(); renderSaved(); renderTour(); if (G) render(); else renderLive();
+    applyStatic(); $('pending').textContent = ''; $('copyMsg').textContent = ''; showCustom(); renderSaved(); renderTour(); if (G) render(); else renderLive(); renderLobby();
   }
   applyStatic();
 
@@ -3501,16 +3520,25 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       + '<g class="piece" data-o="win"><title></title><path class="crown" d="M32 10.500v6M29.300 13h5.400"/><circle cx="32" cy="24" r="6.2"/><path d="M26.5 30h11l-2.2 2.6c.6 4.6 2.2 7.6 4.2 10.4h-15c2-2.8 3.600-5.800 4.200-10.400z"/><rect x="22.500" y="43" width="19" height="5.400" rx="2"/></g>'
       + '<g class="badge" data-o="max"><title></title><circle cx="13.5" cy="6.500" r="5.600"/><text x="13.5" y="8.800"></text></g>'
       + '<g class="badge" data-o="src"><title></title><circle cx="50.5" cy="6.500" r="5.600"/><text x="50.5" y="8.800"></text></g></g></svg>';
-    $('logoCfg').onclick = e => { const t = e.target.closest && e.target.closest('[data-o]'); if (t) logoCycle(t.getAttribute('data-o')); };
-    for (const id of LOGO_IDS) { const b = document.createElement('button'); b.dataset.o = id; b.onclick = () => logoCycle(id); $('logoChips').appendChild(b); }
+    $('logoCfg').onclick = e => { const t = e.target.closest && e.target.closest('[data-o]'); if (t) logoPick(t.getAttribute('data-o')); };
+    for (const id of LOGO_IDS) { const b = document.createElement('button'); b.dataset.o = id; b.onclick = () => logoPick(id); $('logoChips').appendChild(b); }
+    $('carteReset').onclick = () => $('reset').click();
   }
+  // what each rule is for, in one or two sentences (shown with its choices)
+  const LOGO_WHY = {
+    max: 'The more moves a single card can give, the more brutal the game. With a 4, the very first card can already win by force; with only 1s, it is almost ordinary chess.',
+    deckSel: 'The cards of the deck besides the numbers. The full set adds 0 (no move), Wild (you choose what it is) and Wild +4 (four pieces back). The weighted deck calms the game down: mostly 1s.',
+    src: 'Luck or choice. With the pile you play the card you draw. With a hand you choose which card to play; the matching rule limits that choice to the colour or the symbol of the last card played.',
+    win: 'Checkmate, as in chess; or the wilder reading where kings can be captured: there is no check any more, and a series of moves can simply take the king.',
+    free: 'A way out of the cards: instead of a card, one ordinary chess move. A safety net against bad draws, and a real choice each turn.',
+    esc: 'Is checkmate final? With the last chance, the checkmated player still gets a card: 2 moves or more, or a +2, may save the king.',
+    chk: 'What a check does to a series of moves: end it, be allowed only on the last move, or change nothing. It decides how easily several moves in a row lead to mate.',
+    eva: 'In check, a Skip or a +2 with nothing to put back cannot save the king. Either the card is void and you draw again, or you lose at once: a "card mate".',
+    all: 'Must all the moves of a card be played? Being forced to go on can spoil a good position; being free to stop makes big numbers safer.' };
+  let logoSel = 'max';
+  function logoPick(id) { logoSel = id; logoSync(); track('logo_rule', { rule: id }); } // a part of the logo (or its name): its explanation and its choices are shown
+  function logoSet(id, i) { $(id).selectedIndex = i; $(id).dispatchEvent(new Event('change')); } // as if chosen in the form: its own handler does the rest
   const logoLabel = id => document.querySelector('label[for=' + id + ']').textContent, logoValue = id => $(id).options[$(id).selectedIndex].textContent;
-  function logoCycle(id) {
-    const sel = $(id); sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
-    sel.dispatchEvent(new Event('change')); // the form's own handler does the rest
-    const cap = $('logoCap'), b = document.createElement('b'); cap.textContent = ''; b.textContent = logoLabel(id); cap.append(b, ' → ' + logoValue(id)); cap.dataset.set = '1';
-    track('logo_rule', { rule: id });
-  }
   function logoSync() {
     const svg = $('logoCfg').firstChild; if (!svg) return;
     const rank = id => { const o = Array.from($(id).options), others = o.map((x, i) => i).filter(i => !(o[i].defaultSelected || (i === 0 && !o.some(x => x.defaultSelected)))); return isDefault(id) ? -1 : others.indexOf($(id).selectedIndex); };
@@ -3520,8 +3548,20 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     const bs = svg.querySelector('.badge[data-o=src]'), src = $('src').value; bs.lastChild.textContent = src === 'pile' ? '1' : '7'; bs.classList.toggle('on', src === 'refill' || src === 'uno'); bs.classList.toggle('gold', src === 'unowin');
     svg.firstChild.setAttribute('class', 's-' + src);
     for (const el of svg.querySelectorAll('[data-o]')) el.firstChild.textContent = logoLabel(el.getAttribute('data-o')) + ': ' + logoValue(el.getAttribute('data-o'));
-    for (const b of $('logoChips').children) { const id = b.dataset.o; b.textContent = (id === 'max' ? $('max').value : id === 'src' ? (src === 'pile' ? '1' : '7') : LOGO_SYM[id]) + ' ' + logoLabel(id); b.title = logoValue(id); b.classList.toggle('on', !isDefault(id)); }
-    if (!$('logoCap').dataset.set) $('logoCap').textContent = tr('Each part of the logo is a rule: the two round badges, the cards behind, the six squares, the piece.');
+    for (const el of svg.querySelectorAll('[data-o]')) el.classList.toggle('sel', el.getAttribute('data-o') === logoSel);
+    for (const b of $('logoChips').children) { const id = b.dataset.o; b.textContent = (id === 'max' ? $('max').value : id === 'src' ? (src === 'pile' ? '1' : '7') : LOGO_SYM[id]) + ' ' + logoLabel(id); b.title = logoValue(id); b.classList.toggle('on', !isDefault(id)); b.setAttribute('aria-pressed', String(id === logoSel)); }
+    // the selected rule: what it is for, and every choice in full
+    const sel = $(logoSel), nums = logoSel === 'max', box = $('optChoices'), dflt = o => o.defaultSelected || (o.index === 0 && !Array.from(sel.options).some(x => x.defaultSelected));
+    $('optT').textContent = logoLabel(logoSel); const tag = document.createElement('small'); tag.textContent = isDefault(logoSel) ? '' : tr('changed'); $('optT').appendChild(tag);
+    $('optWhy').textContent = tr(LOGO_WHY[logoSel]);
+    box.innerHTML = ''; box.className = nums ? 'nums' : ''; box.setAttribute('aria-label', logoLabel(logoSel));
+    for (const o of sel.options) {
+      const b = document.createElement('button'); b.textContent = nums ? o.value : o.textContent; b.title = o.textContent; b.setAttribute('aria-pressed', String(o.selected)); b.onclick = () => logoSet(logoSel, o.index);
+      if (!nums && dflt(o)) { const d = document.createElement('small'); d.textContent = tr('default'); b.appendChild(d); }
+      box.appendChild(b);
+    }
+    $('optNow').textContent = nums ? logoValue('max') + (tame ? ' · ' + $('deckSel').options[$('deckSel').selectedIndex].textContent : '') : '';
+    $('carteReset').hidden = !RULE_IDS.some(id => !isDefault(id));
   }
   function lobbyForm() { if (!LOBBY.view) return; if (!$('logoCfg').firstChild) logoBuild(); logoSync(); renderRules(true); } // the lobby's picture and text of the rules follow the form
   // ---------- game files: download the current game, load one back ----------

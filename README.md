@@ -60,13 +60,16 @@ in three columns: those waiting for an opponent (Join), those being played (Watc
 finished (Open). "Play with anyone" creates a live game and lists it; the first person who clicks Join
 plays it. Games created with "Create a game" (a friend's code) are never listed.
 
-- **Rules, à la carte**: in the lobby the logo is a control panel. Each of its parts stands for one
-  field of the rules form and a click moves that field to its next choice: the left badge is the
+- **Rules, à la carte**: in the lobby the logo is the map of the rules. Each of its parts stands for
+  one field of the rules form; a click on it (or on its name under the logo) changes nothing but opens
+  that rule's card: one or two sentences on what the rule is for, and all its choices as buttons, the
+  current one highlighted and the default one marked (for the highest number card: 1 to 9). The logo
+  shows the state: the left badge is the
   highest number card, the right badge and the cards behind are the pile or the hand, the piece is the
   way to win (it turns into a red king when kings can be captured), and the six squares are the other
   cards, playing without a card, the last chance when checkmated, checks in a series, Skip / +2 when in
-  check and the length of a series (green or amber when not the default). Chips under the logo do the
-  same for keyboards and small screens. Next to it, the text of the rules is rewritten at each click,
+  check and the length of a series (green or amber when not the default). Under the card, the text of
+  the rules is rewritten at each choice,
   with what differs from the original game in green. "Configure the rules" (the same form as in the
   Game panel, moved from one view to the other) is still there. A listed game shows how many rules
   differ from the defaults, and which.
