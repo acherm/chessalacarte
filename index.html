@@ -128,7 +128,7 @@ main[hidden], #lobbyPage[hidden], #lobbyMine[hidden] { display: none; }
 .lobbyTop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .lobbyTop h2 { margin: 0; } #lobbyMsg { flex: 1; min-width: 10em; color: var(--muted); font-size: 13px; }
 #lobbyDot { width: 10px; height: 10px; border-radius: 50%; background: #d9a400; flex: none; } #lobbyDot.ok { background: var(--accent); } #lobbyDot.bad { background: var(--danger); }
 #lobbyMine { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, transparent); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } #lobbyMineT { flex: 1; min-width: 12em; font-weight: 600; }
-#lobbyRules { margin-top: 10px; } #lobbyPage label[for=p0], #lobbyPage #p0, #lobbyPage label[for=speed], #lobbyPage #speed, #lobbyPage #giri { display: none; }
+#lobbyRules { margin-top: 10px; } #lobbyPage label[for=p0], #lobbyPage #p0, #lobbyPage label[for=speed], #lobbyPage #speed { display: none; }
 /* the rules, à la carte: the logo is the control panel */
 .carte { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-top: 8px; } #logoBox { flex: 0 1 230px; min-width: 190px; margin: 0 auto; } #lobbyRulesBox { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; }
 #optCard { flex: 1 1 280px; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
@@ -362,8 +362,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 <g fill="#1c1a17" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"><circle cx="32" cy="24" r="6.2"/><path d="M26.5 30h11l-2.2 2.6c.6 4.6 2.2 7.6 4.2 10.4h-15c2-2.8 3.600-5.800 4.200-10.400z"/><rect x="22.500" y="43" width="19" height="5.400" rx="2"/></g>
 </g></g></g></svg><span>Chess à la Carte</span></a></h1><button id="lobbyBtn" aria-pressed="false" title="Play with anyone or against the computer, compose the rules, watch live games, browse played games">Lobby<span id="lobbyN"></span></button><details id="disc"><summary>Discover</summary><div id="discMenu">
 <button id="tourBtn" title="A guided tour: each rule variant explained and shown on the board">Tour of the variants</button>
-<button id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">▶ Watch the film</button>
-<button id="filmRulesBtn" title="An example game played by the computer with the rules chosen in the settings, shown as an animation">▶ Film with these rules</button>
+<button id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">▶ Animated explanation</button>
+<button id="giri" title="After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected in the settings">Try Giri's line</button>
 <button id="demo" title="Replays the game shown in the video (which uses number cards up to 4)">Replay the video game</button>
 <a id="video" href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener">Watch the video ↗</a>
 </div></details><span id="langs" role="group" aria-label="Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></span><span>classical chess, one card per turn: numbers let you play several moves in a row, Reverse swaps sides, +2 brings captured pieces back, plus many other surprises and rules you can configure… à la carte</span></header>
@@ -470,7 +470,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <div class="btns">
           <button class="b" id="reset">Back to the default rules</button>
           <button class="b" id="copyRules" title="A link that opens this page with the rules chosen here">Copy a link to these rules</button>
-          <button class="b" id="giri" title="After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected here">Try Giri's line</button>
+          <button class="b" id="filmRulesBtn" title="An example game played by the computer with the rules chosen here, shown as an animation">▶ Animated explanation of these rules</button>
         </div>
       </details>
     </details>
@@ -507,7 +507,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
   </section>
 </main>
-<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-04 12:38 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
+<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-04 14:24 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/* Chess à la Carte engine — implements RULES.md. Works in Node (module.exports) and in the browser (window.ChessALaCarte). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -1770,8 +1770,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     }
     function labels() {
       const b = c => dlg.querySelector('.' + c), set = (c, text, label) => { const x = b(c); if (text !== null) x.textContent = text; x.setAttribute('aria-label', label); x.title = label; };
-      dlg.querySelector('.ft').textContent = tr('The film') + ' — ' + tr(film.t);
-      set('fclose', '✕ ' + tr('Close'), tr('Close the film')); set('fwho', null, tr('Change the player facing you'));
+      dlg.querySelector('.ft').textContent = tr('Animated explanation') + ' — ' + tr(film.t);
+      set('fclose', '✕ ' + tr('Close'), tr('Close the animated explanation')); set('fwho', null, tr('Change the player facing you'));
       set('fprev', null, tr('Previous scene')); set('fnext', null, tr('Next scene'));
       set('fpp', paused ? '▶' : '⏸', tr(paused ? 'Play' : 'Pause'));
       set('fspeed', speed + '×', tr('Speed'));
@@ -2330,10 +2330,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "A link that opens this page with the rules chosen here": "Un lien qui ouvre cette page avec les règles choisies ici",
     "Source code on GitHub ↗": "Code source sur GitHub ↗",
     "Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.": "Projet indépendant d'amateur, sans lien avec Mattel ni approuvé par Mattel. UNO est une marque de Mattel.",
-    "▶ Watch the film": "▶ Voir le film",
+    "▶ Animated explanation": "▶ Explication animée",
+    "After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected in the settings": "Après 3 : e4 Fc4 Dh5, les Noirs tirent 4 et tentent e6 Df6 Dxf2 Dxe1, avec les règles choisies dans les réglages",
+    "An example game played by the computer with the rules chosen here, shown as an animation": "Un exemple de partie jouée par l'ordinateur avec les règles choisies ici, montré en animation",
     "An animation of the game shown in the video: the same cards, the same moves": "Une animation de la partie montrée dans la vidéo : les mêmes cartes, les mêmes coups",
-    "The film": "Le film",
-    "Close the film": "Fermer le film",
+    "Animated explanation": "Explication animée",
+    "Close the animated explanation": "Fermer l'explication animée",
     "Previous scene": "Scène précédente",
     "Next scene": "Scène suivante",
     "Scene {0}": "Scène {0}",
@@ -2343,7 +2345,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Play a game": "Jouer une partie",
     "Watch again": "Revoir",
     "To be continued…": "À suivre…",
-    "▶ Film with these rules": "▶ Film avec ces règles",
+    "▶ Animated explanation of these rules": "▶ Explication animée de ces règles",
     "Change the player facing you": "Changer la joueuse en face",
     "An example game played by the computer with the rules chosen below, shown as an animation": "Un exemple de partie jouée par l'ordinateur avec les règles choisies ci-dessous, sous forme d'animation",
     "An example game": "Un exemple de partie",
@@ -2653,7 +2655,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const STATIC = [];
   (function () {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
-    while ((n = w.nextNode())) { const k = n.nodeValue.trim(); if (k && /[A-Za-z]{2}/.test(k) && !n.parentNode.closest('script,style,h1,#langs')) STATIC.push({ node: n, src: n.nodeValue, key: k }); }
+    while ((n = w.nextNode())) { const k = n.nodeValue.trim(); if (k && /[A-Za-z]{2}/.test(k) && !n.parentNode.closest('script,style,h1,#langs,#ver')) STATIC.push({ node: n, src: n.nodeValue, key: k }); }
     for (const el of document.body.querySelectorAll('[title],[placeholder],[aria-label]')) for (const at of ['title', 'placeholder', 'aria-label']) if (el.hasAttribute(at)) STATIC.push({ el, at, key: el.getAttribute(at) });
   })();
   function applyStatic() {
@@ -3458,7 +3460,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   $('liveHost').onclick = () => liveHost();
   $('lobbyBtn').onclick = () => lobbyView(!LOBBY.view);
   $('lobbyAiGo').onclick = () => { if (lobbyBusy()) return; if (live) liveStop(); $('p0').value = 'human'; $('p1').value = $('lobbyAi').value; track('lobby_ai', { level: $('lobbyAi').value }); lobbyView(false); start(); }; // a game on this page only
-  // "Discover" in the header: the tour, the films, the video. Each of them needs the board.
+  // "Discover" in the header: the tour, the animated explanation, Giri's line, the video. Each of them needs the board.
   $('discMenu').addEventListener('click', () => { $('disc').open = false; if (LOBBY.view) lobbyView(false); }, true);
   document.addEventListener('click', e => { if ($('disc').open && !$('disc').contains(e.target)) $('disc').open = false; });
   $('lobbyBack').onclick = $('lobbyBoard').onclick = () => lobbyView(false);
@@ -3734,7 +3736,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (f.size > 2e6) { $('pending').textContent = tr('This file cannot be read: {0}', tr('the file is too large')); return; }
     const r = new FileReader(); r.onload = () => loadGameText(String(r.result), f.name); r.onerror = () => { $('pending').textContent = tr('This file cannot be read: {0}', f.name); }; r.readAsText(f);
   };
-  $('filmRulesBtn').onclick = () => { track('film_rules'); FILM.open(filmOfRules(), { onPlay: () => start() }); };
+  $('filmRulesBtn').onclick = () => { track('film_rules'); FILM.open(filmOfRules(), { onPlay: () => { if (LOBBY.view) lobbyView(false); start(); } }); };
   $('video').onclick = () => track('video_link');
   $('giri').onclick = () => start(GIRI);
   window.__chessalacarte = { get game() { return G; }, get now() { return NOW(); }, get rev() { return REV ? REV.n : null; }, revGo, loadGameText, film: FILM, filmOfRules, act, setLang, missing, get lang() { return lang; }, lobby: LOBBY, net: NET }; // debugging / test hook

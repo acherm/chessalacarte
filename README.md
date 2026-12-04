@@ -24,7 +24,7 @@ to compare a rule with the card game it was borrowed from.
 | `chessalacarte.uvl` | Feature model of the variation points (implemented or only identified). Not yet checked with a UVL parser. |
 | `lean/` | Lean 4 formalization (see `lean/README.md` or the section below). |
 | `src/engine.js`, `src/ai.js`, `src/ui.html`, `build.js` | Sources; `node build.js` regenerates `chessalacarte.html`. |
-| `src/film.js`, `src/film.css` | "Watch the film" (`chessalacarte.html#film`): the video's game as an animation in plain HTML/CSS/JS. One scene, seen from one side of the table: the far player faces the viewer behind the board, draws cards, shows them and moves the pieces by hand; of the near player only the hands are seen, coming from the bottom of the picture. The script is run by the engine, so the film shows only what the rules accept. "Film with these rules" shows, with the same animation, an example game for whatever rules are selected (hands of cards, matching rule and Wild cards included): the computer plays a dozen short games against itself and the liveliest one is kept. |
+| `src/film.js`, `src/film.css` | "Animated explanation" in the Discover menu (`chessalacarte.html#film`; the files keep the name "film"): the video's game as an animation in plain HTML/CSS/JS. One scene, seen from one side of the table: the far player faces the viewer behind the board, draws cards, shows them and moves the pieces by hand; of the near player only the hands are seen, coming from the bottom of the picture. The script is run by the engine, so the film shows only what the rules accept. "Animated explanation of these rules" (in the advanced options) shows, with the same animation, an example game for whatever rules are selected (hands of cards, matching rule and Wild cards included): the computer plays a dozen short games against itself and the liveliest one is kept. |
 | `test/test.js` | `node test/test.js`: perft checks of the move generator, the video game, Giri's line under each variant, cards drawn while in check. |
 | `sim/` | `node sim/analysis.js` (exhaustive first-turn facts), `sh sim/all.sh 400` (AI-vs-AI campaign → `results.json`, `results.md`; about one hour on 16 cores). |
 
@@ -86,7 +86,7 @@ plays it. Games created with "Create a game" (a friend's code) are never listed.
   differ from the defaults, and which.
 - **Against the computer**: "Play against the computer" in the lobby starts a game on this page only,
   with the level and the rules chosen there. Nothing is published.
-- **Elsewhere in the page**: the tour of the variants, the films, the replay of the video game and the
+- **Elsewhere in the page**: the tour of the variants, the animated explanation of the video's game (it was called "the film"), Giri's line, the replay of the video game and the
   link to the video are in the "Discover" menu of the header (they were in the Game panel); the
   opponent "Anyone, online (lobby)" of the Game panel leads to the lobby.
 - **Status**: a dot and a line say how many relays are reached; a card says where this page stands

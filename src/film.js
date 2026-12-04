@@ -276,8 +276,8 @@
     }
     function labels() {
       const b = c => dlg.querySelector('.' + c), set = (c, text, label) => { const x = b(c); if (text !== null) x.textContent = text; x.setAttribute('aria-label', label); x.title = label; };
-      dlg.querySelector('.ft').textContent = tr('The film') + ' — ' + tr(film.t);
-      set('fclose', '✕ ' + tr('Close'), tr('Close the film')); set('fwho', null, tr('Change the player facing you'));
+      dlg.querySelector('.ft').textContent = tr('Animated explanation') + ' — ' + tr(film.t);
+      set('fclose', '✕ ' + tr('Close'), tr('Close the animated explanation')); set('fwho', null, tr('Change the player facing you'));
       set('fprev', null, tr('Previous scene')); set('fnext', null, tr('Next scene'));
       set('fpp', paused ? '▶' : '⏸', tr(paused ? 'Play' : 'Pause'));
       set('fspeed', speed + '×', tr('Speed'));
