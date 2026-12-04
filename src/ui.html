@@ -1148,7 +1148,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     try {
       if (!own && !window.NostrTools.verifyEvent(ev)) return;
       const topic = (ev.tags.find(x => Array.isArray(x) && x[0] === 't') || [])[1], c = JSON.parse(ev.content);
-      if (ev.kind === GAME_KIND) { if (!own && c && c.v === 1 && topic === RELAY.topic && Math.abs(nowS() - ev.created_at) < 90) relayEvent(ev.pubkey, (ev.tags.find(x => Array.isArray(x) && x[0] === 'p') || [])[1], c.m); return; }
+      if (ev.kind === GAME_KIND) { if (!own && c && c.v === 1 && topic === RELAY.topic && Math.abs(nowS() - ev.created_at) < 90) relayEvent(ev.pubkey, c.to, c.m); return; }
       if (!c || c.v !== 1) return;
       if (topic === LOBBY_TAG) {
         const old = LOBBY.ads.get(ev.pubkey);
@@ -1168,7 +1168,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   // ---------- a live game through the relays, when the two browsers cannot reach each other directly ----------
   // Same messages as on the direct connection (init, act, sync…), each one in a short-lived event (kind 21078, not stored by relays)
-  // on the topic chessalacarte-g-<code>, addressed to the other browser's key. A relayed connection has the few methods of a PeerJS
+  // on the topic chessalacarte-g-<code>, with the other browser's key as addressee (in the content: relays refuse a "p" tag that is not a key). A relayed connection has the few methods of a PeerJS
   // connection that the rest of the page uses, so nothing else changes. Events may be lost: every 5 s each side says how many actions
   // it has, and a difference that lasts makes the host send the whole game again.
   const GAME_KIND = 21078, RELAY = { topic: '', conns: new Map(), join: null, timer: null, n: 0 };
@@ -1188,7 +1188,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   function relaySend(to, m) {
     if (!LOBBY.key || !RELAY.topic) return;
-    const ev = window.NostrTools.finalizeEvent({ kind: GAME_KIND, created_at: nowS(), tags: [['t', RELAY.topic], ['p', to]], content: JSON.stringify({ v: 1, i: ++RELAY.n, m }) }, LOBBY.key), msg = JSON.stringify(['EVENT', ev]);
+    const ev = window.NostrTools.finalizeEvent({ kind: GAME_KIND, created_at: nowS(), tags: [['t', RELAY.topic]], content: JSON.stringify({ v: 1, i: ++RELAY.n, to, m }) }, LOBBY.key), msg = JSON.stringify(['EVENT', ev]);
     LOBBY.seen.add(ev.id);
     for (const r of LOBBY.socks) if (r.up) { try { r.ws.send(msg); } catch (e) { /* its close handler reconnects */ } }
   }
