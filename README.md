@@ -46,10 +46,20 @@ moves are made.
 
 ## Lobby: play with anyone, watch games, played games (no server of ours)
 
-"Lobby" in the Game panel (or `chessalacarte.html#lobby`) lists the public games: those waiting for an
-opponent (Join), those being played (Watch) and those that are finished (Open). "Play with anyone"
-creates a live game with the rules of the form and lists it; the first person who clicks Join plays it.
-Games created with "Create a game" (a friend's code) are never listed.
+The lobby is a view of its own, shown instead of the board: the "Lobby" button of the header, "Play
+online: lobby" in the Game panel, or the address `chessalacarte.html#lobby`. It lists the public games
+in three columns: those waiting for an opponent (Join), those being played (Watch) and those that are
+finished (Open). "Play with anyone" creates a live game and lists it; the first person who clicks Join
+plays it. Games created with "Create a game" (a friend's code) are never listed.
+
+- **Rules**: "Configure the rules" is in the lobby too (the same form as in the Game panel, moved from
+  one view to the other, without the fields that only matter against the computer). A listed game
+  shows how many rules differ from the defaults, and which.
+- **Status**: a dot and a line say how many relays are reached; a card says where this page stands
+  (listed and waiting, with Cancel; connecting; in a live game; refused). The board comes back by
+  itself when a game starts, when one is watched or when a played game is opened. Once the lobby has
+  been visited, the page stays in touch with the relays and the header button shows how many games
+  can be joined; before that, the page contacts no relay.
 
 - **How**: the lists are kept on public [Nostr](https://github.com/nostr-protocol/nips) relays: free
   WebSocket servers that store small signed messages and send them to whoever subscribes to a topic.

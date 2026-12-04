@@ -34,7 +34,9 @@ button, select, summary, .sq { touch-action: manipulation; }
 header { max-width: 1280px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 header > span { color: var(--muted); font-size: 13px; }
 footer { max-width: 1280px; margin: 0 auto; padding: 6px 16px 22px; display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
-header #langs { order: 3; margin-left: auto; display: flex; gap: 4px; }
+header #langs { order: 3; display: flex; gap: 4px; }
+#lobbyBtn { order: 2; margin-left: auto; font: inherit; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; white-space: nowrap; }
+#lobbyBtn[aria-pressed="true"] { background: var(--accent); color: #fff; }
 #langs button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
 #langs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
@@ -116,8 +118,16 @@ button.card.small:not(:disabled) { box-shadow: 0 0 0 2px var(--accent), 0 2px 6p
 .pip.done { background: var(--accent); }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .btns[hidden] { display: none; }
-.lobbyH { font-size: 13px; font-weight: 600; margin-top: 10px; } .lobbyL { font-size: 13.5px; }
-.lobbyL > div { display: flex; gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px dotted var(--line); } .lobbyL > div > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .lobbyL > .none { color: var(--muted); border: 0; }
+main[hidden], #lobbyPage[hidden], #lobbyMine[hidden] { display: none; }
+/* ---- the lobby: a view of its own, shown instead of the board ---- */
+#lobbyPage { max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.lobbyTop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .lobbyTop h2 { margin: 0; } #lobbyMsg { flex: 1; min-width: 10em; color: var(--muted); font-size: 13px; }
+#lobbyDot { width: 10px; height: 10px; border-radius: 50%; background: #d9a400; flex: none; } #lobbyDot.ok { background: var(--accent); } #lobbyDot.bad { background: var(--danger); }
+#lobbyMine { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, transparent); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } #lobbyMineT { flex: 1; min-width: 12em; font-weight: 600; }
+#lobbyRules { margin-top: 10px; } #lobbyPage label[for=p0], #lobbyPage #p0, #lobbyPage label[for=speed], #lobbyPage #speed, #lobbyPage #giri { display: none; }
+.lobbyCols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.lobbyL { font-size: 13.5px; max-height: 460px; overflow: auto; } .lobbyL small { display: block; color: var(--muted); }
+.lobbyL > div { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px dotted var(--line); } .lobbyL > div > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .lobbyL > .none { color: var(--muted); border: 0; }
 button.b { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
 button.b.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button.b:disabled { opacity: .45; cursor: default; }
@@ -142,6 +152,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   /* phone / narrow: one column — cards first, then the board, then log and settings */
   main { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; }
   .right, .left { display: contents; }
+  #lobbyPage { padding: 10px; gap: 10px; } .lobbyCols { grid-template-columns: minmax(0, 1fr); gap: 10px; } .lobbyL { max-height: none; }
   #tour { order: 0; } #play { order: 1; } #boardsec { order: 2; } #logp { order: 3; } #gamep { order: 4; }
   header { padding: 8px 12px 0; align-items: center; } header > span:not(#langs) { display: none; }
   h1 { font-size: 18px; } #home .logo { width: 26px; height: 26px; }
@@ -167,7 +178,24 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 <style>/*__FILMCSS__*/</style>
 </head>
 <body>
-<header><h1><a id="home" href="./" title="Back to the home page"><!--__LOGO__--><span>Chess à la Carte</span></a></h1><span id="langs" role="group" aria-label="Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></span><span>classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back</span></header>
+<header><h1><a id="home" href="./" title="Back to the home page"><!--__LOGO__--><span>Chess à la Carte</span></a></h1><button id="lobbyBtn" aria-pressed="false" title="Play with anyone, watch live games, browse played games">Lobby<span id="lobbyN"></span></button><span id="langs" role="group" aria-label="Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></span><span>classical chess, one card per turn — numbers give moves in a row, Reverse swaps sides, +2 brings captured pieces back</span></header>
+<section id="lobbyPage" hidden>
+  <div class="panel">
+    <div class="lobbyTop"><h2>Lobby</h2><span id="lobbyDot"></span><span id="lobbyMsg" role="status"></span><button class="b" id="lobbyBack">Back to the board</button></div>
+    <div class="btns" style="align-items:center">
+      <input id="lobbyName" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Your name in the lobby" placeholder="Your name" style="width:11em;font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+      <button class="b primary" id="lobbyHost" title="Creates a live game with the rules chosen here and lists it in the lobby until someone joins">Play with anyone</button>
+    </div>
+    <div id="lobbyMine" hidden><span id="lobbyMineT" role="status"></span><button class="b" id="lobbyBoard">Go to the board</button><button class="b" id="lobbyCancel">Cancel</button></div>
+    <div id="lobbyRules"></div>
+    <div style="color:var(--muted);font-size:12.5px;margin-top:8px">The lobby is public: the name you type, the code of your game and, once it is over, the game itself are published on public Nostr relays, where anyone can read them. Games created with "Create a game" are never listed. Playing with a stranger connects your two browsers directly, as with a friend.</div>
+  </div>
+  <div class="lobbyCols">
+    <div class="panel"><h2>Waiting for an opponent <span id="lobbyNs"></span></h2><div id="lobbySeeks" class="lobbyL"></div></div>
+    <div class="panel"><h2>Being played <span id="lobbyNl"></span></h2><div id="lobbyLive" class="lobbyL"></div></div>
+    <div class="panel"><h2>Played games <span id="lobbyNd"></span></h2><div id="lobbyDone" class="lobbyL"></div></div>
+  </div>
+</section>
 <main>
   <section class="left">
   <div id="boardsec">
@@ -182,6 +210,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       </div>
       <div class="btns">
         <button class="b primary" id="new">New game</button>
+        <button class="b" id="lobbyOpen" title="Play with anyone, watch live games, browse played games">Play online: lobby</button>
         <button class="b" id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">▶ Watch the film</button>
       </div>
       <details id="more"><summary>More: tour of the variants, examples, video</summary>
@@ -207,17 +236,6 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         </div>
         <div style="color:var(--muted);font-size:12.5px;margin-top:6px">Live play connects the two browsers directly (WebRTC). A public PeerJS server is used only to put you in touch, and a public relay if your networks require it. Both browsers hold the whole game, including the order of the cards.</div>
       </div>
-      <details id="lobbyBox" style="margin-top:4px"><summary>Lobby: play with anyone, watch games <span id="lobbyN"></span></summary>
-        <div class="btns" style="align-items:center">
-          <input id="lobbyName" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Your name in the lobby" placeholder="Your name" style="width:11em;font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
-          <button class="b primary" id="lobbyHost" title="Creates a live game with the rules chosen here and lists it in the lobby until someone joins">Play with anyone</button>
-        </div>
-        <div id="lobbyMsg" role="status" style="color:var(--muted);font-size:13px;margin-top:6px;min-height:18px"></div>
-        <div class="lobbyH">Waiting for an opponent</div><div id="lobbySeeks" class="lobbyL"></div>
-        <div class="lobbyH">Being played</div><div id="lobbyLive" class="lobbyL"></div>
-        <div class="lobbyH">Played games</div><div id="lobbyDone" class="lobbyL"></div>
-        <div style="color:var(--muted);font-size:12.5px;margin-top:6px">The lobby is public: the name you type, the code of your game and, once it is over, the game itself are published on public Nostr relays, where anyone can read them. Games created with "Create a game" are never listed. Playing with a stranger connects your two browsers directly, as with a friend.</div>
-      </details>
       <details id="savedBox" style="margin-top:4px"><summary>Saved games <span id="savedN"></span></summary>
         <div id="saved" style="font-size:13.5px;margin-top:6px"></div>
         <div class="btns"><button class="b" id="copyAny">Copy a link to the current game</button></div>
@@ -606,7 +624,16 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Connection lost. Join again with the code to continue.": "Connexion perdue. Rejoignez à nouveau avec le code pour continuer.",
     "Play live with a friend: one of you creates a game, the other joins with the code.": "Jouez en direct avec un ami : l'un crée une partie, l'autre la rejoint avec le code.",
     "No saved game yet.": "Aucune partie sauvegardée pour l'instant.",
-    "Lobby: play with anyone, watch games": "Salon : jouer avec n'importe qui, regarder des parties",
+    "Lobby": "Salon",
+    "Play online: lobby": "Jouer en ligne : salon",
+    "Play with anyone, watch live games, browse played games": "Jouer avec n'importe qui, regarder des parties en direct, parcourir les parties jouées",
+    "Back to the board": "Retour à l'échiquier",
+    "Go to the board": "Aller à l'échiquier",
+    "Cancel": "Annuler",
+    "Your game is listed: waiting for an opponent (code {0}). You can stay here or go to the board.": "Votre partie est affichée : en attente d'un adversaire (code {0}). Vous pouvez rester ici ou aller à l'échiquier.",
+    "You are waiting for a friend (code {0}): that game is not listed.": "Vous attendez un ami (code {0}) : cette partie n'est pas affichée.",
+    "You are in a live game: finish or leave it before starting another.": "Vous êtes dans une partie en direct : terminez-la ou quittez-la avant d'en commencer une autre.",
+    "You are connected to a live game (code {0}).": "Vous êtes connecté à une partie en direct (code {0}).",
     "Your name in the lobby": "Votre nom dans le salon",
     "Your name": "Votre nom",
     "Play with anyone": "Jouer avec n'importe qui",
@@ -632,7 +659,6 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Your opponent is disconnected. They can come back with this code:": "Votre adversaire est déconnecté. Il peut revenir avec ce code :",
     "Connected: you are playing live with {0} (code {1}).": "Connecté : vous jouez en direct avec {0} (code {1}).",
     "This game already has two players. You can watch it instead.": "Cette partie a déjà deux joueurs. Vous pouvez la regarder.",
-    "Finish or leave your live game first.": "Terminez ou quittez d'abord votre partie en direct.",
     "{0} turns": "{0} tours",
     "{0} won": "{0} a gagné",
     "human": "humain",
@@ -829,7 +855,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       document.head.appendChild(sc);
     });
   }
-  function setLive(status, info) { NET.status = status; NET.info = info || ''; if (G) { render(); tick(); } else renderLive(); lobbyAnnounce(); }
+  function setLive(status, info) { NET.status = status; NET.info = info || ''; if (status === 'connected' && LOBBY.view) lobbyView(false); /* the game starts: to the board */ if (G) { render(); tick(); } else renderLive(); lobbyAnnounce(); }
   function liveStop() {
     live = false; const p = NET.peer; NET.peer = null; NET.conn = null; NET.code = null; NET.status = 'off'; NET.info = ''; NET.watch = false; NET.watchers = []; NET.public = false; NET.opp = ''; NET.oppId = '';
     if (p) { try { p.destroy(); } catch (e) { /* already gone */ } }
@@ -932,7 +958,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   })();
   const LOBBY_KIND = 30078, LOBBY_TAG = 'chessalacarte-lobby-1', GAMES_TAG = 'chessalacarte-games-1', LOBBY_FRESH = 120, LOBBY_BEAT = 45;
   const LOBBY = { on: false, gen: 0, err: '', slow: false, socks: [], key: null, pub: '', ads: new Map(), done: new Map(), seen: new Set(), sentGames: new Set(),
-    listed: false, adKey: '', adAt: 0, adS: '', lastAt: 0, keep: {}, beat: null, draw: null };
+    view: false, sticky: false, listed: false, adKey: '', adAt: 0, adS: '', lastAt: 0, keep: {}, beat: null, draw: null };
   const nowS = () => Math.floor(Date.now() / 1000);
   const cleanName = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 20);
   const lobbyName = () => { try { return cleanName(localStorage.getItem('chessalacarte.name')); } catch (e) { return cleanName($('lobbyName').value); } };
@@ -943,9 +969,19 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (!/^[a-z0-9]{12}$/.test(pageId)) { pageId = Array.from({ length: 12 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[(Math.random() * 36) | 0]).join(''); try { localStorage.setItem('chessalacarte.id', pageId); } catch (e) { /* kept for this page only */ } }
     return pageId;
   }
-  function lobbyBusy() { // in the middle of a live game: the lobby does not take the player away from it
-    if (!(live && NET.status === 'connected' && !NET.watch && G && !NOW().result)) return false;
-    $('pending').textContent = tr('Finish or leave your live game first.'); return true;
+  const lobbyBusy = () => live && NET.status === 'connected' && !NET.watch && !!G && !NOW().result; // in the middle of a live game: the lobby does not take the player away from it
+  /** The lobby is a view of its own, at the address #lobby: the board is hidden while it is shown, and the browser's Back button leaves it. */
+  function lobbyView(on) {
+    if (on && location.hash !== '#lobby') { location.hash = 'lobby'; return; } // the hashchange handler calls lobbyApply
+    if (!on && location.hash === '#lobby') history.replaceState(null, '', location.pathname + location.search);
+    lobbyApply();
+  }
+  function lobbyApply() {
+    const on = location.hash === '#lobby', was = LOBBY.view; LOBBY.view = on; if (on) LOBBY.sticky = true; // once visited, the page stays in touch with the relays: the header shows how many games are waiting
+    $('lobbyPage').hidden = !on; document.querySelector('main').hidden = on;
+    const adv = $('adv'); if (on) $('lobbyRules').appendChild(adv); else if (adv.parentNode !== $('gamep')) $('gamep').appendChild(adv); // the rules form follows the view: same fields, same choices
+    if (on && !was) window.scrollTo(0, 0);
+    lobbySync();
   }
   function loadNostr() {
     return new Promise((res, rej) => {
@@ -984,7 +1020,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   /** Connects to the relays while the lobby is on screen or a game of this page is listed, and leaves them otherwise. */
   async function lobbySync() {
-    const want = $('lobbyBox').open || (live && NET.public) || LOBBY.listed;
+    const want = LOBBY.view || LOBBY.sticky || (live && NET.public) || LOBBY.listed;
     if (want && !LOBBY.on) {
       LOBBY.on = true; LOBBY.err = ''; LOBBY.slow = false; const gen = ++LOBBY.gen; renderLobby();
       try { await loadNostr(); if (!LOBBY.key) lobbyKey(); } catch (e) { if (gen === LOBBY.gen) { LOBBY.on = false; LOBBY.err = e.message; renderLobby(); } return; }
@@ -1043,7 +1079,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       } else if (topic === GAMES_TAG) {
         const g = E.deserialize(String(c.g)); // throws unless every action is legal
         if (!g.result || LOBBY.done.has(String(g.seed))) return;
-        LOBBY.done.set(String(g.seed), { code: String(c.g), names: [cleanName(c.names && c.names[0]), cleanName(c.names && c.names[1])], at: ev.created_at, winner: g.result.winner, turns: g.turn + 1 });
+        LOBBY.done.set(String(g.seed), { code: String(c.g), names: [cleanName(c.names && c.names[0]), cleanName(c.names && c.names[1])], by: ev.pubkey, at: ev.created_at, winner: g.result.winner, turns: g.turn + 1 });
         if (LOBBY.done.size > 80) { let k = null, t = Infinity; for (const [id, x] of LOBBY.done) if (x.at < t) { t = x.at; k = id; } LOBBY.done.delete(k); }
       } else return;
       lobbyDraw();
@@ -1051,34 +1087,45 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   function lobbyDraw() { if (!LOBBY.draw) LOBBY.draw = setTimeout(() => { LOBBY.draw = null; renderLobby(); }, 60); } // many events may arrive together
   function renderLobby() {
-    if (!$('lobbyBox').open) { $('lobbyN').textContent = ''; return; }
-    const up = LOBBY.socks.filter(r => r.up).length;
+    const t = nowS(), who = n => n || tr('Anonymous'), mine = x => !!x.pub && x.pub === LOBBY.pub, n = l => l.length ? '(' + l.length + ')' : '';
+    const ads = Array.from(LOBBY.ads, ([pub, a]) => Object.assign({ pub }, a)).filter(a => t - a.at < LOBBY_FRESH && a.at - t < 300).sort((p, q) => q.at - p.at);
+    const seeks = ads.filter(a => a.s === 'seek'), playing = ads.filter(a => a.s === 'live'), done = Array.from(LOBBY.done.values()).sort((p, q) => q.at - p.at).slice(0, 40);
+    const open = seeks.filter(a => !mine(a)).length;
+    $('lobbyN').textContent = LOBBY.on && open ? ' (' + open + ')' : ''; // in the header, whatever is on screen: games one could join now
+    $('lobbyBtn').setAttribute('aria-pressed', String(LOBBY.view));
+    if (!LOBBY.view) return;
+    const up = LOBBY.socks.filter(r => r.up).length, busy = lobbyBusy(), st = NET.status;
+    $('lobbyDot').className = LOBBY.err || (!up && LOBBY.slow) ? 'bad' : up ? 'ok' : '';
     $('lobbyMsg').textContent = LOBBY.err ? tr('The lobby is unavailable: {0}.', LOBBY.err) : !LOBBY.on ? '' : up ? tr('Connected to the lobby ({0} of {1} relays).', up, LOBBY.socks.length)
       : LOBBY.slow ? tr('No relay can be reached: the lobby is empty for now.') : tr('Connecting to the lobby…');
-    const t = nowS(), who = n => n || tr('Anonymous');
-    const ads = Array.from(LOBBY.ads, ([pub, a]) => Object.assign({ pub }, a)).filter(a => t - a.at < LOBBY_FRESH && a.at - t < 300).sort((p, q) => q.at - p.at);
-    const fill = (id, list, none, text, label, fn) => {
+    // where this page stands
+    const waiting = live && NET.host && st === 'hosting';
+    const txt = busy ? tr('You are in a live game: finish or leave it before starting another.') : live && st === 'connected' ? tr('You are connected to a live game (code {0}).', NET.code)
+      : live && st === 'connecting' ? tr('Connecting…') : waiting ? tr(NET.public ? 'Your game is listed: waiting for an opponent (code {0}). You can stay here or go to the board.' : 'You are waiting for a friend (code {0}): that game is not listed.', NET.code)
+      : st === 'error' ? NET.info : st === 'lost' ? tr('Connection lost. Join again with the code to continue.') : '';
+    $('lobbyMine').hidden = !txt; $('lobbyMineT').textContent = txt; $('lobbyCancel').hidden = !waiting; $('lobbyBoard').hidden = !(live && (st === 'connected' || waiting));
+    $('lobbyHost').disabled = busy;
+    $('lobbyNs').textContent = n(seeks); $('lobbyNl').textContent = n(playing); $('lobbyNd').textContent = n(done);
+    const fill = (id, list, none, text, sub, label, fn) => {
       const box = $(id); box.innerHTML = '';
       if (!list.length) { const d = document.createElement('div'); d.className = 'none'; d.textContent = tr(none); box.appendChild(d); }
       for (const x of list) {
-        const row = document.createElement('div'), s = document.createElement('span'); s.textContent = text(x) + (x.pub && x.pub === LOBBY.pub ? ' ' + tr('(you)') : ''); row.appendChild(s);
-        if (x.rules !== undefined && x.rules) s.title = x.rules.replace(/&/g, ', ');
-        if (!(x.pub && x.pub === LOBBY.pub)) { const b = document.createElement('button'); b.className = 'b'; b.textContent = tr(label); b.onclick = () => { if (!lobbyBusy()) fn(x); }; row.appendChild(b); }
+        const row = document.createElement('div'), s = document.createElement('span'), more = sub(x); s.textContent = text(x) + (mine(x) || (x.by && x.by === LOBBY.pub) ? ' ' + tr('(you)') : ''); row.appendChild(s);
+        if (more) { const sm = document.createElement('small'); sm.textContent = more; s.appendChild(sm); }
+        if (!mine(x)) { const b = document.createElement('button'); b.className = 'b'; b.textContent = tr(label); b.disabled = busy; b.onclick = () => fn(x); row.appendChild(b); }
         box.appendChild(row);
       }
     };
-    const rulesText = a => { const n = a.rules ? a.rules.split('&').length : 0; return n ? tr(n > 1 ? '{0} rule variants' : '{0} rule variant', n) : tr('default rules'); };
-    const seeks = ads.filter(a => a.s === 'seek');
-    $('lobbyN').textContent = seeks.filter(a => a.pub !== LOBBY.pub).length ? '(' + seeks.filter(a => a.pub !== LOBBY.pub).length + ')' : '';
-    fill('lobbySeeks', seeks, 'Nobody is waiting. Click "Play with anyone" to be the first.', a => who(a.name) + ' · ' + rulesText(a), 'Join',
-      a => { $('p1').value = 'live'; $('pending').textContent = ''; $('liveIn').value = a.code; track('lobby_join'); liveJoin(a.code); });
-    fill('lobbyLive', ads.filter(a => a.s === 'live'), 'No game is being played in the lobby.',
-      a => who(a.name) + ' ' + tr('vs') + ' ' + who(a.opp) + ' · ' + tr('turn {0}', a.turn + 1) + (a.wait ? ' · ' + tr('waiting for the opponent to come back') : ''), 'Watch',
-      a => { $('p1').value = 'live'; $('pending').textContent = ''; $('liveIn').value = a.code; track('lobby_watch'); liveJoin(a.code, true); });
-    fill('lobbyDone', Array.from(LOBBY.done.values()).sort((p, q) => q.at - p.at).slice(0, 30), 'No game has been published yet.',
-      x => new Date(x.at * 1000).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + who(x.names[0]) + ' ' + tr('vs') + ' ' + who(x.names[1]) + ' · '
-        + (x.winner === null ? tr('draw (result)').replace(' (result)', '') : tr('{0} won', who(x.names[x.winner]))) + ' · ' + tr('{0} turns', x.turns), 'Open',
-      x => { try { if (live) liveStop(); start(null, { G: E.deserialize(x.code), kinds: ['human', 'human'] }); track('lobby_open'); } catch (e) { $('pending').textContent = tr('This saved game cannot be read: {0}', e.message); } });
+    const rulesText = a => { const k = a.rules ? a.rules.split('&').length : 0; return k ? tr(k > 1 ? '{0} rule variants' : '{0} rule variant', k) : tr('default rules'); };
+    const rulesSub = a => a.rules ? a.rules.replace(/&/g, ' · ') : '';
+    const go = (a, watch) => { $('p1').value = 'live'; $('pending').textContent = ''; $('liveIn').value = a.code; track(watch ? 'lobby_watch' : 'lobby_join'); liveJoin(a.code, watch); }; // the board is shown once connected
+    fill('lobbySeeks', seeks, 'Nobody is waiting. Click "Play with anyone" to be the first.', a => who(a.name) + ' · ' + rulesText(a), rulesSub, 'Join', a => go(a, false));
+    fill('lobbyLive', playing, 'No game is being played in the lobby.',
+      a => who(a.name) + ' ' + tr('vs') + ' ' + who(a.opp) + ' · ' + tr('turn {0}', a.turn + 1), a => [rulesText(a), a.wait ? tr('waiting for the opponent to come back') : ''].filter(Boolean).join(' · '), 'Watch', a => go(a, true));
+    fill('lobbyDone', done, 'No game has been published yet.',
+      x => who(x.names[0]) + ' ' + tr('vs') + ' ' + who(x.names[1]) + ' · ' + (x.winner === null ? tr('draw (result)').replace(' (result)', '') : tr('{0} won', who(x.names[x.winner]))),
+      x => new Date(x.at * 1000).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + tr('{0} turns', x.turns), 'Open',
+      x => { try { const g = E.deserialize(x.code); if (live) liveStop(); start(null, { G: g, kinds: ['human', 'human'] }); track('lobby_open'); lobbyView(false); } catch (e) { /* it was replayed when it arrived */ } });
   }
 
   // ---------- saved games (this browser) and links ----------
@@ -1463,7 +1510,10 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   $('reset').onclick = () => { for (const id of RULE_IDS) toDefault(id); $('p0').value = 'human'; showCustom(); start(); };
   // a changed setting takes effect at once if the game has not started, otherwise at the next game
   $('liveHost').onclick = () => liveHost();
-  $('lobbyBox').addEventListener('toggle', lobbySync);
+  $('lobbyBtn').onclick = () => lobbyView(!LOBBY.view); $('lobbyOpen').onclick = () => lobbyView(true);
+  $('lobbyBack').onclick = $('lobbyBoard').onclick = () => lobbyView(false);
+  $('lobbyCancel').onclick = () => { $('p1').value = 'smart'; liveStop(); start(); }; // back to a game against the computer
+  window.addEventListener('hashchange', lobbyApply);
   $('lobbyName').value = lobbyName();
   $('lobbyName').onchange = () => { const v = cleanName($('lobbyName').value); $('lobbyName').value = v; try { localStorage.setItem('chessalacarte.name', v); } catch (e) { /* not kept */ } lobbyAnnounce(); };
   $('lobbyHost').onclick = () => { if (lobbyBusy()) return; $('lobbyName').onchange(); $('p1').value = 'live'; $('pending').textContent = ''; track('lobby_host'); liveHost(0, true); };
@@ -1681,7 +1731,6 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }
   showCustom(); if ($('custom').textContent || $('p0').value !== 'human') $('adv').open = true;
   renderSaved();
-  if (/(^|&)lobby\b/.test(h)) { $('gamep').open = true; $('lobbyBox').open = true; } // chessalacarte.html#lobby opens on the lobby
   // home: the title leads back to the page as it opens (no tour, no link, no rules in the address); the game in progress stays in the saved games
   $('home').href = location.pathname;
   // installable as an app: a manifest, icons and a service worker (https or localhost only), and a button when the browser offers the installation
@@ -1698,6 +1747,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   } else
   if (openLink()) { /* a game link was opened */ } else
   if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)film/.test(h)) { start(); filmOpen(); } else if (/(^|&)demo/.test(h)) start(DEMO); else if (/(^|&)giri/.test(h)) start(GIRI); else start();
+  if (location.hash === '#lobby') lobbyApply(); // chessalacarte.html#lobby opens on the lobby
 })();
 </script>
 </body>
