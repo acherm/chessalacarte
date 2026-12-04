@@ -36,8 +36,8 @@ footer { max-width: 1280px; margin: 0 auto; padding: 6px 16px 22px; display: fle
 header #langs { order: 3; display: flex; gap: 4px; }
 #disc { order: 2; position: relative; } #disc > summary { list-style: none; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; } #disc > summary::-webkit-details-marker { display: none; }
 #disc[open] > summary { background: var(--line); color: var(--ink); }
-#discMenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 230px; display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px #0003; }
-#discMenu button, #discMenu a { font: inherit; font-size: 14px; text-align: left; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; text-decoration: none; } #discMenu button:hover, #discMenu a:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#discMenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: max-content; max-width: min(340px, 92vw); display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px #0003; }
+#discMenu button, #discMenu a { font: inherit; font-size: 14px; text-align: left; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; text-decoration: none; } #discMenu small { display: block; font-size: 12px; color: var(--muted); } #discMenu a[hidden] { display: none; } #discMenu button:hover, #discMenu a:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 #lobbyBtn { order: 1; margin-left: auto; font: inherit; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; white-space: nowrap; }
 #lobbyBtn[aria-pressed="true"] { background: var(--accent); color: #fff; }
 #langs button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
@@ -52,7 +52,9 @@ header #langs { order: 3; display: flex; gap: 4px; }
 #turn { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
 #turn .disc { width: 22px; height: 22px; }
 .card.none { text-align: center; }
-#tour { border-color: var(--accent); margin-bottom: 14px; }
+#tour, #intro { border-color: var(--accent); margin-bottom: 14px; }
+#introQ { margin: 8px 0; padding: 4px 0 4px 12px; border-left: 4px solid var(--accent); } #introQ q { font-size: 17px; font-style: italic; } #introQ div { font-size: 12px; color: var(--muted); margin-top: 2px; }
+#introX, #introNow { font-size: 14px; line-height: 1.45; } #introNow { margin-top: 8px; padding: 7px 9px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .stack { display: flex; align-items: flex-end; } #card { position: relative; z-index: 1; }
 .card.mini { width: 66px; height: 95px; font-size: 30px; border-width: 3px; border-radius: 9px; margin-right: -24px; transform: rotate(-7deg); filter: saturate(.7) brightness(.9); }
 .card.mini.wild { font-size: 13px; }
@@ -180,7 +182,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   main { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; }
   .right, .left { display: contents; }
   #lobbyPage { display: flex; flex-direction: column; padding: 10px; gap: 10px; } .lobbyA { display: contents; } .lobbyCols { order: 2; gap: 10px; } #lobbyTopP { order: 1; } #cartep { order: 3; } .lobbyL { max-height: none; }
-  #tour { order: 0; } #play { order: 1; } #boardsec { order: 2; } #logp { order: 3; } #gamep { order: 4; }
+  #tour, #intro { order: 0; } #play { order: 1; } #boardsec { order: 2; } #logp { order: 3; } #gamep { order: 4; }
   header { padding: 8px 12px 0; align-items: center; } header > span:not(#langs) { display: none; }
   h1 { font-size: 18px; } #home .logo { width: 26px; height: 26px; }
   #turn { display: none !important; } /* the strips around the board already say whose turn it is */
@@ -330,7 +332,10 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 .ftitle h2, .fend h2 { all: unset; display: block; font-size: 46px; font-weight: 800; letter-spacing: .01em; }
 .ftitle p, .fend p { margin: 0; font-size: 23px; line-height: 1.35; max-width: 640px; text-wrap: balance; }
 .ftitle .fsub { font-size: 17px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f6e36b; }
-.frow { display: flex; gap: 12px; }
+.frow { display: flex; gap: 12px; } .ftitle.many .frow { display: none; } .ftitle.many { gap: 10px; padding-top: 16px; padding-bottom: 60px; } .ftitle.many h2 { font-size: 36px; } .ftitle.many p { font-size: 19px; }
+.fvar { max-width: 900px; } .fvar:empty { display: none; } .fchh { font-size: 17px; font-weight: 700; color: #f6e36b; margin-bottom: 8px; }
+.fvar ul { all: unset; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .fvar li { all: unset; font-size: 17px; line-height: 1.25; padding: 6px 12px; border-radius: 10px; background: #ffffff1f; border: 1px solid #fff4; }
+.fvar li b { color: #f6e36b; margin-right: 4px; }
 .fstage .frow .card { width: 66px; height: 96px; font-size: 34px; border-width: 4px; border-radius: 10px; }
 .frow .card:nth-child(odd) { transform: rotate(-5deg); } .frow .card:nth-child(even) { transform: rotate(4deg) translateY(-6px); }
 .fend .fbtns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
@@ -361,11 +366,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 <rect x="32" y="9" width="15" height="15.4" fill="#a9825a"/><rect x="17" y="24.4" width="15" height="15.3" fill="#a9825a"/><rect x="32" y="39.7" width="15" height="15.3" fill="#a9825a"/></g>
 <g fill="#1c1a17" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"><circle cx="32" cy="24" r="6.2"/><path d="M26.5 30h11l-2.2 2.6c.6 4.6 2.2 7.6 4.2 10.4h-15c2-2.8 3.600-5.800 4.200-10.400z"/><rect x="22.500" y="43" width="19" height="5.400" rx="2"/></g>
 </g></g></g></svg><span>Chess à la Carte</span></a></h1><button id="lobbyBtn" aria-pressed="false" title="Play with anyone or against the computer, compose the rules, watch live games, browse played games">Lobby<span id="lobbyN"></span></button><details id="disc"><summary>Discover</summary><div id="discMenu">
-<button id="tourBtn" title="A guided tour: each rule variant explained and shown on the board">Tour of the variants</button>
-<button id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">▶ Animated explanation</button>
-<button id="giri" title="After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected in the settings">Try Giri's line</button>
-<button id="demo" title="Replays the game shown in the video (which uses number cards up to 4)">Replay the video game</button>
-<a id="video" href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener">Watch the video ↗</a>
+<button id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">How to play Chess à la Carte? <small>(animated explanation)</small></button>
+<button id="demo" title="The game shown in the video (which uses number cards up to 4): the context first, then the replay on the board">Replay the game of the Insta video</button>
+<button id="giri" title="After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1: the context first, then the line on the board">Try Giri's line <small>(and discussions on the rules)</small></button>
+<button id="tourBtn" title="A guided tour: each rule variant explained and shown on the board">Guided tour of the variants <small>(and how to configure Chess à la Carte)</small></button>
+<a id="video" href="https://www.instagram.com/reel/Ddg737mMDe8/" hidden></a><!-- the address of the video, read by the panels that link to it -->
 </div></details><span id="langs" role="group" aria-label="Language"><button data-lang="fr">FR</button><button data-lang="en">EN</button></span><span>classical chess, one card per turn: numbers let you play several moves in a row, Reverse swaps sides, +2 brings captured pieces back, plus many other surprises and rules you can configure… à la carte</span></header>
 <section id="lobbyPage" hidden>
   <div class="lobbyA">
@@ -470,12 +475,19 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <div class="btns">
           <button class="b" id="reset">Back to the default rules</button>
           <button class="b" id="copyRules" title="A link that opens this page with the rules chosen here">Copy a link to these rules</button>
-          <button class="b" id="filmRulesBtn" title="An example game played by the computer with the rules chosen here, shown as an animation">▶ Animated explanation of these rules</button>
+          <button class="b" id="filmRulesBtn" title="An example game played by the computer with the rules chosen here, shown as an animation">▶ Animated explanation of the configured variant</button>
         </div>
       </details>
     </details>
   </section>
   <section class="right">
+    <div class="panel" id="intro" hidden>
+      <div style="display:flex;align-items:center;gap:8px"><span id="introN" style="flex:1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)"></span><button class="b" id="introClose">Close</button></div>
+      <div id="introT" style="font-size:18px;font-weight:700;margin:4px 0"></div>
+      <blockquote id="introQ"><q></q><div></div></blockquote>
+      <div id="introX"></div><div id="introNow"></div><div id="introEnd" hidden style="font-size:14px;line-height:1.45;margin-top:8px;font-weight:600"></div>
+      <div class="btns"><button class="b primary" id="introGo"></button><button class="b" id="introTour" hidden></button><a class="b" id="introVideo" target="_blank" rel="noopener" style="text-decoration:none"></a></div>
+    </div>
     <div class="panel" id="tour" hidden>
       <div style="display:flex;align-items:center;gap:8px"><span id="tourN" style="flex:1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)"></span><button class="b" id="tourClose" aria-label="Close the tour">Close</button></div>
       <div id="tourT" style="font-size:18px;font-weight:700;margin:4px 0"></div>
@@ -507,7 +519,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
   </section>
 </main>
-<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-04 14:24 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
+<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-04 14:39 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/* Chess à la Carte engine — implements RULES.md. Works in Node (module.exports) and in the browser (window.ChessALaCarte). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -1742,7 +1754,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         '<div class="fstrip fs1"></div><div class="fstrip fs0"></div>' +
         '<div class="fcard" hidden><div class="card back fface"></div><div class="ffront"></div><div class="fstamp" hidden>✗</div></div>' +
         '<div class="frig fover"></div></div>' +
-        '<div class="fshot ftitle"><div class="frow"></div><h2>Chess à la Carte</h2><div class="fsub"></div><p></p></div>' +
+        '<div class="fshot ftitle"><div class="frow"></div><h2>Chess à la Carte</h2><div class="fsub"></div><p></p><div class="fvar"></div></div>' +
         '<div class="fshot fend"><h2></h2><p></p><div class="fbtns"><button class="pri fplay"></button><button class="fagain"></button><a class="fvid" target="_blank" rel="noopener"></a></div></div>' +
         '<div class="fcap" aria-live="polite"></div></div></div>' +
         '<div class="fbar"><button class="fprev">⏮</button><button class="fpp"></button><button class="fnext">⏭</button><div class="fprog"></div><button class="fspeed"></button></div>';
@@ -1960,6 +1972,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         const row = q('.ftitle .frow'); row.innerHTML = '';
         for (const k of ['3', 'reverse', '+2', 'skip', '1']) { const c = document.createElement('div'); paintCard(c, { k, c: -2 }, ''); row.appendChild(c); }
         q('.ftitle .fsub').textContent = tr(film.t); const lead = q('.ftitle p'); lead.textContent = tr(film.lead) + ' ';
+        const ch = q('.ftitle .fvar'); ch.innerHTML = ''; el.ftitle.classList.toggle('many', !!film.choices && film.choices.length > 5);
+        if (film.choices) { // a game with chosen rules: the choices that differ from the original game are recalled first
+          const h = document.createElement('div'); h.className = 'fchh'; h.textContent = film.choices.length ? tr('What differs from the original game:') : tr('These are the rules of the original game (the video).'); ch.appendChild(h);
+          const ul = document.createElement('ul'); for (const [k, v] of film.choices) { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = k; li.append(b, ' ' + v); ul.appendChild(li); } if (film.choices.length) ch.appendChild(ul);
+        }
         if (film.video) { const v = document.createElement('a'); v.href = film.video; v.target = '_blank'; v.rel = 'noopener'; v.textContent = film.video.replace(/^https?:\/\/(www\.)?/, ''); lead.appendChild(v); }
       } else {
         q('.fend h2').textContent = s.result ? resultText(s.result) : tr('To be continued…');
@@ -2121,7 +2138,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       if (s.end.hands) drawHands(s.end);
       await reach(act, rest(act), 320); await sleep(more > 0 ? 900 : 250);
     }
-    function playShot(s) { return s.kind === 'turn' ? playTurn(s) : s.kind === 'title' ? sleep(6000) : Promise.resolve(); }
+    function playShot(s) { return s.kind === 'turn' ? playTurn(s) : s.kind === 'title' ? sleep(6000 + 1500 * (film.choices ? film.choices.length : 0)) : Promise.resolve(); }
     function play(i) {
       ++run; paused = false; labels();
       (async () => {
@@ -2345,7 +2362,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Play a game": "Jouer une partie",
     "Watch again": "Revoir",
     "To be continued…": "À suivre…",
-    "▶ Animated explanation of these rules": "▶ Explication animée de ces règles",
+    "▶ Animated explanation of the configured variant": "▶ Explication animée de la variante configurée",
+    "What differs from the original game:": "Ce qui diffère du jeu d'origine :",
     "Change the player facing you": "Changer la joueuse en face",
     "An example game played by the computer with the rules chosen below, shown as an animation": "Un exemple de partie jouée par l'ordinateur avec les règles choisies ci-dessous, sous forme d'animation",
     "An example game": "Un exemple de partie",
@@ -2434,6 +2452,31 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Back to the default rules": "Revenir aux règles par défaut",
     "After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1, under the rules selected here": "Après 3 : e4 Fc4 Dh5, les Noirs tirent un 4 et tentent e6 Df6 Dxf2 Dxe1, avec les règles choisies ici",
     "Try Giri's line": "Essayer la ligne de Giri",
+    "How to play Chess à la Carte?": "Comment jouer à Chess à la Carte ?",
+    "(animated explanation)": "(explication animée)",
+    "Replay the game of the Insta video": "Rejouer la partie de la vidéo Insta",
+    "(and discussions on the rules)": "(et discussions sur les règles)",
+    "Guided tour of the variants": "Visite guidée des variantes",
+    "(and how to configure Chess à la Carte)": "(et comment configurer Chess à la Carte)",
+    "This objection is what motivated exploring variants of the game and possible adaptations of its rules: each reading became an option of Chess à la Carte, and many others followed.": "C'est cette objection qui a motivé l'exploration de variantes du jeu et d'adaptations possibles de ses règles : chaque lecture est devenue une option de Chess à la Carte, et bien d'autres ont suivi.",
+    "Guided tour of the variants ▶": "Visite guidée des variantes ▶",
+    "Giri's objection": "L'objection de Giri",
+    "With four moves in a row, Black could simply take the king.": "Avec quatre coups à la suite, les Noirs pourraient tout simplement prendre le roi.",
+    "Grandmaster Anish Giri, in substance, about the video": "Le grand maître Anish Giri, en substance, à propos de la vidéo",
+    "In the video, White plays a 3 (e4, Bc4, Qh5), then Black draws a 4. Giri's line is e6, Qf6, Qxf2, Qxe1: the queen ends up taking the king. Whether this is allowed depends on how the rules are read, and each reading is an option of this page. The line is replayed on the board, move by move.": "Dans la vidéo, les Blancs jouent un 3 (e4, Fc4, Dh5), puis les Noirs tirent un 4. La ligne de Giri est e6, Df6, Dxf2, Dxe1 : la dame finit par prendre le roi. Est-ce permis ? Cela dépend de la lecture des règles, et chaque lecture est une option de cette page. La ligne est rejouée sur l'échiquier, coup par coup.",
+    "With the rules selected now: kings can be captured, so the line wins on its fourth move.": "Avec les règles sélectionnées : les rois peuvent être capturés, la ligne gagne donc à son quatrième coup.",
+    "With the rules selected now: a check ends the series, so the line stops at Qxf2+ and the king is never taken.": "Avec les règles sélectionnées : un échec termine la série, la ligne s'arrête donc à Dxf2+ et le roi n'est jamais pris.",
+    "With the rules selected now: only the last move of a series may give check, so Qxf2+ is refused as the third move of four.": "Avec les règles sélectionnées : seul le dernier coup d'une série peut donner échec, Dxf2+ est donc refusé comme troisième coup sur quatre.",
+    "With the rules selected now: checks do not stop the series, but a king is never captured, so Qxe1 is refused.": "Avec les règles sélectionnées : les échecs n'arrêtent pas la série, mais un roi n'est jamais capturé, Dxe1 est donc refusé.",
+    "To try another reading, change “Win by” or “Check in a series” in “Configure the rules”, then play the line again.": "Pour essayer une autre lecture, changez « Victoire par » ou « Échec pendant une série » dans « Configurer les règles », puis rejouez la ligne.",
+    "▶ Play Giri's line": "▶ Jouer la ligne de Giri",
+    "The game of the video": "La partie de la vidéo",
+    "Chess à la Carte comes from an Instagram video by Alexandre Berthaut: chess where every turn starts with a card drawn from a shared pile. The replay shows the same cards and the same moves on the board: White plays a 3, Black a 4, then come a +2 that puts two captured pieces back, a Reverse that swaps the colours, a Skip, and a last 1 that gives checkmate.": "Chess à la Carte vient d'une vidéo Instagram d'Alexandre Berthaut : des échecs où chaque tour commence par une carte tirée d'une pioche commune. La relecture montre les mêmes cartes et les mêmes coups sur l'échiquier : les Blancs jouent un 3, les Noirs un 4, puis viennent un +2 qui remet deux pièces capturées, une Inversion qui échange les couleurs, un Passe, et un dernier 1 qui fait mat.",
+    "The video uses number cards up to 4. The replay follows the rules selected in the settings: under another reading, it may stop early.": "La vidéo utilise des cartes nombres jusqu'à 4. La relecture suit les règles sélectionnées dans les réglages : avec une autre lecture, elle peut s'arrêter avant la fin.",
+    "▶ Replay the game": "▶ Rejouer la partie",
+    "Before the replay": "Avant la relecture",
+    "After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1: the context first, then the line on the board": "Après 3 : e4 Fc4 Dh5, les Noirs tirent un 4 et tentent e6 Df6 Dxf2 Dxe1 : d'abord le contexte, puis la ligne sur l'échiquier",
+    "The game shown in the video (which uses number cards up to 4): the context first, then the replay on the board": "La partie montrée dans la vidéo (qui utilise des cartes nombres jusqu'à 4) : d'abord le contexte, puis la relecture sur l'échiquier",
     "chess board": "échiquier",
     "Language": "Langue",
     "White": "Blancs",
@@ -3223,6 +3266,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   // ---------- rendering ----------
   function bottomColor() { return G.whiteHolder === me ? 0 : 1; } // "me" (P0 unless I joined a remote game as P1) sits at the bottom; the board turns on Reverse
   function render() {
+    renderIntro();
     const acts = E.actions(G), human = humanToAct(), color = G.pos.stm, flip = bottomColor() === 1;
     // board
     const targets = new Map();
@@ -3532,6 +3576,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   function tourOpen() {
     if (live) liveStop();
+    intro = null; renderIntro();
     if (!tour) tour = { i: 0, saved: TOUR_IDS.map(id => $(id).value) };
     tourGo(0); window.scrollTo(0, 0);
   }
@@ -3544,7 +3589,31 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   $('tourShow').onclick = e => { e.preventDefault(); const a = $('adv'); $('gamep').open = true; a.open = true; a.scrollIntoView({ behavior: 'smooth', block: 'center' }); a.classList.remove('flash'); void a.offsetWidth; a.classList.add('flash'); };
   $('tourBtn').onclick = tourOpen; $('tourClose').onclick = () => tourEnd(false); $('tourPlay').onclick = () => tourEnd(true);
   $('tourPrev').onclick = () => tourGo(tour.i - 1); $('tourNext').onclick = () => tourGo(tour.i + 1); $('tourReplay').onclick = () => tourGo(tour.i);
-  $('demo').onclick = () => start(DEMO);
+  // Giri's line and the video's game are introduced before they are replayed: where they come from, and what the selected rules make of them
+  const INTRO = {
+    giri: { t: "Giri's objection", q: "With four moves in a row, Black could simply take the king.", by: "Grandmaster Anish Giri, in substance, about the video", go: "▶ Play Giri's line", script: GIRI,
+      end: "This objection is what motivated exploring variants of the game and possible adaptations of its rules: each reading became an option of Chess à la Carte, and many others followed.",
+      x: "In the video, White plays a 3 (e4, Bc4, Qh5), then Black draws a 4. Giri's line is e6, Qf6, Qxf2, Qxe1: the queen ends up taking the king. Whether this is allowed depends on how the rules are read, and each reading is an option of this page. The line is replayed on the board, move by move.",
+      now: () => tr($('win').value === 'kingCapture' ? "With the rules selected now: kings can be captured, so the line wins on its fourth move." : $('chk').value === 'endsSeries' ? "With the rules selected now: a check ends the series, so the line stops at Qxf2+ and the king is never taken." : $('chk').value === 'lastOnly' ? "With the rules selected now: only the last move of a series may give check, so Qxf2+ is refused as the third move of four." : "With the rules selected now: checks do not stop the series, but a king is never captured, so Qxe1 is refused.")
+        + ' ' + tr("To try another reading, change “Win by” or “Check in a series” in “Configure the rules”, then play the line again.") },
+    demo: { t: "The game of the video", go: "▶ Replay the game", script: DEMO, video: true,
+      x: "Chess à la Carte comes from an Instagram video by Alexandre Berthaut: chess where every turn starts with a card drawn from a shared pile. The replay shows the same cards and the same moves on the board: White plays a 3, Black a 4, then come a +2 that puts two captured pieces back, a Reverse that swaps the colours, a Skip, and a last 1 that gives checkmate.",
+      now: () => tr("The video uses number cards up to 4. The replay follows the rules selected in the settings: under another reading, it may stop early.") } };
+  let intro = null, introRan = false; // introRan: the line was played from the panel, which then says what came of it
+  function renderIntro() {
+    $('intro').hidden = !intro; if (!intro) return; const st = INTRO[intro];
+    $('introN').textContent = tr('Before the replay'); $('introClose').textContent = tr('Close'); $('introT').textContent = tr(st.t);
+    $('introQ').hidden = !st.q; if (st.q) { $('introQ').firstChild.textContent = tr(st.q); $('introQ').lastChild.textContent = '— ' + tr(st.by); }
+    $('introX').textContent = tr(st.x); $('introNow').textContent = st.now(); $('introGo').textContent = tr(st.go);
+    const over = !!st.end && introRan && !script; $('introEnd').hidden = $('introTour').hidden = !over; if (over) { $('introEnd').textContent = tr(st.end); $('introTour').textContent = tr('Guided tour of the variants ▶'); }
+    $('introVideo').hidden = !st.video; $('introVideo').href = $('video').href; $('introVideo').textContent = tr('Watch the video ↗');
+  }
+  function introOpen(k, run) { if (tour) tourEnd(false); if (live) liveStop(); intro = k; introRan = !!run; renderIntro(); window.scrollTo(0, 0); track('intro_' + k); if (run) start(INTRO[k].script); }
+  $('introTour').onclick = tourOpen;
+  $('introGo').onclick = () => { track('intro_go', { name: intro }); introRan = true; start(INTRO[intro].script); $('boardsec').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  $('introClose').onclick = () => { intro = null; renderIntro(); }; $('introVideo').onclick = () => track('video_link');
+  $('demo').onclick = () => introOpen('demo'); $('giri').onclick = () => introOpen('giri');
+  for (const id of RULE_IDS) $(id).addEventListener('change', renderIntro); // what the selected rules make of the line is said in the panel
   // the film: the video's game (shared pile, number cards up to 4), run by the engine and shown as an animation
   const FILM = ChessALaCarteFilm({ E, tr, pn, sanL, paintCard, GLYPH, CNAME });
   const FILM_DEMO = { t: "The original game", lead: "Chess, but every turn starts with a card drawn from a shared pile. Here is a demonstration of a possible game, with the same cards and moves as in Alexandre Berthaut's Instagram video", outro: "One Reverse card was enough to hand over the winning position. Your turn!", cfg: { maxNumber: 4 }, script: DEMO, video: $('video').href };
@@ -3561,7 +3630,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       const score = (g.result ? 25 : 0) + 6 * seen.size - 4 * Math.abs(g.turn - 6) - (g.turn < 3 ? 40 : 0);
       if (!best || score > best.score) best = { score, seed, script };
     }
-    return { t: "An example game", lead: "Here is one possible game with the rules chosen on this page, played by the computer. Each time, a different game.", outro: "That was one possible game with these rules. Your turn!", cfg, seed: best.seed, script: best.script };
+    return { t: "An example game", lead: "Here is one possible game with the rules chosen on this page, played by the computer. Each time, a different game.", outro: "That was one possible game with these rules. Your turn!", cfg, seed: best.seed, script: best.script,
+      choices: RULE_IDS.filter(id => !isDefault(id)).map(id => [document.querySelector('label[for="' + id + '"]').textContent, $(id).options[$(id).selectedIndex].textContent]) }; // what was chosen away from the original game, as the form words it
   }
   // ---------- the Rules list: the rules of the game on screen, with what differs from the original game (the video) in green ----------
   let rulesKey = '', formRulesKey = '';
@@ -3738,7 +3808,6 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   };
   $('filmRulesBtn').onclick = () => { track('film_rules'); FILM.open(filmOfRules(), { onPlay: () => { if (LOBBY.view) lobbyView(false); start(); } }); };
   $('video').onclick = () => track('video_link');
-  $('giri').onclick = () => start(GIRI);
   window.__chessalacarte = { get game() { return G; }, get now() { return NOW(); }, get rev() { return REV ? REV.n : null; }, revGo, loadGameText, film: FILM, filmOfRules, act, setLang, missing, get lang() { return lang; }, lobby: LOBBY, net: NET }; // debugging / test hook
   // optional deep links: chessalacarte.html#demo , #giri , #p0=smart&p1=smart&deck=tame&speed=0
   const h = location.hash.slice(1);
@@ -3761,7 +3830,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     $('liveIn').value = joinCode[1].toUpperCase(); liveJoin(joinCode[1], watchLink);
   } else
   if (openLink()) { /* a game link was opened */ } else
-  if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)film/.test(h)) { start(); filmOpen(); } else if (/(^|&)demo/.test(h)) start(DEMO); else if (/(^|&)giri/.test(h)) start(GIRI); else start();
+  if (/^(giri|demo|video)\b/.test(h)) window.addEventListener('load', () => setTimeout(() => { $('disc').open = false; window.scrollTo(0, 0); }, 0)); // the address names an entry of the Discover menu, which the browser would open and scroll to
+  if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)film/.test(h)) { start(); filmOpen(); } else if (/(^|&)demo/.test(h)) introOpen('demo', true); else if (/(^|&)giri/.test(h)) introOpen('giri', true); else start();
   if (location.hash === '#lobby') lobbyApply(); // chessalacarte.html#lobby opens on the lobby
 })();
 </script>

@@ -248,7 +248,7 @@
         '<div class="fstrip fs1"></div><div class="fstrip fs0"></div>' +
         '<div class="fcard" hidden><div class="card back fface"></div><div class="ffront"></div><div class="fstamp" hidden>✗</div></div>' +
         '<div class="frig fover"></div></div>' +
-        '<div class="fshot ftitle"><div class="frow"></div><h2>Chess à la Carte</h2><div class="fsub"></div><p></p></div>' +
+        '<div class="fshot ftitle"><div class="frow"></div><h2>Chess à la Carte</h2><div class="fsub"></div><p></p><div class="fvar"></div></div>' +
         '<div class="fshot fend"><h2></h2><p></p><div class="fbtns"><button class="pri fplay"></button><button class="fagain"></button><a class="fvid" target="_blank" rel="noopener"></a></div></div>' +
         '<div class="fcap" aria-live="polite"></div></div></div>' +
         '<div class="fbar"><button class="fprev">⏮</button><button class="fpp"></button><button class="fnext">⏭</button><div class="fprog"></div><button class="fspeed"></button></div>';
@@ -466,6 +466,11 @@
         const row = q('.ftitle .frow'); row.innerHTML = '';
         for (const k of ['3', 'reverse', '+2', 'skip', '1']) { const c = document.createElement('div'); paintCard(c, { k, c: -2 }, ''); row.appendChild(c); }
         q('.ftitle .fsub').textContent = tr(film.t); const lead = q('.ftitle p'); lead.textContent = tr(film.lead) + ' ';
+        const ch = q('.ftitle .fvar'); ch.innerHTML = ''; el.ftitle.classList.toggle('many', !!film.choices && film.choices.length > 5);
+        if (film.choices) { // a game with chosen rules: the choices that differ from the original game are recalled first
+          const h = document.createElement('div'); h.className = 'fchh'; h.textContent = film.choices.length ? tr('What differs from the original game:') : tr('These are the rules of the original game (the video).'); ch.appendChild(h);
+          const ul = document.createElement('ul'); for (const [k, v] of film.choices) { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = k; li.append(b, ' ' + v); ul.appendChild(li); } if (film.choices.length) ch.appendChild(ul);
+        }
         if (film.video) { const v = document.createElement('a'); v.href = film.video; v.target = '_blank'; v.rel = 'noopener'; v.textContent = film.video.replace(/^https?:\/\/(www\.)?/, ''); lead.appendChild(v); }
       } else {
         q('.fend h2').textContent = s.result ? resultText(s.result) : tr('To be continued…');
@@ -627,7 +632,7 @@
       if (s.end.hands) drawHands(s.end);
       await reach(act, rest(act), 320); await sleep(more > 0 ? 900 : 250);
     }
-    function playShot(s) { return s.kind === 'turn' ? playTurn(s) : s.kind === 'title' ? sleep(6000) : Promise.resolve(); }
+    function playShot(s) { return s.kind === 'turn' ? playTurn(s) : s.kind === 'title' ? sleep(6000 + 1500 * (film.choices ? film.choices.length : 0)) : Promise.resolve(); }
     function play(i) {
       ++run; paused = false; labels();
       (async () => {

@@ -126,7 +126,10 @@
 .ftitle h2, .fend h2 { all: unset; display: block; font-size: 46px; font-weight: 800; letter-spacing: .01em; }
 .ftitle p, .fend p { margin: 0; font-size: 23px; line-height: 1.35; max-width: 640px; text-wrap: balance; }
 .ftitle .fsub { font-size: 17px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f6e36b; }
-.frow { display: flex; gap: 12px; }
+.frow { display: flex; gap: 12px; } .ftitle.many .frow { display: none; } .ftitle.many { gap: 10px; padding-top: 16px; padding-bottom: 60px; } .ftitle.many h2 { font-size: 36px; } .ftitle.many p { font-size: 19px; }
+.fvar { max-width: 900px; } .fvar:empty { display: none; } .fchh { font-size: 17px; font-weight: 700; color: #f6e36b; margin-bottom: 8px; }
+.fvar ul { all: unset; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .fvar li { all: unset; font-size: 17px; line-height: 1.25; padding: 6px 12px; border-radius: 10px; background: #ffffff1f; border: 1px solid #fff4; }
+.fvar li b { color: #f6e36b; margin-right: 4px; }
 .fstage .frow .card { width: 66px; height: 96px; font-size: 34px; border-width: 4px; border-radius: 10px; }
 .frow .card:nth-child(odd) { transform: rotate(-5deg); } .frow .card:nth-child(even) { transform: rotate(4deg) translateY(-6px); }
 .fend .fbtns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
