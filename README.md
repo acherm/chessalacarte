@@ -76,7 +76,7 @@ plays it. Games created with "Create a game" (a friend's code) are never listed.
   that rule's card: one or two sentences on what the rule is for, and all its choices as buttons, the
   current one highlighted and the default one marked (for the highest number card: 1 to 9). The logo
   shows the state: the left badge is the
-  highest number card, the right badge and the cards behind are the pile or the hand, the piece is the
+  highest number card, the right badge (≡ for the pile, 7 for a hand of 7) and the cards behind are the "Pile or hand" rule, the piece is the
   way to win (it turns into a red king when kings can be captured), and the six squares are the other
   cards, playing without a card, the last chance when checkmated, checks in a series, Skip / +2 when in
   check and the length of a series (green or amber when not the default). Under the card, the text of

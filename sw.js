@@ -7,7 +7,8 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return; // analytics, the PeerJS broker, etc. are left alone
-  e.respondWith(fetch(r).then(res => {
+  const fresh = r.mode === 'navigate' || /\.html$|\/$/.test(new URL(r.url).pathname);
+  e.respondWith(fetch(r, fresh ? { cache: 'no-cache' } : undefined).then(res => {
     if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)).catch(() => {}); }
     return res;
   }).catch(() => caches.match(r, { ignoreSearch: true }).then(hit => hit || (r.mode === 'navigate' ? caches.match('./') : Response.error()))));

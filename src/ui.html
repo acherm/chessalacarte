@@ -298,7 +298,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
           <option value="demo">Skip, Reverse, +2</option>
           <option value="fullUno">Skip, Reverse, +2, and also 0, Wild, Wild +4</option>
           <option value="tame">Weighted deck: mostly 1s, some 2s and 3s (ignores the highest number)</option></select>
-        <label for="src">Cards</label><select id="src">
+        <label for="src">Pile or hand</label><select id="src">
           <option value="pile">One card drawn from the pile each turn</option>
           <option value="refill">Hand of 7: choose a card, then draw back to 7</option>
           <option value="uno">Hand of 7, matching rule: match colour or symbol</option>
@@ -352,7 +352,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
   </section>
 </main>
-<footer><button id="install" hidden>Install the app</button><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
+<footer><button id="install" hidden>Install the app</button><span id="ver">v __BUILD__</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/*__ENGINE__*/</script>
 <script>/*__AI__*/</script>
 <script>/*__FILM__*/</script>
@@ -513,7 +513,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Skip, Reverse, +2": "Passe, Inversion, +2",
     "Skip, Reverse, +2, and also 0, Wild, Wild +4": "Passe, Inversion, +2, et aussi 0, Joker, Joker +4",
     "Weighted deck: mostly 1s, some 2s and 3s (ignores the highest number)": "Paquet pondéré : surtout des 1, quelques 2 et 3 (ignore la plus grande carte)",
-    "Cards": "Cartes",
+    "Pile or hand": "Pioche ou main",
     "One card drawn from the pile each turn": "Une carte tirée de la pioche à chaque tour",
     "Hand of 7: choose a card, then draw back to 7": "Main de 7 : choisissez une carte, puis complétez à 7",
     "Hand of 7, matching rule: match colour or symbol": "Main de 7, règle du Uno : même couleur ou même symbole",
@@ -713,6 +713,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "No game is being played in the lobby.": "Aucune partie en cours dans le salon.",
     "No game has been published yet.": "Aucune partie publiée pour l'instant.",
     "Anonymous": "Anonyme",
+    "No direct connection yet: trying through the relays…": "Pas encore de connexion directe : essai par les relais…",
     "Hands of cards": "Mains de cartes",
     "Hidden: each player sees only their own cards": "Cachées : chaque joueur ne voit que ses propres cartes",
     "Open: both hands are visible (not in games with a friend or in the lobby)": "Ouvertes : les deux mains sont visibles (sauf dans les parties avec un ami ou dans le salon)",
@@ -1015,7 +1016,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     $('liveVia').hidden = !(st === 'connected' && NET.conn && NET.conn.relay);
     $('liveMsg').textContent = st === 'connected' && NET.watch ? tr('You are watching this game live (code {0}).', NET.code) : st === 'connected' ? (NET.host ? (NET.public ? tr('Connected: you are playing live with {0} (code {1}).', NET.opp || tr('Anonymous'), NET.code) : tr('Connected: you are playing live (code {0}).', NET.code)) : tr('Connected: you are playing live.'))
       : hostWaiting ? (G && G.history.length ? tr(NET.public ? 'Your opponent is disconnected. They can come back with this code:' : 'Your friend is disconnected. They can come back with this code:') : tr(NET.public ? 'Your game is listed in the lobby: it starts when someone joins. A friend can also join with this code:' : 'Give this code to your friend and wait for them to join:'))
-      : st === 'connecting' ? tr('Connecting…') : st === 'lost' ? tr('Connection lost. Join again with the code to continue.') : st === 'error' ? NET.info : tr('Play live with a friend: one of you creates a game, the other joins with the code.');
+      : st === 'connecting' ? tr(RELAY.join ? 'No direct connection yet: trying through the relays…' : 'Connecting…') : st === 'lost' ? tr('Connection lost. Join again with the code to continue.') : st === 'error' ? NET.info : tr('Play live with a friend: one of you creates a game, the other joins with the code.');
     $('liveCode').hidden = !hostWaiting; $('liveCode').textContent = NET.code || '';
     $('liveInvite').hidden = !hostWaiting;
     $('liveWatchRow').hidden = !(NET.host && (hostWaiting || st === 'connected')); $('liveWatchN').textContent = NET.watchers.length ? tr('{0} watching', NET.watchers.length) : '';
@@ -1201,7 +1202,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   function relayJoin(code, md, p) { // guest: ask the host for the game through the relays, until it answers
     if (RELAY.join) return;
-    RELAY.join = { md, p }; relayListen(code);
+    RELAY.join = { md, p }; relayListen(code); renderLive();
     const ask = () => { if (!RELAY.join || RELAY.join.p !== p || NET.peer !== p) return; relaySend('host', { t: 'hello', md }); setTimeout(ask, 2000); };
     ask();
   }
@@ -1254,7 +1255,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     // where this page stands
     const waiting = live && NET.host && st === 'hosting';
     const txt = busy ? tr('You are in a live game: finish or leave it before starting another.') : live && st === 'connected' ? tr('You are connected to a live game (code {0}).', NET.code)
-      : live && st === 'connecting' ? tr('Connecting…') : waiting ? tr(NET.public ? 'Your game is listed: waiting for an opponent (code {0}). You can stay here or go to the board.' : 'You are waiting for a friend (code {0}): that game is not listed.', NET.code)
+      : live && st === 'connecting' ? tr(RELAY.join ? 'No direct connection yet: trying through the relays…' : 'Connecting…') : waiting ? tr(NET.public ? 'Your game is listed: waiting for an opponent (code {0}). You can stay here or go to the board.' : 'You are waiting for a friend (code {0}): that game is not listed.', NET.code)
       : st === 'error' ? NET.info : st === 'lost' ? tr('Connection lost. Join again with the code to continue.') : '';
     $('lobbyMine').hidden = !txt; $('lobbyMineT').textContent = txt; $('lobbyCancel').hidden = !waiting; $('lobbyBoard').hidden = !(live && (st === 'connected' || waiting));
     $('lobbyHost').disabled = $('lobbyAiGo').disabled = busy;
@@ -1854,11 +1855,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     for (const q of LOGO_SQ) { const el = svg.querySelector('.sq[data-o=' + q[0] + ']'), r = rank(q[0]); el.classList.toggle('on', r === 0); el.classList.toggle('on2', r > 0); }
     svg.querySelector('.piece').classList.toggle('on', !isDefault('win'));
     const bm = svg.querySelector('.badge[data-o=max]'), tame = $('deckSel').value === 'tame'; bm.lastChild.textContent = tame ? '~' : $('max').value; bm.classList.toggle('on', !tame && !isDefault('max')); bm.classList.toggle('dim', tame);
-    const bs = svg.querySelector('.badge[data-o=src]'), src = $('src').value; bs.lastChild.textContent = src === 'pile' ? '1' : '7'; bs.classList.toggle('on', src === 'refill' || src === 'uno'); bs.classList.toggle('gold', src === 'unowin');
+    const bs = svg.querySelector('.badge[data-o=src]'), src = $('src').value; bs.lastChild.textContent = src === 'pile' ? '≡' : '7'; bs.classList.toggle('on', src === 'refill' || src === 'uno'); bs.classList.toggle('gold', src === 'unowin');
     svg.firstChild.setAttribute('class', 's-' + src);
     for (const el of svg.querySelectorAll('[data-o]')) el.firstChild.textContent = logoLabel(el.getAttribute('data-o')) + ': ' + logoValue(el.getAttribute('data-o'));
     for (const el of svg.querySelectorAll('[data-o]')) el.classList.toggle('sel', el.getAttribute('data-o') === logoSel);
-    for (const b of $('logoChips').children) { const id = b.dataset.o; b.textContent = (id === 'max' ? $('max').value : id === 'src' ? (src === 'pile' ? '1' : '7') : LOGO_SYM[id]) + ' ' + logoLabel(id); b.title = logoValue(id); b.classList.toggle('on', !isDefault(id)); b.setAttribute('aria-pressed', String(id === logoSel)); }
+    for (const b of $('logoChips').children) { const id = b.dataset.o; b.textContent = (id === 'max' ? $('max').value : id === 'src' ? '≡' : LOGO_SYM[id]) + ' ' + logoLabel(id); b.title = logoValue(id); b.classList.toggle('on', !isDefault(id)); b.setAttribute('aria-pressed', String(id === logoSel)); }
     // the selected rule: what it is for, and every choice in full
     const sel = $(logoSel), nums = logoSel === 'max', box = $('optChoices'), dflt = o => o.defaultSelected || (o.index === 0 && !Array.from(sel.options).some(x => x.defaultSelected));
     $('optT').textContent = logoLabel(logoSel); const tag = document.createElement('small'); tag.textContent = isDefault(logoSel) ? '' : tr('changed'); $('optT').appendChild(tag);
