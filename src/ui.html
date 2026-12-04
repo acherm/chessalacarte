@@ -116,6 +116,8 @@ button.card.small:not(:disabled) { box-shadow: 0 0 0 2px var(--accent), 0 2px 6p
 .pip.done { background: var(--accent); }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .btns[hidden] { display: none; }
+.lobbyH { font-size: 13px; font-weight: 600; margin-top: 10px; } .lobbyL { font-size: 13.5px; }
+.lobbyL > div { display: flex; gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px dotted var(--line); } .lobbyL > div > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .lobbyL > .none { color: var(--muted); border: 0; }
 button.b { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
 button.b.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button.b:disabled { opacity: .45; cursor: default; }
@@ -205,6 +207,17 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         </div>
         <div style="color:var(--muted);font-size:12.5px;margin-top:6px">Live play connects the two browsers directly (WebRTC). A public PeerJS server is used only to put you in touch, and a public relay if your networks require it. Both browsers hold the whole game, including the order of the cards.</div>
       </div>
+      <details id="lobbyBox" style="margin-top:4px"><summary>Lobby: play with anyone, watch games <span id="lobbyN"></span></summary>
+        <div class="btns" style="align-items:center">
+          <input id="lobbyName" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Your name in the lobby" placeholder="Your name" style="width:11em;font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+          <button class="b primary" id="lobbyHost" title="Creates a live game with the rules chosen here and lists it in the lobby until someone joins">Play with anyone</button>
+        </div>
+        <div id="lobbyMsg" role="status" style="color:var(--muted);font-size:13px;margin-top:6px;min-height:18px"></div>
+        <div class="lobbyH">Waiting for an opponent</div><div id="lobbySeeks" class="lobbyL"></div>
+        <div class="lobbyH">Being played</div><div id="lobbyLive" class="lobbyL"></div>
+        <div class="lobbyH">Played games</div><div id="lobbyDone" class="lobbyL"></div>
+        <div style="color:var(--muted);font-size:12.5px;margin-top:6px">The lobby is public: the name you type, the code of your game and, once it is over, the game itself are published on public Nostr relays, where anyone can read them. Games created with "Create a game" are never listed. Playing with a stranger connects your two browsers directly, as with a friend.</div>
+      </details>
       <details id="savedBox" style="margin-top:4px"><summary>Saved games <span id="savedN"></span></summary>
         <div id="saved" style="font-size:13.5px;margin-top:6px"></div>
         <div class="btns"><button class="b" id="copyAny">Copy a link to the current game</button></div>
@@ -296,7 +309,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   let say = null, sayShown = 0, holdUntil = 0, shownCards = 0; // what the last card did, in words; automation waits until holdUntil so that it can be read
   let tour = null; // { i, saved } while the guided tour of the variants is open
   let live = false; // true while a peer-to-peer session exists (host or guest)
-  const NET = { peer: null, conn: null, code: null, host: false, status: 'off', info: '', watch: false, watchers: [] }; // watch: this page only follows the game; watchers: the host's connections to those who follow
+  const NET = { peer: null, conn: null, code: null, host: false, status: 'off', info: '', watch: false, watchers: [], public: false, opp: '', oppId: '' }; // watch: this page only follows the game; watchers: the host's connections to those who follow
   const AI_OPTS = { winNodes: 30000, riskLen: 3, riskNodes: 1200 };
 
   // ---------- languages: English is the source text, FR maps each English string to French ----------
@@ -593,6 +606,35 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Connection lost. Join again with the code to continue.": "Connexion perdue. Rejoignez à nouveau avec le code pour continuer.",
     "Play live with a friend: one of you creates a game, the other joins with the code.": "Jouez en direct avec un ami : l'un crée une partie, l'autre la rejoint avec le code.",
     "No saved game yet.": "Aucune partie sauvegardée pour l'instant.",
+    "Lobby: play with anyone, watch games": "Salon : jouer avec n'importe qui, regarder des parties",
+    "Your name in the lobby": "Votre nom dans le salon",
+    "Your name": "Votre nom",
+    "Play with anyone": "Jouer avec n'importe qui",
+    "Creates a live game with the rules chosen here and lists it in the lobby until someone joins": "Crée une partie en direct avec les règles choisies ici et l'affiche dans le salon jusqu'à ce que quelqu'un la rejoigne",
+    "Waiting for an opponent": "En attente d'un adversaire",
+    "Being played": "En cours",
+    "Played games": "Parties jouées",
+    "The lobby is public: the name you type, the code of your game and, once it is over, the game itself are published on public Nostr relays, where anyone can read them. Games created with \"Create a game\" are never listed. Playing with a stranger connects your two browsers directly, as with a friend.": "Le salon est public : le nom que vous saisissez, le code de votre partie et, une fois terminée, la partie elle-même sont publiés sur des relais Nostr publics, où tout le monde peut les lire. Les parties créées avec « Créer une partie » ne sont jamais affichées. Jouer avec un inconnu connecte vos deux navigateurs directement, comme avec un ami.",
+    "Connecting to the lobby…": "Connexion au salon…",
+    "Connected to the lobby ({0} of {1} relays).": "Connecté au salon ({0} relais sur {1}).",
+    "The lobby is unavailable: {0}.": "Le salon est indisponible : {0}.",
+    "No relay can be reached: the lobby is empty for now.": "Aucun relais n'est joignable : le salon est vide pour l'instant.",
+    "Nobody is waiting. Click \"Play with anyone\" to be the first.": "Personne n'attend. Cliquez sur « Jouer avec n'importe qui » pour être le premier.",
+    "No game is being played in the lobby.": "Aucune partie en cours dans le salon.",
+    "No game has been published yet.": "Aucune partie publiée pour l'instant.",
+    "Anonymous": "Anonyme",
+    "default rules": "règles par défaut",
+    "{0} rule variant": "{0} variante de règle",
+    "{0} rule variants": "{0} variantes de règles",
+    "(you)": "(vous)",
+    "waiting for the opponent to come back": "en attente du retour de l'adversaire",
+    "Your game is listed in the lobby: it starts when someone joins. A friend can also join with this code:": "Votre partie est affichée dans le salon : elle commence dès que quelqu'un la rejoint. Un ami peut aussi la rejoindre avec ce code :",
+    "Your opponent is disconnected. They can come back with this code:": "Votre adversaire est déconnecté. Il peut revenir avec ce code :",
+    "Connected: you are playing live with {0} (code {1}).": "Connecté : vous jouez en direct avec {0} (code {1}).",
+    "This game already has two players. You can watch it instead.": "Cette partie a déjà deux joueurs. Vous pouvez la regarder.",
+    "Finish or leave your live game first.": "Terminez ou quittez d'abord votre partie en direct.",
+    "{0} turns": "{0} tours",
+    "{0} won": "{0} a gagné",
     "human": "humain",
     "friend by link": "ami par lien",
     "friend, by link": "ami, par lien",
@@ -765,7 +807,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     $('pending').textContent = '';
     sel = null; trail = []; promo = null; say = null; holdUntil = 0; shownCards = -1;
     render(); tick();
-    if (live && NET.host) sendInit(); // the host's game is the reference: a new or reopened game is pushed to the guest
+    if (live && NET.host) { sendInit(); lobbyAnnounce(); } // the host's game is the reference: a new or reopened game is pushed to the guest
   }
   const humanToAct = () => !REV && !G.result && !script && kinds[E.actor(G)] === 'human' && (!live || NET.status === 'connected');
 
@@ -787,10 +829,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       document.head.appendChild(sc);
     });
   }
-  function setLive(status, info) { NET.status = status; NET.info = info || ''; if (G) { render(); tick(); } else renderLive(); }
+  function setLive(status, info) { NET.status = status; NET.info = info || ''; if (G) { render(); tick(); } else renderLive(); lobbyAnnounce(); }
   function liveStop() {
-    live = false; const p = NET.peer; NET.peer = null; NET.conn = null; NET.code = null; NET.status = 'off'; NET.info = ''; NET.watch = false; NET.watchers = [];
+    live = false; const p = NET.peer; NET.peer = null; NET.conn = null; NET.code = null; NET.status = 'off'; NET.info = ''; NET.watch = false; NET.watchers = []; NET.public = false; NET.opp = ''; NET.oppId = '';
     if (p) { try { p.destroy(); } catch (e) { /* already gone */ } }
+    lobbyAnnounce(); // a listed game leaves the lobby
   }
   const netSend = msg => { if (NET.conn && NET.conn.open) { try { NET.conn.send(msg); } catch (e) { /* the close handler reports it */ } } };
   const sendTo = (c, msg) => { if (c && c.open) { try { c.send(msg); } catch (e) { /* its close handler removes it */ } } };
@@ -817,7 +860,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   function onNetData(d) {
     try {
       if (typeof d === 'string') d = JSON.parse(d);
-      if (d.t === 'init' && !NET.host) start(null, { G: E.deserialize(d.g), kinds: NET.watch ? ['remote', 'remote'] : ['remote', 'human'], net: true });
+      if (d.t === 'full' && !NET.host) { liveStop(); setLive('error', tr('This game already has two players. You can watch it instead.')); }
+      else if (d.t === 'init' && !NET.host) start(null, { G: E.deserialize(d.g), kinds: NET.watch ? ['remote', 'remote'] : ['remote', 'human'], net: true });
       else if (d.t === 'sync' && NET.host) sendInit();
       else if (d.t === 'act') {
         if (REV) { G = REV.G; REV = null; } // an action arrives: back to the present
@@ -826,17 +870,26 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       }
     } catch (e) { if (NET.host) sendInit(); else netSend({ t: 'sync' }); } // the host's copy is the reference
   }
-  async function liveHost(attempt) {
+  function refuse(c) { // a listed game that already has its two players: the newcomer is told so
+    const bye = () => { sendTo(c, { t: 'full' }); setTimeout(() => { try { c.close(); } catch (e) { /* gone */ } }, 800); };
+    c.on('open', bye); if (c.open) bye();
+  }
+  async function liveHost(attempt, pub) { // pub: the game is listed in the lobby
     try { await loadPeerJs(); } catch (e) { live = false; return setLive('error', tr('Live play is unavailable: {0}.', e.message)); }
-    if (!attempt) { liveStop(); live = true; NET.host = true; setLive('connecting'); }
+    if (!attempt) { liveStop(); live = true; NET.host = true; NET.public = !!pub; setLive('connecting'); }
     const code = makeCode(), p = new window.Peer(PEER_PREFIX + code, PEER_OPTS);
     NET.peer = p;
     p.on('open', () => { if (NET.peer !== p) return; NET.code = code; NET.status = 'hosting'; start(); });
-    p.on('connection', c => { if (NET.peer !== p) return; if (c.metadata && c.metadata.watch) attachWatcher(c); else attach(c); });
+    p.on('connection', c => {
+      if (NET.peer !== p) return; const md = c.metadata || {};
+      if (md.watch) return attachWatcher(c);
+      if (NET.public && NET.conn && NET.conn.open && String(md.id || '') !== NET.oppId) return refuse(c); // with a friend's code, a new connection replaces the old one (that is how a friend comes back)
+      NET.oppId = String(md.id || ''); NET.opp = cleanName(md.name); attach(c);
+    });
     p.on('disconnected', () => { if (NET.peer === p) { try { p.reconnect(); } catch (e) { /* destroyed */ } } });
     p.on('error', e => {
       if (NET.peer !== p) return;
-      if (e.type === 'unavailable-id' && (attempt || 0) < 5) { try { p.destroy(); } catch (x) { /* ignore */ } return liveHost((attempt || 0) + 1); }
+      if (e.type === 'unavailable-id' && (attempt || 0) < 5) { try { p.destroy(); } catch (x) { /* ignore */ } return liveHost((attempt || 0) + 1, pub); }
       if (NET.status === 'connecting') { liveStop(); setLive('error', netError(e)); }
     });
   }
@@ -847,7 +900,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     liveStop(); live = true; NET.host = false; NET.watch = !!watch; NET.code = code; setLive('connecting');
     const p = new window.Peer(PEER_OPTS); NET.peer = p;
     const fail = msg => { if (NET.peer === p && NET.status !== 'connected') { liveStop(); setLive('error', msg); } };
-    p.on('open', () => { if (NET.peer !== p) return; attach(p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json', metadata: { watch: !!watch } })); setTimeout(() => fail(tr('Could not connect. Check the code and that your friend still has the page open.')), 15000); });
+    p.on('open', () => { if (NET.peer !== p) return; attach(p.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json', metadata: { watch: !!watch, id: clientId(), name: lobbyName() } })); setTimeout(() => fail(tr('Could not connect. Check the code and that your friend still has the page open.')), 15000); });
     p.on('error', e => fail(netError(e)));
   }
   function renderLive() {
@@ -855,14 +908,177 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (show && $('live').hidden) $('gamep').open = true; // live play is set up in the Game panel, right under "New game"
     $('live').hidden = !show; if (!show) return;
     const st = NET.status, hostWaiting = st === 'hosting';
-    $('liveMsg').textContent = st === 'connected' && NET.watch ? tr('You are watching this game live (code {0}).', NET.code) : st === 'connected' ? (NET.host ? tr('Connected: you are playing live (code {0}).', NET.code) : tr('Connected: you are playing live.'))
-      : hostWaiting ? (G && G.history.length ? tr('Your friend is disconnected. They can come back with this code:') : tr('Give this code to your friend and wait for them to join:'))
+    $('liveMsg').textContent = st === 'connected' && NET.watch ? tr('You are watching this game live (code {0}).', NET.code) : st === 'connected' ? (NET.host ? (NET.public ? tr('Connected: you are playing live with {0} (code {1}).', NET.opp || tr('Anonymous'), NET.code) : tr('Connected: you are playing live (code {0}).', NET.code)) : tr('Connected: you are playing live.'))
+      : hostWaiting ? (G && G.history.length ? tr(NET.public ? 'Your opponent is disconnected. They can come back with this code:' : 'Your friend is disconnected. They can come back with this code:') : tr(NET.public ? 'Your game is listed in the lobby: it starts when someone joins. A friend can also join with this code:' : 'Give this code to your friend and wait for them to join:'))
       : st === 'connecting' ? tr('Connecting…') : st === 'lost' ? tr('Connection lost. Join again with the code to continue.') : st === 'error' ? NET.info : tr('Play live with a friend: one of you creates a game, the other joins with the code.');
     $('liveCode').hidden = !hostWaiting; $('liveCode').textContent = NET.code || '';
     $('liveInvite').hidden = !hostWaiting;
     $('liveWatchRow').hidden = !(NET.host && (hostWaiting || st === 'connected')); $('liveWatchN').textContent = NET.watchers.length ? tr('{0} watching', NET.watchers.length) : '';
     $('liveStart').style.display = st === 'connected' || st === 'connecting' || hostWaiting ? 'none' : 'flex';
     if (st === 'lost' && NET.code && !$('liveIn').value) $('liveIn').value = NET.code;
+    renderLobby();
+  }
+  // ---------- lobby: listed games, announced on public Nostr relays (the game itself still goes from browser to browser) ----------
+  // A relay is a public WebSocket server that stores small signed messages ("events") and sends them to whoever asks for a topic.
+  // One kind of event is used (30078, application data: an author's new event replaces their previous one with the same "d" tag), in two ways:
+  //  - an announcement per player ("d" = chessalacarte-ad, topic LOBBY_TAG): { s: seek | live | over | gone, code, name, opp, rules, turn, wait }.
+  //    It is sent again every LOBBY_BEAT seconds and ignored once older than LOBBY_FRESH seconds, so a closed page leaves the lobby by itself;
+  //  - a record per finished game ("d" = chessalacarte-game-<seed>, topic GAMES_TAG): { g: the serialized game, names, date }.
+  //    A record is shown only if the engine can replay it to its end, whatever its author claims.
+  // The list of relays can be replaced: localStorage 'chessalacarte.relays' = '["wss://…"]'.
+  const RELAYS = (() => {
+    try { const v = JSON.parse(localStorage.getItem('chessalacarte.relays')); if (Array.isArray(v) && v.length) return v.map(String).slice(0, 8); } catch (e) { /* the default list */ }
+    return ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://nostr.mom'];
+  })();
+  const LOBBY_KIND = 30078, LOBBY_TAG = 'chessalacarte-lobby-1', GAMES_TAG = 'chessalacarte-games-1', LOBBY_FRESH = 120, LOBBY_BEAT = 45;
+  const LOBBY = { on: false, gen: 0, err: '', slow: false, socks: [], key: null, pub: '', ads: new Map(), done: new Map(), seen: new Set(), sentGames: new Set(),
+    listed: false, adKey: '', adAt: 0, adS: '', lastAt: 0, keep: {}, beat: null, draw: null };
+  const nowS = () => Math.floor(Date.now() / 1000);
+  const cleanName = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 20);
+  const lobbyName = () => { try { return cleanName(localStorage.getItem('chessalacarte.name')); } catch (e) { return cleanName($('lobbyName').value); } };
+  let pageId = '';
+  function clientId() { // tells a host that the same browser is coming back to its seat; it says nothing else about the player
+    if (pageId) return pageId;
+    try { pageId = localStorage.getItem('chessalacarte.id') || ''; } catch (e) { /* no storage */ }
+    if (!/^[a-z0-9]{12}$/.test(pageId)) { pageId = Array.from({ length: 12 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[(Math.random() * 36) | 0]).join(''); try { localStorage.setItem('chessalacarte.id', pageId); } catch (e) { /* kept for this page only */ } }
+    return pageId;
+  }
+  function lobbyBusy() { // in the middle of a live game: the lobby does not take the player away from it
+    if (!(live && NET.status === 'connected' && !NET.watch && G && !NOW().result)) return false;
+    $('pending').textContent = tr('Finish or leave your live game first.'); return true;
+  }
+  function loadNostr() {
+    return new Promise((res, rej) => {
+      if (window.NostrTools) return res();
+      const sc = document.createElement('script'); sc.src = 'vendor/nostr.bundle.js';
+      sc.onload = () => window.NostrTools ? res() : rej(new Error(tr('the network library did not load')));
+      sc.onerror = () => rej(new Error(tr('the network library could not be loaded')));
+      document.head.appendChild(sc);
+    });
+  }
+  function lobbyKey() { // the key that signs this browser's events: made here on first use, never sent anywhere
+    const hex = u => Array.from(u, b => b.toString(16).padStart(2, '0')).join('');
+    let k = ''; try { k = localStorage.getItem('chessalacarte.key') || ''; } catch (e) { /* no storage */ }
+    if (!/^[0-9a-f]{64}$/.test(k)) { k = hex(window.NostrTools.generateSecretKey()); try { localStorage.setItem('chessalacarte.key', k); } catch (e) { /* a new key next time */ } }
+    LOBBY.key = Uint8Array.from(k.match(/../g).map(x => parseInt(x, 16))); LOBBY.pub = window.NostrTools.getPublicKey(LOBBY.key);
+  }
+  function relayOpen(url) {
+    const r = { url, ws: null, up: false, tries: 0, timer: null };
+    const connect = () => {
+      if (LOBBY.socks.indexOf(r) < 0) return;
+      let ws; try { ws = new WebSocket(url); } catch (e) { return; }
+      r.ws = ws;
+      ws.onopen = () => {
+        if (r.ws !== ws) return;
+        r.up = true; r.tries = 0;
+        ws.send(JSON.stringify(['REQ', 'ads', { kinds: [LOBBY_KIND], '#t': [LOBBY_TAG], since: nowS() - LOBBY_FRESH - 300 }])); // stays open: later announcements arrive as they are published
+        ws.send(JSON.stringify(['REQ', 'games', { kinds: [LOBBY_KIND], '#t': [GAMES_TAG], limit: 40 }]));
+        for (const k of ['ad', 'game']) if (LOBBY.keep[k]) ws.send(LOBBY.keep[k]); // what this page last published, for a relay that was not reachable then
+        lobbyDraw();
+      };
+      ws.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch (e) { return; } if (Array.isArray(d) && d[0] === 'EVENT' && d[2]) lobbyEvent(d[2]); };
+      ws.onclose = () => { if (r.ws !== ws) return; r.up = false; lobbyDraw(); if (LOBBY.socks.indexOf(r) >= 0) r.timer = setTimeout(connect, Math.min(60000, 2000 * Math.pow(2, r.tries++))); };
+      ws.onerror = () => { /* onclose follows */ };
+    };
+    setTimeout(connect, 0); return r;
+  }
+  /** Connects to the relays while the lobby is on screen or a game of this page is listed, and leaves them otherwise. */
+  async function lobbySync() {
+    const want = $('lobbyBox').open || (live && NET.public) || LOBBY.listed;
+    if (want && !LOBBY.on) {
+      LOBBY.on = true; LOBBY.err = ''; LOBBY.slow = false; const gen = ++LOBBY.gen; renderLobby();
+      try { await loadNostr(); if (!LOBBY.key) lobbyKey(); } catch (e) { if (gen === LOBBY.gen) { LOBBY.on = false; LOBBY.err = e.message; renderLobby(); } return; }
+      if (gen !== LOBBY.gen) return;
+      LOBBY.socks = RELAYS.map(relayOpen);
+      LOBBY.beat = setInterval(() => { lobbyAnnounce(); renderLobby(); }, 15000); // also takes out of the lists what has not been heard of lately
+      setTimeout(() => { if (gen === LOBBY.gen) { LOBBY.slow = true; renderLobby(); } }, 8000);
+      lobbyAnnounce();
+    } else if (!want && LOBBY.on) {
+      LOBBY.on = false; LOBBY.gen++; clearInterval(LOBBY.beat);
+      const socks = LOBBY.socks; LOBBY.socks = [];
+      for (const r of socks) { clearTimeout(r.timer); r.up = false; try { if (r.ws) r.ws.close(); } catch (e) { /* closed */ } }
+    }
+    renderLobby();
+  }
+  function lobbyPublish(tags, content) {
+    LOBBY.lastAt = Math.max(nowS(), LOBBY.lastAt + 1); // strictly later than this page's previous event, so that it replaces it
+    const ev = window.NostrTools.finalizeEvent({ kind: LOBBY_KIND, created_at: LOBBY.lastAt, tags, content: JSON.stringify(content) }, LOBBY.key), msg = JSON.stringify(['EVENT', ev]);
+    for (const r of LOBBY.socks) if (r.up) { try { r.ws.send(msg); } catch (e) { /* its close handler reconnects */ } }
+    lobbyEvent(ev, true); // this page's own lists do not wait for the relays
+    return msg;
+  }
+  const adRules = () => RULE_IDS.filter(id => !isDefault(id)).map(id => (id === 'deckSel' ? 'deck' : id) + '=' + $(id).value).join('&');
+  /** Publishes the state of this page's listed game if it changed (or as a sign of life); gone = take it out of the lobby now. */
+  function lobbyAnnounce(gone) {
+    const want = !gone && live && NET.host && NET.public && !!NET.code && !!G;
+    if (!want && !LOBBY.listed) return;
+    if (!LOBBY.on || !LOBBY.key || !LOBBY.socks.length) { if (want) lobbySync(); return; } // lobbySync calls back once the relays are being reached
+    const g = want ? NOW() : null, t = Date.now();
+    const c = want ? { v: 1, s: g.result ? 'over' : NET.status === 'connected' || g.history.length ? 'live' : 'seek', code: NET.code, name: lobbyName(), opp: NET.opp, rules: adRules(), turn: g.turn, wait: NET.status !== 'connected' } : { v: 1, s: 'gone' };
+    const key = JSON.stringify(c);
+    if (key === LOBBY.adKey ? t - LOBBY.adAt < LOBBY_BEAT * 1000 : c.s === LOBBY.adS && t - LOBBY.adAt < 4000) return; // nothing new, or only the turn number a moment after the last time
+    LOBBY.adKey = key; LOBBY.adAt = t; LOBBY.adS = c.s; LOBBY.listed = want;
+    LOBBY.keep.ad = lobbyPublish([['d', 'chessalacarte-ad'], ['t', LOBBY_TAG], ['expiration', String(nowS() + LOBBY_FRESH)]], c);
+    if (want && g.result && !LOBBY.sentGames.has(g.seed)) { // the finished game goes to "Played games"
+      LOBBY.sentGames.add(g.seed);
+      LOBBY.keep.game = lobbyPublish([['d', 'chessalacarte-game-' + g.seed], ['t', GAMES_TAG]], { v: 1, g: E.serialize(g), names: [lobbyName(), NET.opp], date: new Date().toISOString() });
+    }
+    if (!want) lobbySync();
+  }
+  function lobbyEvent(ev, own) {
+    if (!ev || typeof ev !== 'object' || ev.kind !== LOBBY_KIND || typeof ev.id !== 'string' || LOBBY.seen.has(ev.id) || typeof ev.content !== 'string' || ev.content.length > 20000 || !Array.isArray(ev.tags)) return;
+    if (LOBBY.seen.size > 5000) LOBBY.seen.clear();
+    LOBBY.seen.add(ev.id);
+    try {
+      if (!own && !window.NostrTools.verifyEvent(ev)) return;
+      const topic = (ev.tags.find(x => Array.isArray(x) && x[0] === 't') || [])[1], c = JSON.parse(ev.content);
+      if (!c || c.v !== 1) return;
+      if (topic === LOBBY_TAG) {
+        const old = LOBBY.ads.get(ev.pubkey);
+        if (old && old.at >= ev.created_at) return;
+        const ok = ['seek', 'live', 'over'].includes(c.s) && /^[A-Z0-9]{4}$/.test(c.code);
+        LOBBY.ads.delete(ev.pubkey); // re-inserted last: the map stays ordered by arrival
+        LOBBY.ads.set(ev.pubkey, { s: ok ? c.s : 'gone', code: ok ? c.code : '', name: cleanName(c.name), opp: cleanName(c.opp), rules: /^[A-Za-z0-9=&]{0,120}$/.test(c.rules || '') ? c.rules || '' : '', turn: Math.max(0, Number(c.turn) | 0), wait: !!c.wait, at: ev.created_at });
+        if (LOBBY.ads.size > 300) LOBBY.ads.delete(LOBBY.ads.keys().next().value);
+      } else if (topic === GAMES_TAG) {
+        const g = E.deserialize(String(c.g)); // throws unless every action is legal
+        if (!g.result || LOBBY.done.has(String(g.seed))) return;
+        LOBBY.done.set(String(g.seed), { code: String(c.g), names: [cleanName(c.names && c.names[0]), cleanName(c.names && c.names[1])], at: ev.created_at, winner: g.result.winner, turns: g.turn + 1 });
+        if (LOBBY.done.size > 80) { let k = null, t = Infinity; for (const [id, x] of LOBBY.done) if (x.at < t) { t = x.at; k = id; } LOBBY.done.delete(k); }
+      } else return;
+      lobbyDraw();
+    } catch (e) { /* not one of ours, or not a legal game: ignored */ }
+  }
+  function lobbyDraw() { if (!LOBBY.draw) LOBBY.draw = setTimeout(() => { LOBBY.draw = null; renderLobby(); }, 60); } // many events may arrive together
+  function renderLobby() {
+    if (!$('lobbyBox').open) { $('lobbyN').textContent = ''; return; }
+    const up = LOBBY.socks.filter(r => r.up).length;
+    $('lobbyMsg').textContent = LOBBY.err ? tr('The lobby is unavailable: {0}.', LOBBY.err) : !LOBBY.on ? '' : up ? tr('Connected to the lobby ({0} of {1} relays).', up, LOBBY.socks.length)
+      : LOBBY.slow ? tr('No relay can be reached: the lobby is empty for now.') : tr('Connecting to the lobby…');
+    const t = nowS(), who = n => n || tr('Anonymous');
+    const ads = Array.from(LOBBY.ads, ([pub, a]) => Object.assign({ pub }, a)).filter(a => t - a.at < LOBBY_FRESH && a.at - t < 300).sort((p, q) => q.at - p.at);
+    const fill = (id, list, none, text, label, fn) => {
+      const box = $(id); box.innerHTML = '';
+      if (!list.length) { const d = document.createElement('div'); d.className = 'none'; d.textContent = tr(none); box.appendChild(d); }
+      for (const x of list) {
+        const row = document.createElement('div'), s = document.createElement('span'); s.textContent = text(x) + (x.pub && x.pub === LOBBY.pub ? ' ' + tr('(you)') : ''); row.appendChild(s);
+        if (x.rules !== undefined && x.rules) s.title = x.rules.replace(/&/g, ', ');
+        if (!(x.pub && x.pub === LOBBY.pub)) { const b = document.createElement('button'); b.className = 'b'; b.textContent = tr(label); b.onclick = () => { if (!lobbyBusy()) fn(x); }; row.appendChild(b); }
+        box.appendChild(row);
+      }
+    };
+    const rulesText = a => { const n = a.rules ? a.rules.split('&').length : 0; return n ? tr(n > 1 ? '{0} rule variants' : '{0} rule variant', n) : tr('default rules'); };
+    const seeks = ads.filter(a => a.s === 'seek');
+    $('lobbyN').textContent = seeks.filter(a => a.pub !== LOBBY.pub).length ? '(' + seeks.filter(a => a.pub !== LOBBY.pub).length + ')' : '';
+    fill('lobbySeeks', seeks, 'Nobody is waiting. Click "Play with anyone" to be the first.', a => who(a.name) + ' · ' + rulesText(a), 'Join',
+      a => { $('p1').value = 'live'; $('pending').textContent = ''; $('liveIn').value = a.code; track('lobby_join'); liveJoin(a.code); });
+    fill('lobbyLive', ads.filter(a => a.s === 'live'), 'No game is being played in the lobby.',
+      a => who(a.name) + ' ' + tr('vs') + ' ' + who(a.opp) + ' · ' + tr('turn {0}', a.turn + 1) + (a.wait ? ' · ' + tr('waiting for the opponent to come back') : ''), 'Watch',
+      a => { $('p1').value = 'live'; $('pending').textContent = ''; $('liveIn').value = a.code; track('lobby_watch'); liveJoin(a.code, true); });
+    fill('lobbyDone', Array.from(LOBBY.done.values()).sort((p, q) => q.at - p.at).slice(0, 30), 'No game has been published yet.',
+      x => new Date(x.at * 1000).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + who(x.names[0]) + ' ' + tr('vs') + ' ' + who(x.names[1]) + ' · '
+        + (x.winner === null ? tr('draw (result)').replace(' (result)', '') : tr('{0} won', who(x.names[x.winner]))) + ' · ' + tr('{0} turns', x.turns), 'Open',
+      x => { try { if (live) liveStop(); start(null, { G: E.deserialize(x.code), kinds: ['human', 'human'] }); track('lobby_open'); } catch (e) { $('pending').textContent = tr('This saved game cannot be read: {0}', e.message); } });
   }
 
   // ---------- saved games (this browser) and links ----------
@@ -956,6 +1172,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (live && !fromNet) netSend({ t: 'act', n: G.history.length - 1, a: G.history[G.history.length - 1] });
     if (live && NET.host) castWatch({ t: 'act', n: G.history.length - 1, a: G.history[G.history.length - 1] }); // those who watch get every action, whoever played it
     sel = null; promo = null;
+    if (live && NET.public) lobbyAnnounce();
     if (G.history.length === 1) track('game_start', { mode: modeName(), max_number: String(G.cfg.maxNumber || 4), custom_rules: $('custom').textContent ? 'yes' : 'no', lang });
     if (G.result) track('game_over', { mode: modeName(), reason: G.result.reason, turns: G.turn, winner: G.result.winner === null ? 'draw' : (kinds[G.result.winner] === 'human' ? (remote ? 'me' : 'human') : remote ? 'friend' : 'ai') });
     save();
@@ -1246,6 +1463,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   $('reset').onclick = () => { for (const id of RULE_IDS) toDefault(id); $('p0').value = 'human'; showCustom(); start(); };
   // a changed setting takes effect at once if the game has not started, otherwise at the next game
   $('liveHost').onclick = () => liveHost();
+  $('lobbyBox').addEventListener('toggle', lobbySync);
+  $('lobbyName').value = lobbyName();
+  $('lobbyName').onchange = () => { const v = cleanName($('lobbyName').value); $('lobbyName').value = v; try { localStorage.setItem('chessalacarte.name', v); } catch (e) { /* not kept */ } lobbyAnnounce(); };
+  $('lobbyHost').onclick = () => { if (lobbyBusy()) return; $('lobbyName').onchange(); $('p1').value = 'live'; $('pending').textContent = ''; track('lobby_host'); liveHost(0, true); };
+  window.addEventListener('pagehide', () => { lobbyAnnounce(true); }); // best effort: without it the entry fades out by itself
   $('liveJoin').onclick = () => liveJoin($('liveIn').value);
   $('liveWatch').onclick = () => liveJoin($('liveIn').value, true);
   $('liveWatchCopy').onclick = () => copyText(baseUrl() + '#watch=' + NET.code, $('liveWatchCopy'));
@@ -1453,12 +1675,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   $('filmRulesBtn').onclick = () => { track('film_rules'); FILM.open(filmOfRules(), { onPlay: () => start() }); };
   $('video').onclick = () => track('video_link');
   $('giri').onclick = () => start(GIRI);
-  window.__chessalacarte = { get game() { return G; }, get now() { return NOW(); }, get rev() { return REV ? REV.n : null; }, revGo, loadGameText, film: FILM, filmOfRules, act, setLang, missing, get lang() { return lang; } }; // debugging / test hook
+  window.__chessalacarte = { get game() { return G; }, get now() { return NOW(); }, get rev() { return REV ? REV.n : null; }, revGo, loadGameText, film: FILM, filmOfRules, act, setLang, missing, get lang() { return lang; }, lobby: LOBBY, net: NET }; // debugging / test hook
   // optional deep links: chessalacarte.html#demo , #giri , #p0=smart&p1=smart&deck=tame&speed=0
   const h = location.hash.slice(1);
   for (const kv of h.split('&')) { const [k, v] = kv.split('='); const el = { max: 'max', esc: 'esc', src: 'src', free: 'free', all: 'all', p0: 'p0', p1: 'p1', deck: 'deckSel', win: 'win', chk: 'chk', eva: 'eva', speed: 'speed' }[k]; if (el && v) $(el).value = v; }
   showCustom(); if ($('custom').textContent || $('p0').value !== 'human') $('adv').open = true;
   renderSaved();
+  if (/(^|&)lobby\b/.test(h)) { $('gamep').open = true; $('lobbyBox').open = true; } // chessalacarte.html#lobby opens on the lobby
   // home: the title leads back to the page as it opens (no tour, no link, no rules in the address); the game in progress stays in the saved games
   $('home').href = location.pathname;
   // installable as an app: a manifest, icons and a service worker (https or localhost only), and a button when the browser offers the installation

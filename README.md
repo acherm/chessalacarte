@@ -44,6 +44,40 @@ moves are made.
   two frames in one headless Chrome through the real broker (create, join by link, six turns in sync,
   new game pushed, leave and rejoin); not checked across two different networks or on phones.
 
+## Lobby: play with anyone, watch games, played games (no server of ours)
+
+"Lobby" in the Game panel (or `chessalacarte.html#lobby`) lists the public games: those waiting for an
+opponent (Join), those being played (Watch) and those that are finished (Open). "Play with anyone"
+creates a live game with the rules of the form and lists it; the first person who clicks Join plays it.
+Games created with "Create a game" (a friend's code) are never listed.
+
+- **How**: the lists are kept on public [Nostr](https://github.com/nostr-protocol/nips) relays: free
+  WebSocket servers that store small signed messages and send them to whoever subscribes to a topic.
+  The page talks to several at once (`RELAYS` in `src/ui.html`; replaceable with
+  `localStorage['chessalacarte.relays'] = '["wss://…"]'`). The game itself still goes from browser to
+  browser through PeerJS, exactly as with a friend: the lobby only carries the 4-character code.
+- **Events**: kind 30078 (application data, an author's new event replaces the previous one with the
+  same `d` tag). An *announcement* per player, topic `chessalacarte-lobby-1`:
+  `{ s: seek | live | over | gone, code, name, opp, rules, turn, wait }`, sent again every 45 s and
+  ignored by the page once older than 2 minutes, so a closed page leaves the lobby by itself. A
+  *record* per finished game, topic `chessalacarte-games-1`: `{ g: the serialized game, names, date }`.
+- **Identity**: a name typed in the lobby (optional, 20 characters) and a signing key made by the
+  browser on first use; both stay in the browser's storage. There is no account: a new browser is a
+  new player.
+- **What is checked**: signatures; and a record is listed only if the engine replays it to its end,
+  so the result shown is the result of the moves, not what the author claims. Names are free text.
+- **A listed game has two seats**: once two players are connected, another browser that tries the code
+  is told the game is full (it can watch). With a friend's code the old behaviour is kept: a new
+  connection replaces the previous one.
+- **Limits**: anyone can write to the relays, so the lists can be spammed and nobody can be banned; a
+  relay may throttle, forget records or disappear; the two players' browsers connect directly, so each
+  can learn the other's IP address; the host's copy of the game is still the reference and both
+  browsers hold the order of the cards. A lobby with ratings or enforced hidden cards needs a server.
+- **Checked** with a stand-in relay on the local machine and five separate headless Chrome profiles
+  through the real PeerJS broker: create, list, join, the second joiner refused, watch, a whole game
+  played, its record listed and opened in a fresh browser, a forged record ignored, the entry leaving
+  the lobby when the host leaves, French. **Not checked against the public relays** of the default list.
+
 ## Saved games and remote play (works on GitHub Pages, no server)
 
 A game is fully determined by its settings, its shuffle seed and its list of actions; the engine can
@@ -91,7 +125,7 @@ turn that into a short URL-safe text and rebuild the game from it (`serialize` /
 
 Checked: exact round trips in `test/test.js`, and a game exchanged between two separate headless
 Chrome profiles (P0 plays, P1 opens the link and plays, P0 opens the reply, a stale link is ignored).
-Real-time play would need either a WebRTC broker or a hosted backend; not implemented.
+Real-time play is the subject of the two sections above.
 
 ## The video game as a test case
 

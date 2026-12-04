@@ -8,4 +8,5 @@ fs.writeFileSync(path.join(__dirname, 'chessalacarte.html'), html);
 fs.writeFileSync(path.join(__dirname, 'index.html'), html); // same page under the name GitHub Pages serves by default
 // manifest.webmanifest, sw.js and icons/*.png make the page installable as an app when it is served over https
 // vendor/peerjs.min.js (PeerJS 1.5.5, MIT) is loaded at run time by the page, only for live play
+// vendor/nostr.bundle.js (nostr-tools 2.26.1, Unlicense) is loaded at run time by the page, only when the lobby is opened or a game is listed in it
 console.log('chessalacarte.html', html.length, 'bytes');
