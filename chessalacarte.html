@@ -155,6 +155,11 @@ main[hidden], #lobbyPage[hidden], #lobbyMine[hidden] { display: none; }
 #logoChips button.on { border-color: var(--accent); color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 #logoChips button[aria-pressed="true"] { box-shadow: 0 0 0 2px #d9a400; color: var(--ink); }
 #lobbyAi { width: auto; }
+/* the Lobby panel is the entrance of the page: larger than the others, and "Play with anyone" is its main button */
+#lobbyTopP { padding: 18px 20px; font-size: 16px; border-color: var(--accent); } #lobbyTopP .lobbyTop { margin-bottom: 14px; } #lobbyTopP h2 { font-size: 22px; letter-spacing: .04em; color: var(--ink); } #lobbyDot { width: 12px; height: 12px; } #lobbyTopP #lobbyMsg { font-size: 14.5px; }
+#lobbyTopP .btns { gap: 10px; } #lobbyTopP .btns + .btns { margin-top: 14px; } #lobbyTopP button.b, #lobbyTopP select { font-size: 15px; padding: 8px 14px; }
+#lobbyTopP #lobbyName { font-size: 17px !important; padding: 11px 12px !important; width: 12em !important; } #lobbyTopP #lobbyHost { font-size: 20px; font-weight: 700; padding: 12px 26px; border-radius: 10px; box-shadow: 0 2px 8px #0002; }
+#lobbyTopP #lobbyMine { font-size: 16px; padding: 12px 14px; margin-top: 14px; }
 .lobbyL { font-size: 13.5px; max-height: 460px; overflow: auto; } .lobbyL small { display: block; color: var(--muted); }
 .lobbyL > div { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px dotted var(--line); } .lobbyL > div > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .lobbyL > .none { color: var(--muted); border: 0; }
 button.b { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
@@ -381,12 +386,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <button class="b primary" id="lobbyHost" title="Creates a live game with the rules chosen here and lists it in the lobby until someone joins">Play with anyone</button>
     </div>
     <div class="btns" style="align-items:center">
-      <span style="color:var(--muted);font-size:13.5px">or, without the lobby:</span>
+      <span style="color:var(--muted)">or, without the lobby:</span>
       <select id="lobbyAi" aria-label="Level of the computer"><option value="random">Random AI (plays anything)</option><option value="greedy">Greedy AI (grabs material)</option><option value="smart" selected>Smart AI (looks for mates)</option></select>
       <button class="b" id="lobbyAiGo" title="Starts a game against the computer with the rules chosen here; nothing is published">Play against the computer</button>
     </div>
     <div id="lobbyMine" hidden><span id="lobbyMineT" role="status"></span><button class="b" id="lobbyBoard">Go to the board</button><button class="b" id="lobbyCancel">Cancel</button></div>
-    <div style="color:var(--muted);font-size:12.5px;margin-top:8px">The lobby is public: the name you type, the code of your game and, once it is over, the game itself are published on public Nostr relays, where anyone can read them. Games created with "Create a game" are never listed. Playing with a stranger connects your two browsers directly, as with a friend.</div>
+    <div style="color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:14px">The lobby is public: the name you type, the code of your game and, once it is over, the game itself are published on public Nostr relays, where anyone can read them. Games created with "Create a game" are never listed. Playing with a stranger connects your two browsers directly, as with a friend.</div>
   </div>
   <div class="panel" id="cartep">
     <h2>Your game, à la carte <span id="lobbyRulesN" style="color:var(--accent);text-transform:none;letter-spacing:0"></span></h2>
@@ -519,7 +524,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
   </section>
 </main>
-<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-04 14:39 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
+<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-04 14:45 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/* Chess à la Carte engine — implements RULES.md. Works in Node (module.exports) and in the browser (window.ChessALaCarte). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
