@@ -386,5 +386,5 @@ async function createClub(art, actions) {
     overlay(c,t,fr,f,W,H,portrait);
     return f;
   }
-  return { draw, mix: ChessScore.mix };
+  return { draw, score: ChessScore };
 }

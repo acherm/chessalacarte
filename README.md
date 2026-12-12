@@ -24,7 +24,7 @@ to compare a rule with the card game it was borrowed from.
 | `chessalacarte.uvl` | Feature model of the variation points (implemented or only identified). Not yet checked with a UVL parser. |
 | `lean/` | Lean 4 formalization (see `lean/README.md` or the section below). |
 | `src/engine.js`, `src/ai.js`, `src/ui.html`, `build.js` | Sources; `node build.js` regenerates `chessalacarte.html`. |
-| `src/reel.js`, `src/tabletop.js`, `src/tabletop.css`, `src/staunton.webp` | The 30-second tabletop replay (`#tabletop`). The page includes the rendered chessmen, draws the board and cards on a canvas, and synthesizes the sound locally. |
+| `src/reel.js`, `src/tabletop.js`, `src/tabletop.css`, `src/staunton.webp` | The 30-second tabletop replay (`#tabletop`). The silent animation draws the chessmen, board and cards on a canvas. |
 | `at-the-table.html` | Self-contained 3D replay with Mia. Open directly or choose **Discover → Watch Mia play in 3D**. |
 | `src/club.html`, `src/club.js`, `src/actor.js`, `src/mia.glb` | WebGL scene, camera, character and hand animation for the 3D replay. The sources and licenses for the character and Three.js are listed in [vendor/README.txt](vendor/README.txt). |
 | `scripts/render-club.js` | Optional portrait MP4 export of Mia’s replay. |
@@ -64,7 +64,8 @@ then follow her as Reverse gives you White. The replay uses the six draws in §7
 
 Click the picture or press Space to pause. The arrows step between draws. Drag the
 timeline to inspect a landing. The speed button cycles through 1×, 1.5× and 0.75×.
-The direct link opens muted. Reduced-motion mode starts paused. English and French
+The deck, face-up card and discard pile stay to the right of the board, including
+during Reverse. This replay is silent. Reduced-motion mode starts paused. English and French
 follow the language selected in the game.
 
 ### Optional video export
@@ -87,7 +88,7 @@ node scripts/render.js tabletop tabletop.mp4 en
 node scripts/render.js reel-Ddg737mMDe8/Ddg737mMDe8.mp4 terrace-fr.mp4 fr
 ```
 
-The first command produces a 1920 × 1080 animation with its own sound. The second
+The first command produces a silent 1920 × 1080 animation. The second
 uses a local copy of Alexandre Berthaut’s original 1080 × 1920, 30 fps reel. Its
 captions and highlights are timed to that recording. The queen touches down first
 on the filmed +2. The tabletop follows the written trace, bishop first. The position

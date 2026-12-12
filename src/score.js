@@ -2,12 +2,12 @@
 // Keep the recordings inside the optional replay only.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(name => require('fs').readFileSync(require.resolve('./sound/' + name + '.wav')));
+    module.exports = factory(require('./engine'), require('./reel'), name => require('fs').readFileSync(require.resolve('./sound/' + name + '.wav')));
   } else {
     const recordings = /*__VOICE__*/{};
-    root.ChessScore = factory(name => Uint8Array.from(atob(recordings[name]), ch => ch.charCodeAt(0)));
+    root.ChessScore = factory(root.ChessALaCarte, root.ChessReel, name => Uint8Array.from(atob(recordings[name]), ch => ch.charCodeAt(0)));
   }
-})(typeof self === 'undefined' ? this : self, function (read) {
+})(typeof self === 'undefined' ? this : self, function (E, R, read) {
   const rate = 24000;
   const cues = [
     ['chuckle',5.01,.54], ['gasp',9.49,.47], ['laugh',28.43,.57]
@@ -33,8 +33,60 @@
     return 0;
   }
 
-  function mix(effects) {
-    const out = new Float32Array(effects.length);
+  // A short mono Foley track. Seeded noise gives the paper its rasp. Each
+  // wooden contact excites a few rapidly decaying, inharmonic resonances.
+  function effects(actions) {
+    const { turns, duration } = R, pi = Math.PI;
+    const samples = new Float32Array(Math.ceil(duration * rate));
+    const rand = E.mulberry32(57), noise = () => rand() * 2 - 1;
+    function sound(at, length, sample) {
+      const first = Math.round(at * rate);
+      for (let i = 0; i < length * rate && first + i < samples.length; i++) samples[first + i] += sample(i / rate);
+    }
+    function knock(at, frequency, volume) {
+      sound(at, .32, t => {
+        const s = 2 * pi * frequency * t;
+        return volume * Math.min(1, t * 1700) * (noise() * .5 * Math.exp(-t * 210) +
+          Math.sin(s) * .48 * Math.exp(-t * 35) + Math.sin(s * 2.71) * .34 * Math.exp(-t * 59) +
+          Math.sin(s * 5.2) * .18 * Math.exp(-t * 82) + Math.sin(t * 741) * .37 * Math.exp(-t * 26));
+      });
+    }
+    function slide(at, length, volume, damping) {
+      let last = 0;
+      sound(at, length, t => {
+        const p = t / length;
+        last += (noise() - last) * damping;
+        return last * volume * Math.sin(pi * p) * (.8 + .2 * Math.sin(p * 18));
+      });
+    }
+    function note(at, freq) {
+      sound(at, 1, t => {
+        const s = t * 2 * pi * freq;
+        return Math.min(t * 100, 1) * Math.exp(-6 * t) * (.097 * Math.sin(s) + .038 * Math.sin(s * 2.01));
+      });
+    }
+    for (const turn of turns) {
+      slide(turn.reveal - .66, .34, .18, .46);
+      slide(turn.reveal - .16, .21, .22, .76);
+      if (turn.start) { slide(turn.reveal - .75, .19, .23, .6); knock(turn.reveal - .58, 233, .26); }
+    }
+    for (const a of actions) {
+      slide(a.lift, .12, .13, .23);
+      knock(a.land, 340 + rand() * 167, .65);
+      knock(a.land + .042, 700, .12);
+      if (a.victim) knock(a.land + .42, 301, .39);
+    }
+    slide(19.89, 2.14, .26, .064);
+    knock(22.09, 146, .63);
+    for (const [at, notes] of [[13.68, [523, 784]], [18.68, [392, 523, 659, 784]], [24, [330, 247]], [27.85, [523, 659, 784, 1047, 1319, 1568]]]) {
+      notes.forEach((f, i) => note(at + i * .12, f));
+    }
+    return samples;
+  }
+
+  function soundtrack(actions) {
+    const board = effects(actions);
+    const out = new Float32Array(board.length);
     const beat = .495, tau = 2*Math.PI;
     let seed = 127;
     const noise = () => ((seed=seed*16807%2147483647)/1073741824)-1;
@@ -96,12 +148,12 @@
       const t=i/rate;
       const hush = (t>4.93 && t<5.96) || (t>9.33 && t<10.35) || t>28.4;
       gain += ((hush ? .46 : .88)-gain)*.0011;
-      out[i] = (out[i]*gain + effects[i]*.80)*Math.min(1,(out.length-i)/1200);
+      out[i] = (out[i]*gain + board[i]*.80)*Math.min(1,(out.length-i)/1200);
     }
     for (const {frames,start,level} of cues) {
       for (let i=0;i<frames.length && start+i<out.length;i++) out[start+i]+=level*frames[i]/32768;
     }
     return out;
   }
-  return { mix, activity };
+  return { soundtrack, activity, rate };
 });

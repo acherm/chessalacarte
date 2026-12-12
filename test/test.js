@@ -95,13 +95,13 @@ test('Mia returns the filmed queen first and reaches the same checkmate', () => 
 });
 test('the 3D score stays in sync and leaves headroom for the recorded reactions', () => {
   const R = require('../src/reel'), score = require('../src/score');
-  const effects = require('../src/tabletop')().soundtrack(R.timeline(R.filmedTurns).actions, 24000);
-  const mix = score.mix(effects);
+  const { actions } = R.timeline(R.filmedTurns);
+  const mix = score.soundtrack(actions);
   assert.strictEqual(mix.length, Math.ceil(R.duration * 24000));
   assert.ok(mix.every(sample => Math.abs(sample) < 1));
   assert.ok(score.activity(5.33) > .1 && score.activity(9.75) > .1 && score.activity(28.74) > .1);
   assert.strictEqual(score.activity(22), 0);
-  assert.deepStrictEqual(mix, score.mix(effects));
+  assert.deepStrictEqual(mix, score.soundtrack(actions));
 });
 test('tabletop seeks preserve pieces on the board, in flight and in reserve', () => {
   const R = require('../src/reel'), { pieces } = require('../src/tabletop')();

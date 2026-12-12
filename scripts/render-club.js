@@ -31,8 +31,7 @@ async function render(output, lang = 'en') {
       canvas.width = width;
       canvas.height = height;
     }, { width, height });
-    const effects = require('../src/tabletop')().soundtrack(R.timeline(R.filmedTurns).actions, 24000);
-    const music = require('../src/score').mix(effects);
+    const music = require('../src/score').soundtrack(R.timeline(R.filmedTurns).actions);
     encoder = spawn('ffmpeg', ['-n', '-loglevel', 'error',
       '-f', 'image2pipe', '-framerate', String(fps), '-vcodec', 'mjpeg', '-i', 'pipe:0',
       '-f', 'f32le', '-ar', '24000', '-ac', '1', '-i', 'pipe:3',

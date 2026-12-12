@@ -98,28 +98,23 @@ async function render(input, output, lang = 'en') {
   const table = input === 'tabletop', fr = lang === 'fr';
   const canvas = createCanvas(table ? 1920 : W, table ? 1080 : H);
   const c = canvas.getContext('2d');
-  let draw, score;
+  let draw;
   if (table) {
     const movie = require('../src/tabletop')(createCanvas);
     const images = movie.assets(), pieces = await loadImage(require.resolve('../src/staunton.webp'));
-    score = movie.soundtrack(actions, 24000);
     draw = t => movie.paint(c, pieces, images, actions, t, fr);
   } else draw = t => overlay(c, t, fr);
 
-  // The animation has synthesized sound. The terrace edit keeps its original audio.
+  // The tabletop replay is silent. The terrace edit keeps its original audio.
   const encoder = spawn('ffmpeg', ['-n', '-loglevel', 'error',
     '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', canvas.width + 'x' + canvas.height, '-r', '30', '-i', 'pipe:0',
-    ...(table ? ['-f', 'f32le', '-ar', '24000', '-ac', '1', '-i', 'pipe:3', '-map', '0:v', '-map', '1:a']
-      : ['-i', input, '-filter_complex', '[1:v][0:v]overlay=shortest=1:format=auto,format=yuv420p[v]', '-map', '[v]', '-map', '1:a?']),
-    '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'fast', '-crf', '17', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', output],
-  { stdio: ['pipe', 'inherit', 'inherit', table ? 'pipe' : 'ignore'] });
+    ...(table ? ['-an'] : ['-i', input, '-filter_complex', '[1:v][0:v]overlay=shortest=1:format=auto,format=yuv420p[v]',
+      '-map', '[v]', '-map', '1:a?', '-c:a', 'aac', '-b:a', '160k']),
+    '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'fast', '-crf', '17', '-movflags', '+faststart', output],
+  { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = once(encoder, 'close');
   // If ffmpeg refuses an existing output, report its exit status instead of EPIPE.
   encoder.stdin.on('error', () => {});
-  if (table) {
-    encoder.stdio[3].on('error', () => {});
-    encoder.stdio[3].end(Buffer.from(score.buffer));
-  }
   for (let frame = 0; frame < R.duration * 30; frame++) {
     draw(frame / 30);
     await new Promise(resolve => encoder.stdin.write(canvas.data(), resolve));

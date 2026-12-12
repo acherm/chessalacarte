@@ -5,13 +5,13 @@
     module.exports = createCanvas => factory(require('./engine'), require('./reel'), createCanvas);
   } else {
     let open;
-    root.playTabletop = (fr, silent = false, createStage) => {
+    root.playTabletop = (fr, createStage) => {
       if (!open) open = factory(root.ChessALaCarte, root.ChessReel, (w, h) => {
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         return canvas;
       }).player();
-      return open(fr, silent, createStage);
+      return open(fr, createStage);
     };
   }
 })(typeof self !== 'undefined' ? self : this, function (E, R, createCanvas) {
@@ -136,17 +136,17 @@
     }
     return { all, trail };
   }
-  function drawBoard(c, img, a, actions, t, portrait) {
+  function drawBoard(c, img, a, actions, t, { portrait, boardX, boardY, unit }) {
     const { all, trail } = pieces(t, actions);
     const flip = ramp(t, 19.78, 22.09);
     const angle = pi * flip - .036 + .011 * Math.sin(t * .58);
     const spin = Math.sin(pi * flip);
-    const ca = Math.cos(angle), sa = Math.sin(angle), depth = .68;
+    const ca = Math.cos(angle), sa = Math.sin(angle), depth = portrait ? .82 : .68;
     const punch = ramp(t, 26.36, 28.36);
-    const size = (portrait ? 106 : 109) * (1 - .32 * spin ** .65 + .012 * Math.sin(t * .74) + .022 * punch);
+    const size = unit * (1 - .32 * spin ** .65 + .012 * Math.sin(t * .74) + .022 * punch);
     const project = (x, y) => [size * (ca * x - sa * y), size * depth * (sa * x + ca * y)];
     c.save();
-    c.translate((portrait ? 540 : 537) - 6 * Math.sin(t * .39), (portrait ? 934 : 444) + 9 * Math.cos(t * .75));
+    c.translate(boardX - 6 * Math.sin(t * .39), boardY + 9 * Math.cos(t * .75));
     // Board thickness and projected contact shadow.
     const w = 8.8 * size;
     c.save(); c.translate(11, 33); c.scale(1, depth); c.rotate(angle);
@@ -235,10 +235,26 @@
     }
     c.restore();
   }
-  function cards(c, a, t, pt) {
-    const dx = pt ? 420 : 1209, y = pt ? 1507 : 690, mid = pt ? 540 : 1312;
-    const dy = y - 19, targetY = pt ? 208 : 245, faceSize = pt ? .86 : .84;
-    const small = pt ? .87 : .75;
+  // The card lane is fixed to the table, independent of the chessboard's
+  // turn. On narrow screens the draw, reveal and discard run top to bottom.
+  function layout(width, height) {
+    if (width / height >= 1.15) return {
+      portrait: false, w: 1600, h: 900, boardX: 537, boardY: 444, unit: 109,
+      draw: [1205, 701], reveal: [1312, 414], discard: [1419, 701],
+      small: .76, faceSize: 1, bow: 48
+    };
+    const h = Math.max(1190, Math.min(1800, 1080 * height / width));
+    const movesBelow = h >= 1450;
+    const boardY = (movesBelow ? .48 : .54) * h;
+    return {
+      portrait: true, w: 1080, h, movesBelow, boardX: 416, boardY, unit: 86,
+      draw: [948, boardY - 240], reveal: [950, boardY], discard: [954, boardY + 248],
+      small: .74, faceSize: .88, bow: 3
+    };
+  }
+  function cards(c, a, t, scene) {
+    const { draw: [dx, y], reveal: [mid, targetY], discard: [endX, endY], small, faceSize } = scene;
+    const dy = y - 19;
     for (let i = 0; i < 10; i++) playingCard(c, a, 'back', dx + 1.3 * Math.sin(i * 19), y - i * 2, small, -.127 + .018 * Math.sin(7 * i), .71, 0, 0, i === 0);
     for (let j = 0; j < turns.length; j++) {
       const turn = turns[j], start = turn.reveal - .66;
@@ -248,110 +264,68 @@
       const flip = ramp(t, turn.reveal - .32, turn.reveal + .29);
       const air = lift - drop, bow = Math.sin(lift * pi), fall = Math.sin(drop * pi);
       const skew = Math.sin(j * 49 + 3) * .15;
-      const cx = mix(mix(dx, mid, lift), mid + (pt ? 124 : 99), drop) + 71 * fall - (pt ? 363 : 64) * bow;
-      const cy = mix(mix(dy, targetY, lift), y - j * 2.5, drop) - 15 * bow - 34 * fall;
-      const angle = mix(mix(-.127, -.1 + .041 * Math.sin(2.4 * t), lift), skew, drop) - bow * .29 + fall * .155;
-      playingCard(c, a, turn.k, cx, cy, mix(small, faceSize, air) + .16 * bow, angle, .71 + .29 * air, flip, air, j === 0 || drop < 1);
+      const cx = mix(mix(dx, mid, lift), endX, drop) + scene.bow * (fall - bow);
+      const cy = mix(mix(dy, targetY, lift), endY - j * 2.5, drop) - 15 * bow - 34 * fall;
+      // A restrained tilt keeps even the corners inside the narrow column.
+      const tilt = scene.portrait ? .18 : 1;
+      const angle = mix(mix(-.127, -.1 + .041 * Math.sin(2.4 * t), lift), skew, drop) + tilt * (fall * .155 - bow * .29);
+      playingCard(c, a, turn.k, cx, cy, mix(small, faceSize, air) + .16 * tilt * bow, angle, .71 + .29 * air, flip, air, j === 0 || drop < 1);
     }
   }
-  function lettering(c, t, f, fr, pt) {
-    const mid = pt ? 540 : 1312, w = pt ? 969 : 465, y = pt ? 414 : 437;
+  function lettering(c, t, f, fr, scene) {
+    const { portrait: pt, h, boardY, movesBelow } = scene;
+    const mid = pt ? 540 : 1312, w = pt ? 969 : 465;
+    const header = boardY - 405, footer = h - boardY - 398;
+    const whoY = pt ? header * (movesBelow ? .33 : .21) : 56;
+    const y = pt ? header * (movesBelow ? .65 : .51) : 132;
+    const movesY = movesBelow ? h - footer * .73 : y + (pt ? 74 : 49);
+    const captionY = pt ? h - footer * (movesBelow ? .28 : .5) : 845;
     const headline = 'bold italic ' + (pt ? 86 : 51) + 'px Georgia, serif';
     const intro = !f.turn;
     c.save();
     c.shadowColor = '#00141296'; c.shadowOffsetY = 3; c.shadowBlur = 10;
     if (intro) {
       c.globalAlpha = ramp(t, 1.38, 1.07);
-      const top = pt ? 244 : 257;
+      const top = pt ? header * .44 : 256;
       text(c, f.title, 'bold italic ' + (pt ? 120 : 70) + 'px Georgia, serif', mid, top, paper, w);
       text(c, f.caption, 'bold ' + (pt ? 53 : 33) + 'px Arial, sans-serif', mid, top + (pt ? 102 : 79), gold, w);
-      star(c, mid, top - (pt ? 122 : 87), 17, gold);
+      if (!pt || top > 150) star(c, mid, top - (pt ? 122 : 87), 17, gold);
     } else {
       const age = t - f.turn.reveal;
       const next = turns[f.i + 1]?.reveal ?? 33;
       const fade = ramp(age, 0, .15) * ramp(t, next - 1.04, next - 1.23);
       c.globalAlpha = fade;
-      text(c, f.who.toUpperCase(), 'bold ' + (pt ? 37 : 25) + 'px Arial, sans-serif', mid, pt ? 38 : 65, gold, w);
+      text(c, f.who.toUpperCase(), 'bold ' + (pt ? 37 : 25) + 'px Arial, sans-serif', mid, whoY, gold, w);
       const nameWidth = Math.min(w, c.measureText(f.who.toUpperCase()).width);
-      for (const d of [-1, 1]) star(c, mid + d * (nameWidth / 2 + 28), pt ? 38 : 65, pt ? 10 : 7, gold);
+      for (const d of [-1, 1]) star(c, mid + d * (nameWidth / 2 + 28), whoY, pt ? 10 : 7, gold);
       text(c, f.title, headline, mid, y + 15 * (1 - fade), paper, w);
       if (f.moves.length) {
-        c.save(); c.translate(mid, y + (pt ? 63 : 48)); c.scale(pt ? 1 : .65, pt ? 1 : .65);
+        c.save(); c.translate(mid, movesY);
+        const scale = movesBelow ? 1.24 : pt ? 1 : .65; c.scale(scale, scale);
         const width = Math.min(705, f.moves.length * 183);
         R.moves(c, t, f.moves, -width / 2, 0, width); c.restore();
       } else {
         const label = f.i === 3 ? (fr ? 'INVERSION' : 'REVERSE') : (fr ? 'PASSE' : 'SKIP');
-        text(c, label, 'bold ' + (pt ? 38 : 25) + 'px Arial, sans-serif', mid, y + (pt ? 88 : 63), gold, w);
+        text(c, label, 'bold ' + (pt ? 38 : 25) + 'px Arial, sans-serif', mid, movesY + (pt ? 25 : 17), gold, w);
       }
       c.globalAlpha = f.opacity;
-      text(c, f.caption, 'bold ' + (pt ? 54 : 31) + 'px Arial, sans-serif', mid, (pt ? 1726 : 845) + 10 * (1 - f.opacity), paper, w);
+      text(c, f.caption, 'bold ' + (pt ? 54 : 31) + 'px Arial, sans-serif', mid, captionY + 10 * (1 - f.opacity), paper, w);
     }
     c.restore();
   }
   function paint(c, img, a, actions, t, fr) {
     const width = c.canvas.width, height = c.canvas.height;
-    const pt = width / height < 1.15;
-    const w = pt ? 1080 : 1600, h = pt ? 1800 : 900;
+    const scene = layout(width, height), { w, h } = scene;
     const s = Math.min(width / w, height / h);
     const f = R.frame(t, fr);
     c.save(); c.drawImage(a.cloth, 0, 0, width, height);
     c.translate((width - w * s) / 2, (height - h * s) / 2); c.scale(s, s);
-    drawBoard(c, img, a, actions, t, pt);
-    cards(c, a, t, pt); lettering(c, t, f, fr, pt);
+    drawBoard(c, img, a, actions, t, scene);
+    cards(c, a, t, scene); lettering(c, t, f, fr, scene);
     R.celebrate(c, t - 27.8, w, h);
     c.restore();
     return f;
   }
-  // A short mono Foley track. Seeded noise gives the paper its rasp. Each
-  // wooden contact excites a few rapidly decaying, inharmonic resonances.
-  function soundtrack(actions, rate) {
-    const samples = new Float32Array(Math.ceil(duration * rate));
-    const rand = E.mulberry32(57), noise = () => rand() * 2 - 1;
-    function sound(at, length, sample) {
-      const first = Math.round(at * rate);
-      for (let i = 0; i < length * rate && first + i < samples.length; i++) samples[first + i] += sample(i / rate);
-    }
-    function knock(at, frequency, volume) {
-      sound(at, .32, t => {
-        const s = 2 * pi * frequency * t;
-        return volume * Math.min(1, t * 1700) * (noise() * .5 * Math.exp(-t * 210) +
-          Math.sin(s) * .48 * Math.exp(-t * 35) + Math.sin(s * 2.71) * .34 * Math.exp(-t * 59) +
-          Math.sin(s * 5.2) * .18 * Math.exp(-t * 82) + Math.sin(t * 741) * .37 * Math.exp(-t * 26));
-      });
-    }
-    function slide(at, length, volume, damping) {
-      let last = 0;
-      sound(at, length, t => {
-        const p = t / length;
-        last += (noise() - last) * damping;
-        return last * volume * Math.sin(pi * p) * (.8 + .2 * Math.sin(p * 18));
-      });
-    }
-    function note(at, freq) {
-      sound(at, 1, t => {
-        const s = t * 2 * pi * freq;
-        return Math.min(t * 100, 1) * Math.exp(-6 * t) * (.097 * Math.sin(s) + .038 * Math.sin(s * 2.01));
-      });
-    }
-    for (const turn of turns) {
-      slide(turn.reveal - .66, .34, .18, .46);
-      slide(turn.reveal - .16, .21, .22, .76);
-      if (turn.start) { slide(turn.reveal - .75, .19, .23, .6); knock(turn.reveal - .58, 233, .26); }
-    }
-    for (const a of actions) {
-      slide(a.lift, .12, .13, .23);
-      knock(a.land, 340 + rand() * 167, .65);
-      knock(a.land + .042, 700, .12);
-      if (a.victim) knock(a.land + .42, 301, .39);
-    }
-    slide(19.89, 2.14, .26, .064);
-    knock(22.09, 146, .63);
-    for (const [at, notes] of [[13.68, [523, 784]], [18.68, [392, 523, 659, 784]], [24, [330, 247]], [27.85, [523, 659, 784, 1047, 1319, 1568]]]) {
-      notes.forEach((f, i) => note(at + i * .12, f));
-    }
-    return samples;
-  }
-
   const paths = {
     play: 'M6 4l13 8-13 8Z', pause: 'M7 5v14M17 5v14', close: 'M5 5l14 14M5 19L19 5',
     prev: 'M5 5v14M19 5L8 12l11 7Z', next: 'M19 5v14M5 5l11 7-11 7Z',
@@ -365,14 +339,14 @@
     d.innerHTML = '<div class="tableTop"><b>Chess à la Carte</b><a href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener"></a><button class="exit"></button></div>' +
       '<canvas tabindex="0" role="img"></canvas><span class="tableCaption" aria-live="polite"></span>' +
       '<div class="tableBar"><button class="prev"></button><button class="play"></button><button class="next"></button>' +
-      '<input type="range" min="0" max="' + duration + '" step="0.01" value="0"><output></output><button class="rate"></button><button class="audio"></button></div>';
+      '<input type="range" min="0" max="' + duration + '" step="0.01" value="0"><output></output><button class="rate"></button></div>';
     document.body.appendChild(d);
     const q = key => d.querySelector(key);
     const seek = q('input'), canvas = q('canvas'), c = canvas.getContext('2d', { alpha: false });
     const img = new Image();
     let actions;
     let a, fr, stage, time = 0, speed = 1, running = false, last = 0, raf = 0;
-    let audio, buffer, source, muted = false, scrubbing = false;
+    let audioButton, audio, buffer, source, muted = true, scrubbing = false;
     const L = (en, french) => fr ? french : en;
     function button(cls, label, icon) {
       const el = q('.' + cls);
@@ -381,8 +355,10 @@
     }
     function labels() {
       button('play', running ? L('Pause', 'Pause') : time === duration ? L('Replay', 'Revoir') : L('Play', 'Lecture'), running ? 'pause' : time === duration ? 'replay' : 'play');
-      if (stage) q('.audio').setAttribute('aria-pressed',String(!muted));
-      button('audio', muted ? L('Turn on sound', 'Activer le son') : L('Mute', 'Couper le son'), muted ? 'mute' : 'sound');
+      if (audioButton) {
+        audioButton.setAttribute('aria-pressed', String(!muted));
+        button('audio', muted ? L('Turn on sound', 'Activer le son') : L('Mute', 'Couper le son'), muted ? 'mute' : 'sound');
+      }
       q('.rate').textContent = speed + '×';
     }
     function stopAudio() {
@@ -390,12 +366,11 @@
     }
     function syncAudio() {
       stopAudio();
-      if (muted || !running || scrubbing) return;
+      if (!audioButton || muted || !running || scrubbing) return;
       if (!audio) {
         audio = new AudioContext();
-        const effects = soundtrack(actions, 24000);
-        const pcm = stage ? stage.mix(effects) : effects;
-        buffer = audio.createBuffer(1, pcm.length, 24000);
+        const pcm = stage.score.soundtrack(actions);
+        buffer = audio.createBuffer(1, pcm.length, stage.score.rate);
         buffer.copyToChannel(pcm, 0);
       }
       if (audio.state === 'suspended') audio.resume();
@@ -448,7 +423,6 @@
       speed = speed === 1 ? 1.5 : speed === 1.5 ? .75 : 1;
       syncAudio(); labels();
     };
-    q('.audio').onclick = () => { muted = !muted; syncAudio(); labels(); };
     seek.onpointerdown = e => { seek.setPointerCapture(e.pointerId); scrubbing = true; stopAudio(); cancelAnimationFrame(raf); };
     seek.oninput = () => jump(+seek.value);
     seek.onlostpointercapture = seek.onpointerup = seek.onpointercancel = () => {
@@ -463,8 +437,8 @@
     document.addEventListener('visibilitychange', () => { if (d.open && document.hidden) play(false); });
     window.addEventListener('resize', resize);
     img.src = art;
-    return async function open(french, silent, createStage) {
-      fr = french; time = 0; muted = silent || !window.AudioContext; speed = 1;
+    return async function open(french, createStage) {
+      fr = french; time = 0; muted = true; speed = 1;
       await img.decode();
       if (!a) a = assets();
       actions = R.timeline(createStage ? R.filmedTurns : R.turns).actions;
@@ -473,7 +447,12 @@
         d.addEventListener('close', () => { location.href = 'chessalacarte.html?lang=' + (fr ? 'fr' : 'en'); }, { once: true });
       }
       q('a').textContent = L('Original video', 'Vidéo originale') + ' ↗';
-      q('.audio').hidden = !window.AudioContext;
+      if (stage?.score && window.AudioContext && !audioButton) {
+        audioButton = document.createElement('button');
+        audioButton.className = 'audio';
+        audioButton.onclick = () => { muted = !muted; syncAudio(); labels(); };
+        q('.tableBar').appendChild(audioButton);
+      }
       const title = stage ? L('3D replay with Mia', 'Partie en 3D avec Mia') : L('Tabletop replay', 'La partie sur table');
       d.setAttribute('aria-label', title); canvas.setAttribute('aria-label', title);
       seek.setAttribute('aria-label', L('Seek', 'Position de lecture'));
@@ -485,5 +464,5 @@
       play(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     };
   }
-  return { player, assets, paint, soundtrack, pieces };
+  return { player, assets, paint, pieces };
 });
