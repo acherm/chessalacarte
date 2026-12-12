@@ -11,6 +11,11 @@ body{margin:0;color:#ffefc8;background:#051d1c;font:16px/1.5 system-ui,sans-seri
 main{width:min(90%,40rem);text-align:center;margin:35vh auto}
 a{color:inherit}
 /*__TABLECSS__*/
+#tableFilm .audio[aria-pressed=false] { color:#ffdb85; }
+@media (min-width:500px) {
+  #tableFilm .audio[aria-pressed=false] { display:flex; align-items:center; gap:7px; }
+  #tableFilm .audio[aria-pressed=false]::after { content:attr(aria-label); font-size:13px; }
+}
 </style>
 </head>
 <body>
@@ -20,6 +25,8 @@ a{color:inherit}
 <script>/*__REEL__*/</script>
 <script>/*__TABLETOP__*/</script>
 <script>/*__THREE__*/</script>
+<script>/*__SET__*/</script>
+<script>/*__SCORE__*/</script>
 <script>/*__ACTOR__*/</script>
 <script>/*__CLUB__*/</script>
 <script>

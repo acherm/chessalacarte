@@ -36,7 +36,9 @@ to compare a rule with the card game it was borrowed from.
 ## Watch Mia play in 3D
 
 Open **Discover → Watch Mia play in 3D** or [at-the-table.html](at-the-table.html).
-You sit opposite Mia. She plays White until the Reverse card swaps your colours.
+You sit opposite Mia on a seaside terrace. She plays White until Reverse swaps
+your colours. Turn on sound for the laughter, the card and piece sounds and
+a short swing accompaniment.
 The chess engine supplies the moves. The hands, pieces, captions and camera use
 a shared clock, so you can pause or drag the timeline to examine a capture.
 On +2, Mia returns the queen to f3 and then the bishop to d5, in the order
@@ -46,6 +48,12 @@ Run `node build.js` to rebuild both game pages and the separate 3D replay.
 The replay contains its own model, textures, sounds and renderer. It can run from
 a local file in a browser with WebGL 2. Open `at-the-table.html?lang=fr` for
 French or use `?lang=en` for English. The controls work as in the tabletop replay.
+
+The terrace is built in `src/terrace.js` with a [generated background](src/bay.md).
+Mia’s captured thinking, shrugging, laughing and clapping gestures blend into
+the hand animation. `src/score.js` mixes the music and [recorded reactions](vendor/README.txt)
+with the board sounds and drives her jaw from the strength of the recordings.
+The short lines in quotation marks are captions.
 
 ## Watch the tabletop replay
 

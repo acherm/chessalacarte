@@ -8,7 +8,7 @@ async function createClub(art, actions) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const model = await new T.GLTFLoader().parseAsync(Uint8Array.from(atob('__MODEL__'), x => x.charCodeAt(0)).buffer, '');
-  const actors = [chessActor(T, model.scene, false), chessActor(T, T.clone(model.scene), true)];
+  const actors = [chessActor(T, model.scene, false, model.animations), chessActor(T, T.clone(model.scene), true)];
   for (const actor of actors) scene.add(actor.rig);
   const mat = (color, roughness = .58, metalness = 0) => new T.MeshStandardMaterial({ color, roughness, metalness });
   function mesh(parent, geo, material, x = 0, y = 0, z = 0) {
@@ -28,53 +28,8 @@ async function createClub(art, actions) {
     const m = mesh(parent, new T.PlaneGeometry(width, height), material, x, y, z);
     m.rotation.x = -pi / 2; m.castShadow = false; return m;
   }
-  // Diffuse daylight and a soft, out-of-focus garden through the café windows.
-  function backdrop() {
-    const bg = document.createElement('canvas'); bg.width = 1536; bg.height = 1024;
-    const c = bg.getContext('2d'), rand = E.mulberry32(170);
-    const gradient = c.createLinearGradient(0, 0, 0, 1024);
-    for (const [f, color] of [[0, '#f4e1b4'], [.56, '#88a898'], [1, '#153434']]) gradient.addColorStop(f, color);
-    c.fillStyle = gradient; c.fillRect(0, 0, 1536, 1024);
-    for (let i = 0; i < 4200; i++) {
-      const x = rand() * 1536, y = rand() * 1024;
-      const r = rand() * 28 + 9;
-      const light = rand() > .83;
-      c.globalAlpha = .12 + rand() * .36;
-      c.fillStyle = light ? '#fffde1' : ['#16332f','#527252','#87ab64','#1c593d','#d8c273'][i % 5];
-      c.beginPath(); c.arc(x, y, r, 0, pi * 2); c.fill();
-    }
-    c.globalAlpha = 1;
-    for (const x of [44, 443, 1052, 1451]) {
-      c.fillStyle = '#281f1e'; c.fillRect(x, 0, 41, 1024);
-      c.fillStyle = '#644634'; c.fillRect(x + 4, 0, 12, 1024);
-      c.fillStyle = '#f2b976'; c.fillRect(x + 38, 0, 4, 1024);
-    }
-    for (const y of [74, 490, 869]) {
-      c.fillStyle = '#332721'; c.fillRect(0, y, 1536, 25);
-      c.fillStyle = '#c28e55'; c.fillRect(0, y, 1536, 4);
-    }
-    const soft = document.createElement('canvas'); soft.width = 1536; soft.height = 1024;
-    const ctx = soft.getContext('2d'); ctx.filter = 'blur(10px)'; ctx.drawImage(bg, -22, -22, 1580, 1068);
-    scene.background = map(soft);
-  }
-  backdrop();
-  scene.add(new T.HemisphereLight(0xfff8eb, 0xe9c5b4, 1.53));
-  const sun = new T.DirectionalLight(0xffebce, 2.12);
-  sun.position.set(-1.3, 2.1, 1.52); sun.castShadow = true;
-  sun.shadow.mapSize.set(1536, 1536);
-  Object.assign(sun.shadow.camera, { left: -.66, right: .66, bottom: -.57, top: .90, near: .4, far: 4.5 });
-  sun.shadow.normalBias = .00135; sun.shadow.bias = -.00012;
-  scene.add(sun);
-  const rim = new T.DirectionalLight(0xffdda3, 2.68);
-  rim.position.set(1.37, 1.58, -1.7); scene.add(rim);
+  const frameBay = await terrace(T, scene, E, { mat, mesh, box, plane, map });
   const bronze = mat(0xe4aa67, .24, .45), walnut = mat(0x5e341f, .29);
-  const felt = mat(0xc0ebe5, .82); felt.map = map(art.cloth);
-  box(scene, 2, .057, 1.10, walnut, 0, -.031, .202);
-  plane(scene, 2, 1.10, felt, 0, 0, .202);
-  box(scene, 2, .004, .011, bronze, 0, .001, -.342);
-  // Bentwood chair.
-  box(scene, .395, .26, .024, walnut, 0, .134, -.542);
-  box(scene, .401, .009, .028, bronze, 0, .264, -.542);
   const board = new T.Group(); scene.add(board);
   const unit = .046, top = .019, width = unit * 8.8;
   box(board, width, top, width, walnut, 0, top / 2, 0);
@@ -87,6 +42,13 @@ async function createClub(art, actions) {
     return plane(board, unit, unit, new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false }), 0, top + .00032, 0);
   }
   const highlights = [marker(0xffde55), marker(0xffd333), marker(0xe32e2e)];
+  // The bishop returned on +2 guards the queen on f7.
+  const trail = Array.from({length:7},(_,i) => {
+    const p = square(E.sqOf('d5')).lerp(square(E.sqOf('f7')),.19+.1*i);
+    const dot = mesh(board,new T.SphereGeometry(.0031,12,8),new T.MeshBasicMaterial({color:0xffe399}),p.x,top+.001,p.z);
+    dot.castShadow = false;
+    return dot;
+  });
   // Turned boxwood and ebonised pieces. All profiles use the square as one unit.
   const heights = [0, .81, 1.11, 1.21, .94, 1.34, 1.51];
   const grip = p => unit * (heights[E.typeOf(p)] - .135);
@@ -191,18 +153,22 @@ async function createClub(art, actions) {
       const m = highlights[which]; m.visible=true; m.material.opacity=alpha;
       m.position.copy(square(where)); m.position.y+=.0003;
     }
-    function flight(piece, src, dest, u, height, bend=0) {
-      const p = piece.m.position.lerpVectors(src, dest, ramp(u,.09,.91));
-      const lift = Math.sin(pi * u);
+    function flight(piece, src, dest, u, height, bend) {
+      const travel = ramp(u,.085,.942);
+      const p = piece.m.position.lerpVectors(src,dest,travel);
+      const lift = Math.sin(pi * ramp(u,-.04,1.04)) * Math.min(1,u*19,(1-u)*19);
       p.y += height * lift; p.x += bend * lift;
-      piece.m.rotation.z = .054 * Math.sin(pi*2*u);
+      piece.m.rotation.z = .073 * Math.sin(pi*2*travel);
     }
     for (const {from,to,piece,victim,lift,land,i} of paths) {
       const near = E.colorOf(piece.pc) === E.B || i === 9;
-      const side = [-1,1,-1,1,1,-1,-1,-1,1,1][i];
+      const side = [-1,-1,-1,1,1,-1,-1,-1,1,1][i];
       const src = from === null ? reserve(piece.pc) : square(from), end = square(to);
       const u = Math.min(1,Math.max(0,(t-lift)/(land-lift)));
-      if (t >= lift) flight(piece,src,end,u,from===null ? .112 : (E.typeOf(piece.pc) === E.N ? .083 : .06));
+      if (t >= lift) {
+        const height = [.033,.071,.089,.075,.069,.032,.066,.123,.093,.092][i];
+        flight(piece,src,end,u,height,side*(i%2 ? .009 : .004));
+      }
       const target = t < lift ? src.clone() : piece.m.position.clone();
       target.y += grip(piece.pc);
       // At a capture the spare fingers take the victim at the outside
@@ -229,12 +195,30 @@ async function createClub(art, actions) {
         if (from !== null) spot(0, from, .31);
       }
       // The knight and b-pawn each move twice without changing hands.
-      if (i === 3 || i === 5) {
+      if (i < 3) {
+        // White plays all three moves with her right hand. Between the
+        // landings she opens her grip and arcs directly to the next piece.
+        const next = paths[i+1];
+        if ((t >= lift && t <= land) || (i === 0 && t < lift) || (i === 2 && t > land)) {
+          reach(near,side,lift,land,target);
+        } else if (i < 2 && t > land && t < next.lift) {
+          const k = (t-land)/(next.lift-land);
+          const dest = square(next.from);
+          dest.y += grip(next.piece.pc);
+          const point = target.lerp(dest,ramp(k,.02,.98));
+          point.y += .083*Math.sin(k*pi);
+          contacts[0][0].push({point,weight:1,pinch:1-Math.sin(pi*k)});
+        }
+      } else if (i === 3 || i === 5) {
         if (t < land) reach(near, side, lift, paths[i+1].land, target);
       } else if (i === 4 || i === 6) {
         if (t >= paths[i-1].land) reach(near, side, paths[i-1].lift, release, target);
       } else reach(near, side, lift, release, target);
     }
+    trail.forEach((dot,j) => {
+      dot.visible = t>28.04 && t<28.83;
+      dot.scale.setScalar(ramp(t,28.04+.037*j,28.12+.037*j));
+    });
     if(t>27.76) { spot(2,E.sqOf('e8'),.84); spot(1,E.sqOf('f7'),.6); }
     for (const p of pieceSet) {
       const a = p.m.position;
@@ -248,12 +232,18 @@ async function createClub(art, actions) {
       const age=t-reveal, near=j%2===1, dir=near?-1:1;
       card.visible=age >= -.68;
       if(age < -1.32) continue;
-      const lift = ramp(age,-.68,-.03), put = ramp(age,.18,.59), high = lift-put;
+      const lift = ramp(age,-.68,-.08);
+      const put = ramp(age,j===4 ? .03 : .17,.59), high = lift-put;
+      const flourish = [1,.62,1.22,.91,.85,.58][j];
+      const wobble = .08*Math.sin(age*12+.7*j);
       card.position.copy(deck).lerp(discard,put);
-      card.position.y += .00092*j*put + high*.135;
-      card.position.z -= dir * high * .042;
-      card.position.x -= high * .027;
-      card.rotation.set(pi/2 - pi*ramp(age,-.41,.5),0, -.12*high + .12*put*Math.sin(j*23+1),'XYZ');
+      card.position.y += .00092*j*put + high*(.078+.105*flourish);
+      card.position.z -= dir*high*(.028+.078*flourish);
+      card.position.x -= high*(.018+.099*flourish+.012*Math.sin(9*age));
+      const flip = ramp(age,-.48,.06);
+      const turnCard = flip*.55+.45*ramp(age,.14,.56);
+      card.rotation.set(pi/2-pi*turnCard+wobble*high, (.37-flourish*.41)*high,
+        (.18*Math.sin(j+2)+wobble)*high + .14*put*Math.sin(j*23+1),'XYZ');
       const target = v(.022,-.018*dir,0).applyQuaternion(card.quaternion).add(card.position);
       reach(near,dir,reveal-.68,reveal+.59,target,.54,.42);
       focus.lerp(card.position,ramp(age,-1.14,-.83) * ramp(age,.68,.38));
@@ -271,8 +261,11 @@ async function createClub(art, actions) {
     }
     for (const [i, actor] of actors.entries()) {
       const hands = sides.map((s,h) => {
-        const rest = .077 + .006 * Math.sin(t * 2.4 + s) + .043 * ramp(t,19.31,19.81) * ramp(t,22.68,22.1);
-        const idle = i ? v(s*.314,.046,-.61) : v(s*rest,-.012,-.279);
+        const wait = ramp(t,4.87,5.48)*ramp(t,12.76,12.12);
+        const turnAside = ramp(t,19.31,19.81)*ramp(t,22.68,22.1);
+        const rest = .077+.013*Math.sin(t*1.73+s)+.051*turnAside+.034*wait;
+        const idle = i ? v(s*.375,.036,-.85) :
+          v(s*rest+.022*Math.sin(t*.91),-.011+.004*Math.cos(t*2.35+s),-.292+.016*Math.sin(t*1.23+s*1.4));
         const list = contacts[i][h];
         // Crossfade overlapping approaches as the grip opens.
         const total=list.reduce((sum,c)=>sum+c.weight,0);
@@ -283,74 +276,115 @@ async function createClub(art, actions) {
           point.addScaledVector(c.point,k); pinch+=c.pinch*k;
         }
         point.lerp(idle,1-hold);
-        point.y += Math.sin(hold*pi) * (i ? .097 : .088);
+        point.y += Math.sin(hold*pi) * (i ? .09 : .076);
+        point.x += Math.sin(hold*pi) * s * (i ? .038 : .019);
         return { point, hold, pinch };
       });
       actor.pose(t,hands,focus);
     }
   }
 
-  function draw(c,t,fr) {
-    const W=c.canvas.width,H=c.canvas.height;
-    const pt=W/H<1.17, sw=pt?W:Math.round(W*.68), sh=pt?Math.round(H*.775):H;
-    if(renderer.domElement.width!==sw || renderer.domElement.height!==sh) renderer.setSize(sw,sh,false);
-    const aspect=sw/sh;
-    camera.aspect=aspect;
-    const detail = (start,end) => ramp(t,start,start+.59)*ramp(t,end,end-.58);
-    const close = detail(7.2,12.72) + detail(14.55,17.74) + ramp(t,26.65,27.24);
-    camera.position.set(.036*Math.sin(t*.57),.78+close*.126,.815-close*.179);
-    camera.fov=Math.max(51-close*20, 2*Math.atan((.37-.028*close)/aspect)*180/pi);
-    camera.lookAt(.022,.296-close*.274,-.065+close*.04);
-    // Cut in for the two reactions after the board action has settled.
-    if ((t >= 5.02 && t < 5.96) || t >= 29.12) {
-      camera.position.set(.078 * Math.sin(t),.559,.645);
-      camera.lookAt(0,.427,-.36);
-      camera.fov = Math.max(29,2*Math.atan(.203/aspect)*180/pi);
+  // Keep the frame on the players, cutting to the board for fast captures.
+  // Reserve space inside the shot for the card instead of a separate panel.
+  function frameCamera(t, W, H, portrait) {
+    const aspect = W/H;
+    const reaction = (t>=4.94 && t<5.96) || (t>=9.61 && t<10.22) || t>=28.83;
+    const low = t>=14.87 && t<17.27;
+    const detail = low || (t>=7.56 && t<12.36 && !reaction) || (t>=26.88 && !reaction);
+    const reverse = ramp(t,19.5,20.23)*ramp(t,22.58,21.98);
+    const sway = .028*Math.sin(t*.57)+.004*Math.sin(3*t);
+    const push = ramp(t,.22,4.84)*ramp(t,5.88,5.13);
+    let extent, side;
+    if (reaction) {
+      const end = t>28;
+      camera.position.set((end ? -.084 : .085)+sway,.565,.64);
+      camera.lookAt(end ? .032 : .006,end ? .36 : .409,-.36);
+      extent = end ? .355-.028*ramp(t,28.55,30) : .282;
+      side = .23;
+    } else if (detail) {
+      camera.position.set((low ? .157 : -.064)+sway,low ? .74 : .943,.594);
+      camera.lookAt(.002,.045,-.025);
+      extent = low ? .336 : .288;
+      side = .304;
+    } else {
+      camera.position.set(sway,.744+.019*Math.cos(.92*t)+reverse*.216,.813-.026*push-.16*reverse);
+      camera.lookAt(.01,.292-.231*reverse,-.065+.053*reverse);
+      extent = .485-.02*push-.135*reverse;
+      side = .382;
     }
+    const half = Math.max(extent/(portrait ? .814 : .97), side/aspect);
+    camera.fov = 2*Math.atan(half)*180/pi;
+    camera.setViewOffset(W,H,portrait ? 0 : -W*.095,portrait ? H*Math.min(.088,aspect*.093) : 0,W,H);
     camera.updateProjectionMatrix();
+    frameBay(camera,t,reaction);
+  }
+
+  function overlay(c,t,fr,f,W,H,portrait) {
+    const q = Math.min(W, H * (portrait ? .855 : .99));
+    const s = q / 1000;
+    const intro = f.i < 0;
+    const shade = portrait ? c.createLinearGradient(0,H-.38*q,0,H)
+      : c.createLinearGradient(0,H,.54*q,H-.12*q);
+    shade.addColorStop(0,portrait ? '#100b0b00' : '#100b0cee');
+    shade.addColorStop(.52,portrait ? '#10090ac4' : '#1109079e');
+    shade.addColorStop(1,portrait ? '#0d0a11f8' : '#0e0b0b00');
+    c.save();
+    c.fillStyle = shade; c.fillRect(0,portrait ? H-.38*q : 0,W,portrait ? .38*q : H);
+    c.translate((portrait ? W*.5-q*.5 : 0)+s*54,H-s*(portrait ? 145 : 166));
+    c.scale(s,s);
+    const age = intro ? t : t-f.turn.reveal;
+    const appear = ramp(age,0,.19);
+    const big = intro ? (fr ? 'Une carte par tour.' : 'One card per turn.') : f.title;
+    const title = intro ? 'CHESS À LA CARTE' : f.who.toUpperCase();
+    const length = portrait ? 705 : Math.min(484,W/s*.289);
+    const left = portrait && !intro ? 196 : 0;
+    if (!intro) {
+      c.save();
+      c.translate(portrait ? 72 : 68,portrait ? 6 : -230);
+      c.rotate(-.166 + .13 * Math.sin(14*age)*Math.exp(-5*age));
+      const zoom = (portrait ? .74 : .812)*(.78+.22*appear+.13*Math.sin(pi*appear));
+      c.scale(zoom*Math.max(.015,appear),zoom);
+      c.shadowColor='#220e03b0'; c.shadowBlur=14*s; c.shadowOffsetY=10*s;
+      R.card(c,f.turn.k); c.restore();
+    }
+    c.shadowColor='#110809ad'; c.shadowBlur=5*s; c.shadowOffsetY=2*s;
+    const row = portrait ? -77 : -62;
+    text(c,title,'bold 28px Arial, sans-serif',left,row,gold,304,'left');
+    const landed = f.moves.filter(m => t >= m.land).map(m => m.label+(m.label.endsWith('xf7') ? '#' : ''));
+    if (landed.length) {
+      text(c,landed.join('  ·  '),'bold 28px Arial, sans-serif',portrait ? 924 : length,row,paper,portrait ? 420 : length-208,'right');
+    }
+    const size = f.end ? 80 : portrait ? 63 : 58;
+    const width = intro ? (portrait ? 880 : 429) : length;
+    text(c,big,'bold italic '+size+'px Georgia, serif',left,8*(1-appear),paper,width,'left');
+    c.globalAlpha = f.opacity;
+    if (!intro && f.caption) {
+      text(c,f.caption,'bold 37px Arial, sans-serif',left,76,'#fff8e4',width,'left');
+    }
+    c.restore();
+  }
+
+  function draw(c,t,fr) {
+    const W=c.canvas.width,H=c.canvas.height,portrait=W/H<1.3;
+    if (renderer.domElement.width!==W || renderer.domElement.height!==H) renderer.setSize(W,H,false);
+    frameCamera(t,W,H,portrait);
     animate(t);
     renderer.render(scene,camera);
-    c.drawImage(art.cloth,0,0,W,H);
     c.drawImage(renderer.domElement,0,0);
     const f=R.frame(t,fr,R.filmedTurns);
     if (f.i >= 0 && f.i % 2 === 0) f.who = f.who.replace(/Opponent|Adversaire/,'Mia');
-    const intro=!f.turn, age=intro ? 0 : t-f.turn.reveal;
-    c.save();
-    const x=pt?0:sw,y=pt?sh:0;
-    c.translate(x,y);
-    const w=W-x,h=H-y;
-    const mid=w*.5, align=pt?'left':'center';
-    const pos=pt ? .267*w : mid;
-    const line=pt?w*.70:w*.92;
-    if (!intro) {
-      c.save(); c.translate(pt ? .132*w : mid, pt?h*.47:h*.34);
-      c.rotate(-.11+.036*Math.cos(t*2.7));
-      const k = pt?Math.min(w*.00093,h*.0022):Math.min(w*.00215,h*.0011);
-      c.scale(k*Math.max(.015,ramp(age,0,.24)),k); R.card(c,f.turn.k); c.restore();
-    }
-    const tx=intro?mid:pos;
-    const headline=intro?'center':align;
-    text(c,intro?'CHESS  À  LA  CARTE':f.who.toUpperCase(),'bold '+w*(pt ? .034 : .051)+'px Arial, sans-serif',tx,h*(intro ? .33 : pt ? .135 : .088),gold,line,headline);
-    const title = intro ? f.caption : f.title;
-    const split = !pt && title.length > 16;
-    const words = title.split(' ');
-    const cut = Math.floor(words.length / 2);
-    const parts = split ? [words.slice(0,cut).join(' '), words.slice(cut).join(' ')] : [title];
-    parts.forEach((part,i) => text(c,part,'bold italic '+Math.min(w*(pt ? .067 : .104),h*(pt ? .19 : .065))+'px Georgia, serif',
-      tx,h*((intro ? .57 : pt ? .37 : .594)+(split ? (i-.5)*.064 : 0)),paper,intro?w*.92:line,headline));
-    if(!intro){
-      c.save();
-      const s=w*(pt ? .00083 : .00115); c.translate(pos,h*(pt ? .536 : .69)); c.scale(s,s);
-      const length=Math.min(740,f.moves.length*213);
-      if(f.moves.length) R.moves(c,t,f.moves,pt?0:-length/2,0,length);
-      else text(c,f.i===3?(fr?'INVERSION':'REVERSE'):(fr?'PASSE':'SKIP'),'bold 42px Arial, sans-serif',0,22,gold,710,align);
-      c.restore();
-      c.globalAlpha=f.opacity;
-      text(c,f.caption,'bold '+Math.min(w*(pt ? .044 : .064),h*(pt ? .135 : .048))+'px Arial, sans-serif',pt ? .60*w : mid,h*.862,paper,pt ? .75*w : w*.93);
-    }
-    c.restore();
-    R.celebrate(c,t-27.8,sw,sh);
+    if (f.i===3 && t>20.92) f.title = fr ? 'Les blancs sont à vous !' : 'You’re White now!';
+    if (f.i===4) f.title = fr ? 'Mia passe son tour !' : 'Mia misses a turn!';
+    if (t>=4.52 && t<6.72) f.caption = fr ? 'Un petit problème avec votre roi ?' : 'Worried about your king?';
+    if (t>=9.47 && t<11.48) f.caption = fr ? '« Ma dame ! »' : '“My queen!”';
+    if (t>=11.69 && t<13.39) f.caption = fr ? '« Et mon fou ?! »' : '“And my bishop?!”';
+    if (t>=14.03 && t<16.28) f.caption = fr ? '« Rebonjour ! »' : '“Missed me?”';
+    if (t>=19.25 && t<22.85) f.caption = t < 20.92 ? (fr ? 'Attendez… quoi ?' : '“Wait, what?”') : '';
+    if (t>=23.96 && t<26.11) f.caption = fr ? '« Ah non, là… »' : '“Oh, come on!”';
+    if (f.end) f.caption = fr ? 'Avec sa propre dame !' : 'With her own queen!';
+    R.celebrate(c,t-27.8,W,H);
+    overlay(c,t,fr,f,W,H,portrait);
     return f;
   }
-  return { draw };
+  return { draw, mix: ChessScore.mix };
 }

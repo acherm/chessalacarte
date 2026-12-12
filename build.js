@@ -17,11 +17,15 @@ console.log('chessalacarte.html', html.length, 'bytes');
 
 // Keep the optional 3D player and its textures out of the main game.
 const vendor = f => fs.readFileSync(path.join(__dirname, 'vendor', f), 'utf8');
+const recordings = Object.fromEntries(['gasp', 'chuckle', 'laugh'].map(name =>
+  [name, fs.readFileSync(path.join(__dirname, 'src', 'sound', name + '.wav')).toString('base64')]));
 const club = rd('club.html').replace('/*__ENGINE__*/', () => rd('engine.js'))
   .replace('/*__REEL__*/', () => rd('reel.js'))
   .replace('/*__TABLETOP__*/', () => rd('tabletop.js').replace('__STAUNTON__', pieces))
   .replace('/*__TABLECSS__*/', () => rd('tabletop.css'))
   .replace('/*__THREE__*/', () => vendor('stage3d.min.js'))
+  .replace('/*__SCORE__*/', () => rd('score.js').replace('/*__VOICE__*/{}', JSON.stringify(recordings)))
+  .replace('/*__SET__*/', () => rd('terrace.js').replace('__BAY__', fs.readFileSync(path.join(__dirname, 'src', 'bay.webp')).toString('base64')))
   .replace('/*__ACTOR__*/', () => rd('actor.js'))
   .replace('/*__CLUB__*/', () => rd('club.js').replace('__MODEL__', fs.readFileSync(path.join(__dirname, 'src', 'mia.glb')).toString('base64')))
   .replace('<!--__CREDITS__-->', () => '<!--\n' + vendor('three-LICENSE.txt') + '\n' + vendor('character-LICENSE.md') + '\n-->');

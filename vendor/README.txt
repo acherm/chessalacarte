@@ -18,6 +18,18 @@ src/mia.glb — adapted from models/mia_smart.glb in Rohit Biradar’s Avatar St
 https://github.com/memoriesrohit/avatar-studio/tree/2fd9ec82fbe1613d40ae38aadcca3f410725f740
 The original character is f005 from the Microsoft Rocketbox Avatar Library
 https://github.com/microsoft/Microsoft-Rocketbox
-See character-LICENSE.md for both MIT notices. Only the original outfit, head,
-hair, hands and facial expressions used in the replay are included. The source
-animation clips were removed. All movement is driven by src/actor.js and src/club.js.
+See character-LICENSE.md for both MIT notices. The model retains the T-shirt,
+head, hair, hands, selected face shapes and upper-body rotations from Think,
+Laugh, Clap and Shrug. src/actor.js blends these gestures with the chess poses.
+The model also keeps the original wrist and hand mesh for the near player.
+
+The following Freesound recordings are CC0. The excerpts in src/sound have
+been trimmed, filtered and converted to mono 24 kHz signed 16-bit PCM.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+chuckle.wav — short - female - laugh - chuckle - giggle - AIFF 24 bits by amoyssiadis
+https://freesound.org/people/amoyssiadis/sounds/397673/
+gasp.wav — Female Gasp by kanyonwyvern
+https://freesound.org/people/kanyonwyvern/sounds/740310/
+laugh.wav — Woman, female, laughing, giggling.wav by SpliceSound
+https://freesound.org/people/SpliceSound/sounds/218310/

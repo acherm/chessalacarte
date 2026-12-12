@@ -562,7 +562,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
   </section>
 </main>
-<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-12 10:18 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
+<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-12 13:27 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/* Chess à la Carte engine — implements RULES.md. Works in Node (module.exports) and in the browser (window.ChessALaCarte). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -2772,6 +2772,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     }
     function labels() {
       button('play', running ? L('Pause', 'Pause') : time === duration ? L('Replay', 'Revoir') : L('Play', 'Lecture'), running ? 'pause' : time === duration ? 'replay' : 'play');
+      if (stage) q('.audio').setAttribute('aria-pressed',String(!muted));
       button('audio', muted ? L('Turn on sound', 'Activer le son') : L('Mute', 'Couper le son'), muted ? 'mute' : 'sound');
       q('.rate').textContent = speed + '×';
     }
@@ -2783,7 +2784,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       if (muted || !running || scrubbing) return;
       if (!audio) {
         audio = new AudioContext();
-        const pcm = soundtrack(actions, 24000);
+        const effects = soundtrack(actions, 24000);
+        const pcm = stage ? stage.mix(effects) : effects;
         buffer = audio.createBuffer(1, pcm.length, 24000);
         buffer.copyToChannel(pcm, 0);
       }

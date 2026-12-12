@@ -381,6 +381,7 @@
     }
     function labels() {
       button('play', running ? L('Pause', 'Pause') : time === duration ? L('Replay', 'Revoir') : L('Play', 'Lecture'), running ? 'pause' : time === duration ? 'replay' : 'play');
+      if (stage) q('.audio').setAttribute('aria-pressed',String(!muted));
       button('audio', muted ? L('Turn on sound', 'Activer le son') : L('Mute', 'Couper le son'), muted ? 'mute' : 'sound');
       q('.rate').textContent = speed + '×';
     }
@@ -392,7 +393,8 @@
       if (muted || !running || scrubbing) return;
       if (!audio) {
         audio = new AudioContext();
-        const pcm = soundtrack(actions, 24000);
+        const effects = soundtrack(actions, 24000);
+        const pcm = stage ? stage.mix(effects) : effects;
         buffer = audio.createBuffer(1, pcm.length, 24000);
         buffer.copyToChannel(pcm, 0);
       }
