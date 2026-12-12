@@ -5,6 +5,7 @@ const pieces = fs.readFileSync(path.join(__dirname, 'src', 'staunton.webp')).toS
 const logo = fs.readFileSync(path.join(__dirname, 'icons', 'icon.svg'), 'utf8'); // the logo is inlined (tab icon and header), so that the page still stands alone
 const html = rd('ui.html').replace('/*__ENGINE__*/', () => rd('engine.js')).replace('/*__AI__*/', () => rd('ai.js')).replace('/*__FILM__*/', () => rd('film.js')).replace('/*__FILMCSS__*/', () => rd('film.css'))
   .replace('/*__REEL__*/', () => rd('reel.js')).replace('/*__TABLETOP__*/', () => rd('tabletop.js').replace('__STAUNTON__', pieces))
+  .replace('/*__SHOWCASE__*/', () => rd('showcase.js'))
   .replace('/*__TABLECSS__*/', () => rd('tabletop.css'))
   .replace('__BUILD__', () => new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') // shown in the footer: tells which version a device is running
   .replace('__LOGO_URI__', () => 'data:image/svg+xml;base64,' + Buffer.from(logo).toString('base64')).replace('<!--__LOGO__-->', () => logo.replace('<svg ', '<svg class="logo" aria-hidden="true" ').replace(/id="k"|#k\)/g, m => m.replace('k', 'logok')));

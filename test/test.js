@@ -449,4 +449,102 @@ test('exportGames / importGames: several games in one file; a single-game file i
   assert.throws(() => E.importGames({ format: 'chess-a-la-carte', version: 1, games: [] }), /empty/);
 });
 
+// ---- Configurable tabletop ----
+const Showcase = require('../src/showcase');
+const filmBuilder = require('../src/film').ChessALaCarteFilm({ E });
+function preview(cfg, fresh = false, seed = 1) {
+  const film = Showcase.select(cfg, fresh, seed);
+  return Showcase.timeline(film, filmBuilder.build(film));
+}
+const sample = id => preview({ maxNumber: 3, ...Showcase.presets.find(row => row[0] === id)[3] });
+
+test('separate decks follow people across Reverse and reshuffle their own discards', () => {
+  const g = E.newGame({ cardSource: 'separate', maxNumber: 3 }, 40);
+  const a = E.pileOf(g, 0), b = E.pileOf(g, 1);
+  assert.notDeepStrictEqual(a.deck, b.deck);
+  a.deck = ['reverse']; b.deck = ['skip'];
+  for (let i = 0; i < 6; i++) {
+    E.apply(g, { t: 'draw' });
+    assert.strictEqual(g.card, i % 2 ? 'skip' : 'reverse');
+    assert.strictEqual(E.actor(g), 1 - i % 2);
+    assert.deepStrictEqual(a.discard, ['reverse']);
+    if (i) assert.deepStrictEqual(b.discard, ['skip']);
+  }
+  assert.strictEqual(g.whiteHolder, 1);
+});
+test('separate decks redraw from the same player and survive links and files', () => {
+  const g = E.newGame({ cardSource: 'separate', maxNumber: 3 }, 40);
+  draw(g, '3'); play(g, 'e4', 'Qh5', 'Qxf7'); draw(g, 'skip');
+  assert.strictEqual(g.phase, 'draw');
+  assert.deepStrictEqual(g.secondPile.discard, ['skip']);
+  const before = g.deck.slice(), other = g.secondPile.deck.slice();
+  E.apply(g, { t: 'draw' });
+  assert.deepStrictEqual(g.deck, before);
+  assert.deepStrictEqual(g.secondPile.deck, other.slice(0, -1));
+  for (const copy of [E.deserialize(E.serialize(g)), E.importGame(E.exportGame(g)).G]) {
+    assert.deepStrictEqual(copy.deck, g.deck);
+    assert.deepStrictEqual(copy.secondPile, g.secondPile);
+    assert.deepStrictEqual(copy.log, g.log);
+  }
+});
+test('showcases include the rule-changing event, including escapes and no-card moves', () => {
+  const two = sample('decks');
+  assert.strictEqual(two.cfg.cardSource, 'separate');
+  assert.strictEqual(two.turns.find(t => t.k === 'reverse').end.wh, 1);
+  assert.strictEqual(two.result.winner, 1);
+  assert.strictEqual(sample('capture').result.reason, 'king-capture');
+  assert.strictEqual(sample('skip').result.reason, 'card-mate');
+  assert.strictEqual(sample('wild').turns.at(-1).ev.as, '2');
+  assert.strictEqual(sample('decline').turns.at(-1).ev.e, 'nocard');
+  const escape = sample('escape'), last = escape.turns.at(-1);
+  assert.ok(last.state.mated && !last.end.chk.length && !escape.result);
+  assert.strictEqual(escape.frame(escape, escape.duration, true).title, 'Sauvé !');
+  const free = sample('free').turns.at(-1);
+  assert.ok(free.moves[0].check && free.moves.length === 2);
+  assert.ok(preview({ mustPlayAll: false, maxNumber: 3 }).turns[0].events.some(e => e.e === 'stop'));
+});
+test('a deal can show refilling, being blocked, and winning with the last Skip', () => {
+  const refill = sample('hand');
+  assert.ok(refill.turns.some(t => t.draw && t.ev.hi !== undefined && t.end.hands[t.p].length === 7));
+  assert.ok(sample('match').turns.some(t => t.ev.e === 'take' && !t.state.playable.some(Boolean)));
+  const cfg = { maxNumber: 3, cardSource: 'hand', handPolicy: 'uno', unoWin: true };
+  const film = Showcase.select(cfg), shots = filmBuilder.build(film), win = Showcase.timeline(film, shots);
+  assert.ok(win.excerpt && shots.length >= 15);
+  assert.strictEqual(win.result.reason, 'uno');
+  const last = win.turns.at(-1);
+  assert.strictEqual(last.k, 'skip');
+  assert.strictEqual(last.end.hands[last.p].length, 0);
+  assert.match(win.frame(win, win.duration, false).caption, /and win/);
+  const other = filmBuilder.build({ ...film, cfg: { ...cfg, unoWin: false } });
+  assert.strictEqual(other.at(-1).result, null);
+});
+test('seeking any example reconstructs the board, also for excerpts and card-only turns', () => {
+  const { pieces } = require('../src/tabletop')();
+  const checks = Showcase.presets.map(([id]) => sample(id));
+  for (let maxNumber = 1; maxNumber <= 9; maxNumber++) {
+    checks.push(preview({ maxNumber }));
+    checks.push(preview({ maxNumber, cardSource: 'hand', handPolicy: 'uno', deck: 'fullUno' }, true, 250 + maxNumber));
+    checks.push(preview({ maxNumber, cardSource: 'separate', checkInSeries: 'lastOnly', mateEscape: 'card' }, true, 42 + maxNumber));
+  }
+  checks.push(preview({ deck: 'tame', checkEvasion: 'lose', cardless: 'oneMove' }));
+  const skip = { cfg: { maxNumber: 2 }, script: [{ card: 'skip' }, { card: 'reverse' }] };
+  checks.push(Showcase.timeline(skip, filmBuilder.build(skip)));
+  for (const clip of checks) {
+    assert.ok(clip.turns.length && clip.duration > clip.finish);
+    for (const t of [clip.duration, 0, ...clip.turns.map(turn => turn.until), ...clip.actions.map(a => a.land)]) {
+      const expected = clip.actions.filter(a => a.land <= t).at(-1)?.after || clip.initial.b;
+      const board = Array(64).fill(0);
+      for (const p of pieces(t, clip.actions, clip.initial).all) {
+        if (p.n !== undefined) board[p.n] = p.pc;
+        assert.ok([p.x, p.y, p.z, p.tilt].every(Number.isFinite));
+      }
+      assert.deepStrictEqual(board, expected);
+      for (const fr of [false, true]) {
+        const f = clip.frame(clip, t, fr);
+        assert.ok(f.title && f.who && !/undefined|NaN/.test(f.title + f.caption));
+      }
+    }
+  }
+});
+
 console.log(passed + ' tests passed');

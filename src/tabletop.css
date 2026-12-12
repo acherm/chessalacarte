@@ -33,3 +33,17 @@
   #tableFilm b, #tableFilm a { display: none; }
 }
 #tableFilm .play:hover { background: #ffe8ad; }
+#tableFilm .tableTop select {
+  width: 252px; max-width: 46vw; min-width: 0; height: 36px; border: 1px solid #ffd78364;
+  padding: 4px 8px; color: #ffdf97; background: #0e3731; border-radius: 7px;
+  font: 600 14px system-ui, sans-serif; cursor: pointer;
+}
+#tableFilm .another { color: #ffdf97; font-size: 14px; white-space: nowrap; }
+@media (max-width: 660px) {
+  #tableFilm.configured b { display: none; }
+  #tableFilm .tableTop select { flex: 1; max-width: none; }
+  #tableFilm .tableTop select, #tableFilm .another { font-size: 13px; padding: 4px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #tableFilm.configured .tableTop { position: static; justify-content: flex-end; }
+}

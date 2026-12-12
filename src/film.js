@@ -20,7 +20,8 @@
       const chk = [];
       if (G.cfg.winCondition === 'checkmate') for (const c of [0, 1]) if (E.inCheck(G.pos, c)) chk.push(G.pos.ksq[c]);
       const cp = h => h.map(c => ({ k: c.k, c: c.c }));
-      return { b: Array.from(G.pos.b), pool: [Array.from(G.pos.pool[0]), Array.from(G.pos.pool[1])], wh: G.whiteHolder, chk,
+      return { b: Array.from(G.pos.b), pool: [Array.from(G.pos.pool[0]), Array.from(G.pos.pool[1])], wh: G.whiteHolder, chk, mated: G.mated,
+        playable: G.phase === 'choose' ? G.hands[E.actor(G)].map(card => E.cardUsable(G, card)) : null,
         hands: G.cfg.cardSource === 'hand' ? [cp(G.hands[0]), cp(G.hands[1])] : null, top: G.top ? { k: G.top.k, c: G.top.c } : null };
     }
     function build(film) {
@@ -48,7 +49,7 @@
         } else if (a.t === 'take') { ev = { e: 'take', k: null, n: 0, pass: ended };
         } else if (a.t === 'mulligan') { ev = { e: 'mulligan', k: null, n: 0 };
         } else if (a.t === 'nocard') ev = { e: 'nocard', k: null, n: 1 };
-        else if (a.t === 'move') ev = { e: 'move', from: E.mFrom(a.m), to: E.mTo(a.m), san: a.san, i: idx + 1, n, lost: !G.result && ended && a.o && a.o.ends ? n - idx - 1 : 0 };
+        else if (a.t === 'move') ev = { e: 'move', from: E.mFrom(a.m), to: E.mTo(a.m), flag: E.mFlag(a.m), san: a.san, i: idx + 1, n, lost: !G.result && ended && a.o && a.o.ends ? n - idx - 1 : 0 };
         else if (a.t === 'drop') ev = { e: 'drop', sq: a.sq, san: drop ? drop.san : '' };
         else if (a.t === 'end') ev = { e: 'stop' };
         else continue;

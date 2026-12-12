@@ -60,13 +60,37 @@ The short lines in quotation marks are captions.
 Open **Discover → Watch the tabletop replay** or load `chessalacarte.html#tabletop`.
 You start on the near side with Black. Watch the captured queen come back on +2,
 then follow her as Reverse gives you White. The replay uses the six draws in §7.1 of
-`RULES.md`. The existing animated explanation still handles other rule configurations.
+`RULES.md`. To see a different game, use the variant preview below.
 
 Click the picture or press Space to pause. The arrows step between draws. Drag the
 timeline to inspect a landing. The speed button cycles through 1×, 1.5× and 0.75×.
 The deck, face-up card and discard pile stay to the right of the board, including
 during Reverse. This replay is silent. Reduced-motion mode starts paused. English and French
 follow the language selected in the game.
+
+### See your variant in action
+
+Open **Discover → See your variant in action** or use the same button under
+**Configure the rules**. **Your rules** follows the current form. The other
+entries show examples without changing the form or playing moves in your game.
+**Another game** simulates a fresh example locally with the selected rules.
+The preview shows both hands of its own demonstration game. It never uses the
+hands of a live match.
+
+Try `chessalacarte.html?lang=fr#showcase=match` for the forced draw that wins
+the game, `#showcase=last` to win with a Skip, or `#showcase&src=separate&max=3`
+for two independent decks. Each player keeps their deck when colours swap.
+The other sample names are `decks`, `hand`, `wild`, `capture`, `escape`, `skip`,
+`free` and `decline`.
+
+`src/showcase.js` combines teaching lines, reproducible deals and short simulations.
+The game engine validates moves through the same event builder as the illustrated
+explainer. A preview highlights one interaction and may end before the game is
+over. Longer examples start at the last seven turns with their actual positions
+and hands. The selection favours relevant events without guaranteeing that
+every rule in a combination will occur. Run `node test/test.js` to check the
+scenarios. With Chrome and Playwright installed, run `node build.js` then
+`node test/variants-browser.js` for the browser checks.
 
 ### Optional video export
 
@@ -85,10 +109,12 @@ For the tabletop animation and annotated footage, install the Node package
 
 ```sh
 node scripts/render.js tabletop tabletop.mp4 en
+node scripts/render.js showcase:match match-fr.mp4 fr
 node scripts/render.js reel-Ddg737mMDe8/Ddg737mMDe8.mp4 terrace-fr.mp4 fr
 ```
 
-The first command produces a silent 1920 × 1080 animation. The second
+The first two commands produce silent 1920 × 1080 animations. Replace `match`
+with any sample name from the preview. The third
 uses a local copy of Alexandre Berthaut’s original 1080 × 1920, 30 fps reel. Its
 captions and highlights are timed to that recording. The queen touches down first
 on the filmed +2. The tabletop follows the written trace, bishop first. The position
@@ -142,7 +168,7 @@ plays it. Games created with "Create a game" (a friend's code) are never listed.
   that rule's card: one or two sentences on what the rule is for, and all its choices as buttons, the
   current one highlighted and the default one marked (for the highest number card: 1 to 9). The logo
   shows the state: the left badge is the
-  highest number card, the right badge (≡ for the pile, 7 for a hand of 7) and the cards behind are the "Pile or hand" rule, the piece is the
+  highest number card, the right badge (≡ for the shared pile, 2 for separate decks, 7 for a hand of 7) and the cards behind are the "Pile or hand" rule, the piece is the
   way to win (it turns into a red king when kings can be captured), and the six squares are the other
   cards, playing without a card, the last chance when checkmated, checks in a series, Skip / +2 when in
   check and the length of a series (green or amber when not the default). Under the card, the text of
@@ -153,7 +179,7 @@ plays it. Games created with "Create a game" (a friend's code) are never listed.
 - **Against the computer**: "Play against the computer" in the lobby starts a game on this page only,
   with the level and the rules chosen there. Nothing is published.
 - **Elsewhere in the page**: the "Discover" menu of the header holds, in this order, "How to play Chess à la Carte?" (the animated
-  explanation of the video's game), "Watch Mia play in 3D", "Watch the tabletop replay", "Replay the game of the Insta video", "Try Giri's line (and discussions on the rules)"
+  explanation of the video's game), "Watch Mia play in 3D", "Watch the tabletop replay", "See your variant in action", "Replay the game of the Insta video", "Try Giri's line (and discussions on the rules)"
   and "Guided tour of the variants (and how to configure Chess à la Carte)". The replay and Giri's line open a short context panel first: where
   the line comes from and what the selected rules make of it, then a button plays it on the board; once Giri's line has been played, the panel
   recalls that this objection motivated the exploration of variants, and offers the tour. The link to the video is in that panel, in the tour,

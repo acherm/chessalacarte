@@ -46,6 +46,7 @@
     reverse: ['#38d899', '#02815e', '#063b38'], skip: ['#ff6447', '#cd1436', '#6c1127'],
     back: ['#205754', '#082428', '#041c1c']
   };
+  const suits = [palette.skip, palette['1'], palette.reverse, palette['3']];
   function rect(c, x, y, w, h, r, color) {
     c.fillStyle = color;
     c.beginPath(); c.roundRect(x, y, w, h, r); c.fill();
@@ -59,8 +60,10 @@
     c.fill(); c.restore();
   }
   // Draw at (0,0), 200 by 288. The faces have two readable corners even in the discard pile.
-  function card(c, k) {
-    const [light, dark, edge] = palette[k], back = k === 'back';
+  function card(c, k, colour = -2) {
+    const back = k === 'back' || k === 'back2', wild = k === 'wild' || k === '+4';
+    const [light, dark, edge] = k === 'back2' ? ['#944947', '#531b32', '#361524'] :
+      wild ? ['#46415e', '#15112c', '#0a061b'] : suits[colour] || palette[k] || suits[Number(k) % 4];
     c.save();
     rect(c, -100, -141, 200, 288, 16, '#ae956e');
     rect(c, -100, -144, 200, 288, 16, '#fff9e9');
@@ -87,7 +90,14 @@
     } else {
       const symbol = (x, y, s, color) => {
         c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = c.fillStyle = color;
-        if (k === 'skip') {
+        if (k === 'wild') {
+          for (const [light] of suits) {
+            c.fillStyle = color === edge ? edge : light;
+            c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 66, 0, Math.PI / 2); c.fill();
+            c.rotate(Math.PI / 2);
+          }
+          star(c, 0, 0, 31, color);
+        } else if (k === 'skip') {
           c.lineWidth = 20; c.beginPath(); c.arc(0, 0, 53, 0, 2 * pi); c.moveTo(-36, 36); c.lineTo(36, -36); c.stroke();
         } else if (k === 'reverse') {
           c.rotate(-.53);
@@ -98,7 +108,7 @@
           }
         } else {
           c.transform(1, 0, -.13, 1, 0, 0);
-          const size = k === '+2' ? 119 : 182;
+          const size = k[0] === '+' ? 119 : 182;
           c.font = '900 ' + size + 'px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
           c.fillText(k, -2, size * .355, 149);
         }
@@ -154,7 +164,7 @@
     c.fillStyle = color; c.font = font; c.textAlign = align; c.textBaseline = 'middle';
     c.fillText(str, x, y, max);
   }
-  function moves(c, t, list, x, y, w) {
+  function moves(c, t, list, x, y, w, original = true) {
     if (!list.length) return;
     const step = w / list.length;
     list.forEach(({ label, land }, j) => {
@@ -163,7 +173,7 @@
       rect(c, left + 6, y, step - 12, 7, 3.5, '#fff9e74d');
       if (progress) {
         rect(c, left + 6, y, (step - 12) * progress, 7, 3.5, gold);
-        text(c, label + (label.endsWith('xf7') ? '#' : ''), 'bold 42px Arial, sans-serif', left + step / 2, y + 40 - 9 * (1 - progress), paper, step - 6);
+        text(c, label + (original && label.endsWith('xf7') ? '#' : ''), 'bold 42px Arial, sans-serif', left + step / 2, y + 40 - 9 * (1 - progress), paper, step - 6);
       }
     });
   }

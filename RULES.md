@@ -111,9 +111,13 @@ immediately. `checkInSeries` and `checkEvasion` are irrelevant. There is no term
 
 ## 6. Where cards come from, and whether a card is needed (v2)
 
-Sections 2–5 describe the base game: `cardSource = pile`, `cardless = none`. Three further variation
-points change step 2 of the turn ("draws one card"). They are implemented in the JS engine and UI;
+Sections 2–5 describe the base game: `cardSource = pile`, `cardless = none`. The following variants
+change step 2 of the turn ("draws one card"). They are implemented in the JS engine and UI;
 the Lean model covers the base game only.
+
+With `cardSource = separate`, each player starts with a separately shuffled copy of
+the selected deck. Draws, discards, redraws in check and reshuffles use that player's
+own piles. Reverse swaps chess colours. Each person keeps both of their piles.
 
 ### 6.1 `cardless` — is a card mandatory?
 

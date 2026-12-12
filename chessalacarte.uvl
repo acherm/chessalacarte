@@ -55,6 +55,7 @@ features
                     CardSource {abstract}
                         alternative
                             SharedPile {implemented true}
+                            SeparatePiles {implemented true}
                             Hand {implemented true}
                                 mandatory
                                     HandPolicy {abstract}
@@ -133,7 +134,7 @@ constraints
     SkipNextPlayer => Hand | MoreThanTwoPlayers
     OpponentMustDraw => Hand
     // Looking at the drawn card before declining it presupposes a pile and an optional card.
-    LookAtDrawnCardBeforeDeclining => SharedPile & CardlessMove
+    LookAtDrawnCardBeforeDeclining => (SharedPile | SeparatePiles) & CardlessMove
     // Saving a mated king by interposing a returned piece needs the +2 card.
     DropsMaySave => DrawTwo
     // A mate can only be escaped with at least two moves in a row or a drop: otherwise EscapableByCard is void.

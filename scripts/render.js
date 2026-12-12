@@ -1,5 +1,5 @@
 // Export the tabletop, or supply the original terrace reel for a local-only portrait edit.
-// node scripts/render.js tabletop|input.mp4 output.mp4 [en|fr]
+// node scripts/render.js tabletop|showcase:match|input.mp4 output.mp4 [en|fr]
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
@@ -94,15 +94,22 @@ function overlay(c, t, fr) {
   R.celebrate(c, t - 27.8, W, H);
 }
 async function render(input, output, lang = 'en') {
-  if (!input || !output || !['en', 'fr'].includes(lang)) throw Error('Usage: node scripts/render.js tabletop|input.mp4 output.mp4 [en|fr]');
-  const table = input === 'tabletop', fr = lang === 'fr';
+  if (!input || !output || !['en', 'fr'].includes(lang)) throw Error('Usage: node scripts/render.js tabletop|showcase:NAME|input.mp4 output.mp4 [en|fr]');
+  const variant = input.startsWith('showcase:');
+  const table = variant || input === 'tabletop', fr = lang === 'fr';
   const canvas = createCanvas(table ? 1920 : W, table ? 1080 : H);
   const c = canvas.getContext('2d');
-  let draw;
+  let draw, duration = R.duration;
   if (table) {
     const movie = require('../src/tabletop')(createCanvas);
     const images = movie.assets(), pieces = await loadImage(require.resolve('../src/staunton.webp'));
-    draw = t => movie.paint(c, pieces, images, actions, t, fr);
+    let clip;
+    if (variant) {
+      const { build } = require('../src/film').ChessALaCarteFilm({ E: require('../src/engine') });
+      clip = require('../src/showcase').preview(build, input.slice('showcase:'.length), { maxNumber: 3 });
+      duration = clip.duration;
+    }
+    draw = t => movie.paint(c, pieces, images, clip ? clip.actions : actions, t, fr, clip);
   } else draw = t => overlay(c, t, fr);
 
   // The tabletop replay is silent. The terrace edit keeps its original audio.
@@ -115,7 +122,7 @@ async function render(input, output, lang = 'en') {
   const done = once(encoder, 'close');
   // If ffmpeg refuses an existing output, report its exit status instead of EPIPE.
   encoder.stdin.on('error', () => {});
-  for (let frame = 0; frame < R.duration * 30; frame++) {
+  for (let frame = 0; frame < duration * 30; frame++) {
     draw(frame / 30);
     await new Promise(resolve => encoder.stdin.write(canvas.data(), resolve));
     if (encoder.stdin.destroyed) break;

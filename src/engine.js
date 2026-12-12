@@ -193,7 +193,7 @@
     mustPlayAll: true,
     maxNumber: undefined,        // 1..9: highest number card (8 copies of each number 1..max); undefined = the deck preset's own numbers (4 for the default deck)
     mateEscape: 'none',          // 'none' (checkmate ends the game) | 'card' (the mated player still gets a card: n >= 2 moves or +2/+4 may save the king; Reverse never does)
-    cardSource: 'pile',          // 'pile' (draw one card per turn) | 'hand' (each player holds handSize cards and chooses)
+    cardSource: 'pile',          // 'pile' (shared) | 'separate' (one pile per player) | 'hand' (choose a card)
     cardless: 'none',            // 'none' | 'oneMove' (a player may decline the card and play one classical move)
     handPolicy: 'refill',        // hand only: 'refill' (draw back up to handSize) | 'uno' (colour/symbol matching, hand shrinks)
     unoWin: false,               // hand + uno only: emptying your hand wins
@@ -397,6 +397,7 @@
       turn: 0, phase: hand ? 'choose' : 'draw', card: null, n: 0, idx: 0, left: 0, result: null, log: [], _acts: null,
       stats: { redraws: 0, cards: [] },
     };
+    if (c.cardSource === 'separate') G.secondPile = { deck: shuffle(buildDeck(c.deck), rng), discard: [] };
     if (hand) for (let i = 0; i < c.handSize; i++) for (const p of [0, 1]) drawToHand(G, p);
     return G;
   }
@@ -472,9 +473,13 @@
     G.phase = 'over';
     G.log.push({ type: 'result', winner, reason });
   }
+  // Reverse changes ownership of the chessmen only. A drawn card goes back
+  // to the drawer's own discard, even if the board has already turned.
+  function pileOf(G, who) { return who === 1 && G.secondPile ? G.secondPile : G; }
   function drawCard(G) {
-    if (!G.deck.length) { G.deck = shuffle(G.discard, G.rng); G.discard = []; }
-    return G.deck.pop();
+    const pile = pileOf(G, actor(G));
+    if (!pile.deck.length) { pile.deck = shuffle(pile.discard, G.rng); pile.discard = []; }
+    return pile.deck.pop();
   }
   function endTurn(G) {
     if (G.phase !== 'series') G.pos.ep = -1;
@@ -485,7 +490,7 @@
   function closeTurn(G) {
     const cfg = G.cfg, hand = cfg.cardSource === 'hand';
     G.turn++;
-    if (G.cardObj) G.discard.push(G.cardObj); else if (G.card && !hand) G.discard.push(G.card);
+    if (G.cardObj) G.discard.push(G.cardObj); else if (G.card && !hand) pileOf(G, G.cur).discard.push(G.card);
     G.mated = false; G.rescue = false;
     if (cfg.winCondition === 'checkmate' && !hasLegal(G.pos, G.pos.stm)) {
       if (!inCheck(G.pos, G.pos.stm)) return finish(G, null, 'stalemate');
@@ -510,7 +515,7 @@
   }
   function evade(G, card) { // RULES §3.1
     if (G.cfg.checkEvasion === 'lose') return finish(G, holder(G, 1 - G.pos.stm), 'card-mate');
-    G.stats.redraws++; G.discard.push(card); G.phase = 'draw';
+    G.stats.redraws++; pileOf(G, G.cur).discard.push(card); G.phase = 'draw';
     G.log.push({ type: 'redraw', card });
   }
   function resolveCard(G, card) {
@@ -720,6 +725,6 @@
     colorOf, typeOf, mk, sqName, sqOf, mFrom, mTo, mPromo, mFlag,
     initialPos, emptyPos, clonePos, posKey, attacked, inCheck, genPseudo, make, dropPos, legalMoves, hasLegal,
     normalizeCfg, buildDeck, deckProbs, mulberry32, seriesOptions, dropOptions, canResolveByDrops,
-    newGame, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction, exportGame, importGame, exportGames, importGames,
+    newGame, pileOf, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction, exportGame, importGame, exportGames, importGames,
   };
 });

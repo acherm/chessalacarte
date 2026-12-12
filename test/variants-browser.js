@@ -1,0 +1,80 @@
+// Optional smoke test for the built page. Requires Playwright and local Chrome.
+const { chromium } = require('playwright');
+const { pathToFileURL } = require('url');
+const assert = require('assert/strict');
+
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route('https://**', route => route.abort());
+    const base = pathToFileURL(require.resolve('../index.html')).href;
+    const player = page.locator('#tableFilm[open]');
+    const ctl = s => player.locator(s);
+    const words = () => ctl('.tableCaption').textContent();
+    const game = () => page.evaluate(() => JSON.stringify(window.__chessalacarte.game));
+    const seek = t => ctl('input').evaluate((el, t) => {
+      el.value = t === 'end' ? el.max : t;
+      el.dispatchEvent(new Event('input'));
+    }, t);
+    await page.goto(base + '?lang=fr');
+    await page.locator('#disc summary').click();
+    await page.locator('#variantBtn').click();
+    await player.waitFor();
+    const original = await game();
+    const ids = await ctl('option').evaluateAll(options => options.map(o => o.value));
+    assert.deepEqual(ids, require('../src/showcase').presets.map(row => row[0]));
+    for (const id of ids) {
+      await ctl('select').selectOption(id);
+      assert.equal(await ctl('input').inputValue(), '0');
+      await seek('end');
+      if (id === 'last') assert.match(await words(), /et gagner/);
+      if (id === 'decks') assert.match(await words(), /Échec et mat/);
+      if (id === 'match') assert.match(await words(), /pioche forcée/);
+      if (id === 'hand') assert.match(await words(), /dame sauvée/);
+      const end = await words();
+      await seek(0);
+      await seek('end');
+      assert.equal(await words(), end);
+      await ctl('.another').click();
+      await ctl('.next').click();
+      assert.ok(Number(await ctl('input').inputValue()) > 0);
+      await ctl('.prev').click();
+      assert.equal(await ctl('input').inputValue(), '0');
+    }
+    assert.equal(await ctl('.audio').count(), 0);
+    assert.equal(await game(), original);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await ctl('select').selectOption('last');
+    await seek('end');
+    assert.match(await words(), /et gagner/);
+    assert.ok(await ctl('.tableTop').evaluate(el => el.scrollWidth <= el.clientWidth));
+    await page.keyboard.press('Escape');
+    await page.locator('#disc summary').click();
+    await page.locator('#tableBtn').click();
+    await player.waitFor();
+    assert.equal(await ctl('select').isVisible(), false);
+    await seek('end');
+    assert.match(await words(), /Échec et mat/);
+    await page.keyboard.press('Escape');
+    await page.goto(base + '?lang=fr#src=separate&max=3');
+    await page.locator('#variantRulesBtn').click();
+    await player.waitFor();
+    assert.match(await words(), /Deux pioches/);
+    assert.deepEqual(await page.evaluate(() => [...window.__chessalacarte.missing]), []);
+    await page.goto(base + '?lang=en#showcase=escape');
+    await player.waitFor();
+    await seek('end');
+    assert.match(await words(), /Escaped/);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await ctl('select').selectOption('match');
+    await page.waitForFunction(() => document.querySelector('#tableFilm input').valueAsNumber > .1);
+    await ctl('.play').click();
+    await ctl('.rate').click();
+    assert.equal(await ctl('.rate').textContent(), '1.5×');
+    assert.deepEqual(errors, []);
+    console.log('Passed ' + ids.length + ' tabletop configurations, both languages, mobile and desktop controls');
+  } finally { await browser.close(); }
+})().catch(err => { console.error(err); process.exitCode = 1; });

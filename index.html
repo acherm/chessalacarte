@@ -397,6 +397,20 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   #tableFilm b, #tableFilm a { display: none; }
 }
 #tableFilm .play:hover { background: #ffe8ad; }
+#tableFilm .tableTop select {
+  width: 252px; max-width: 46vw; min-width: 0; height: 36px; border: 1px solid #ffd78364;
+  padding: 4px 8px; color: #ffdf97; background: #0e3731; border-radius: 7px;
+  font: 600 14px system-ui, sans-serif; cursor: pointer;
+}
+#tableFilm .another { color: #ffdf97; font-size: 14px; white-space: nowrap; }
+@media (max-width: 660px) {
+  #tableFilm.configured b { display: none; }
+  #tableFilm .tableTop select { flex: 1; max-width: none; }
+  #tableFilm .tableTop select, #tableFilm .another { font-size: 13px; padding: 4px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #tableFilm.configured .tableTop { position: static; justify-content: flex-end; }
+}
 </style>
 </head>
 <body>
@@ -410,6 +424,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 <button id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">How to play Chess à la Carte? <small>(animated explanation)</small></button>
 <a id="clubLink" href="at-the-table.html" target="_blank" rel="noopener">Watch Mia play in 3D <small>Across the board · 30 seconds</small></a>
 <button id="tableBtn">Watch the tabletop replay <small>Six draws in 30 seconds</small></button>
+<button id="variantBtn">See your variant in action <small>Tabletop · your rules or a sample</small></button>
 <button id="demo" title="The game shown in the video (which uses number cards up to 4): the context first, then the replay on the board">Replay the game of the Insta video</button>
 <button id="giri" title="After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1: the context first, then the line on the board">Try Giri's line <small>(and discussions on the rules)</small></button>
 <button id="tourBtn" title="A guided tour: each rule variant explained and shown on the board">Guided tour of the variants <small>(and how to configure Chess à la Carte)</small></button>
@@ -503,6 +518,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
           <option value="tame">Weighted deck: mostly 1s, some 2s and 3s (ignores the highest number)</option></select>
         <label for="src">Pile or hand</label><select id="src">
           <option value="pile">One card drawn from the pile each turn</option>
+          <option value="separate">Each player draws from their own deck</option>
           <option value="refill">Hand of 7: choose a card, then draw back to 7</option>
           <option value="uno">Hand of 7, matching rule: match colour or symbol</option>
           <option value="unowin">Hand of 7, matching rule, emptying your hand also wins</option></select>
@@ -518,6 +534,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         <div class="btns">
           <button class="b" id="reset">Back to the default rules</button>
           <button class="b" id="copyRules" title="A link that opens this page with the rules chosen here">Copy a link to these rules</button>
+          <button class="b primary" id="variantRulesBtn">▶ See your variant in action</button>
           <button class="b" id="filmRulesBtn" title="An example game played by the computer with the rules chosen here, shown as an animation">▶ Animated explanation of the configured variant</button>
         </div>
       </details>
@@ -562,7 +579,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
   </section>
 </main>
-<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-12 13:51 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
+<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-12 14:45 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/* Chess à la Carte engine — implements RULES.md. Works in Node (module.exports) and in the browser (window.ChessALaCarte). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -758,7 +775,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     mustPlayAll: true,
     maxNumber: undefined,        // 1..9: highest number card (8 copies of each number 1..max); undefined = the deck preset's own numbers (4 for the default deck)
     mateEscape: 'none',          // 'none' (checkmate ends the game) | 'card' (the mated player still gets a card: n >= 2 moves or +2/+4 may save the king; Reverse never does)
-    cardSource: 'pile',          // 'pile' (draw one card per turn) | 'hand' (each player holds handSize cards and chooses)
+    cardSource: 'pile',          // 'pile' (shared) | 'separate' (one pile per player) | 'hand' (choose a card)
     cardless: 'none',            // 'none' | 'oneMove' (a player may decline the card and play one classical move)
     handPolicy: 'refill',        // hand only: 'refill' (draw back up to handSize) | 'uno' (colour/symbol matching, hand shrinks)
     unoWin: false,               // hand + uno only: emptying your hand wins
@@ -962,6 +979,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       turn: 0, phase: hand ? 'choose' : 'draw', card: null, n: 0, idx: 0, left: 0, result: null, log: [], _acts: null,
       stats: { redraws: 0, cards: [] },
     };
+    if (c.cardSource === 'separate') G.secondPile = { deck: shuffle(buildDeck(c.deck), rng), discard: [] };
     if (hand) for (let i = 0; i < c.handSize; i++) for (const p of [0, 1]) drawToHand(G, p);
     return G;
   }
@@ -1037,9 +1055,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     G.phase = 'over';
     G.log.push({ type: 'result', winner, reason });
   }
+  // Reverse changes ownership of the chessmen only. A drawn card goes back
+  // to the drawer's own discard, even if the board has already turned.
+  function pileOf(G, who) { return who === 1 && G.secondPile ? G.secondPile : G; }
   function drawCard(G) {
-    if (!G.deck.length) { G.deck = shuffle(G.discard, G.rng); G.discard = []; }
-    return G.deck.pop();
+    const pile = pileOf(G, actor(G));
+    if (!pile.deck.length) { pile.deck = shuffle(pile.discard, G.rng); pile.discard = []; }
+    return pile.deck.pop();
   }
   function endTurn(G) {
     if (G.phase !== 'series') G.pos.ep = -1;
@@ -1050,7 +1072,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   function closeTurn(G) {
     const cfg = G.cfg, hand = cfg.cardSource === 'hand';
     G.turn++;
-    if (G.cardObj) G.discard.push(G.cardObj); else if (G.card && !hand) G.discard.push(G.card);
+    if (G.cardObj) G.discard.push(G.cardObj); else if (G.card && !hand) pileOf(G, G.cur).discard.push(G.card);
     G.mated = false; G.rescue = false;
     if (cfg.winCondition === 'checkmate' && !hasLegal(G.pos, G.pos.stm)) {
       if (!inCheck(G.pos, G.pos.stm)) return finish(G, null, 'stalemate');
@@ -1075,7 +1097,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   function evade(G, card) { // RULES §3.1
     if (G.cfg.checkEvasion === 'lose') return finish(G, holder(G, 1 - G.pos.stm), 'card-mate');
-    G.stats.redraws++; G.discard.push(card); G.phase = 'draw';
+    G.stats.redraws++; pileOf(G, G.cur).discard.push(card); G.phase = 'draw';
     G.log.push({ type: 'redraw', card });
   }
   function resolveCard(G, card) {
@@ -1285,7 +1307,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     colorOf, typeOf, mk, sqName, sqOf, mFrom, mTo, mPromo, mFlag,
     initialPos, emptyPos, clonePos, posKey, attacked, inCheck, genPseudo, make, dropPos, legalMoves, hasLegal,
     normalizeCfg, buildDeck, deckProbs, mulberry32, seriesOptions, dropOptions, canResolveByDrops,
-    newGame, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction, exportGame, importGame, exportGames, importGames,
+    newGame, pileOf, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction, exportGame, importGame, exportGames, importGames,
   };
 });
 </script>
@@ -1569,7 +1591,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       const chk = [];
       if (G.cfg.winCondition === 'checkmate') for (const c of [0, 1]) if (E.inCheck(G.pos, c)) chk.push(G.pos.ksq[c]);
       const cp = h => h.map(c => ({ k: c.k, c: c.c }));
-      return { b: Array.from(G.pos.b), pool: [Array.from(G.pos.pool[0]), Array.from(G.pos.pool[1])], wh: G.whiteHolder, chk,
+      return { b: Array.from(G.pos.b), pool: [Array.from(G.pos.pool[0]), Array.from(G.pos.pool[1])], wh: G.whiteHolder, chk, mated: G.mated,
+        playable: G.phase === 'choose' ? G.hands[E.actor(G)].map(card => E.cardUsable(G, card)) : null,
         hands: G.cfg.cardSource === 'hand' ? [cp(G.hands[0]), cp(G.hands[1])] : null, top: G.top ? { k: G.top.k, c: G.top.c } : null };
     }
     function build(film) {
@@ -1597,7 +1620,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         } else if (a.t === 'take') { ev = { e: 'take', k: null, n: 0, pass: ended };
         } else if (a.t === 'mulligan') { ev = { e: 'mulligan', k: null, n: 0 };
         } else if (a.t === 'nocard') ev = { e: 'nocard', k: null, n: 1 };
-        else if (a.t === 'move') ev = { e: 'move', from: E.mFrom(a.m), to: E.mTo(a.m), san: a.san, i: idx + 1, n, lost: !G.result && ended && a.o && a.o.ends ? n - idx - 1 : 0 };
+        else if (a.t === 'move') ev = { e: 'move', from: E.mFrom(a.m), to: E.mTo(a.m), flag: E.mFlag(a.m), san: a.san, i: idx + 1, n, lost: !G.result && ended && a.o && a.o.ends ? n - idx - 1 : 0 };
         else if (a.t === 'drop') ev = { e: 'drop', sq: a.sq, san: drop ? drop.san : '' };
         else if (a.t === 'end') ev = { e: 'stop' };
         else continue;
@@ -2252,6 +2275,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     reverse: ['#38d899', '#02815e', '#063b38'], skip: ['#ff6447', '#cd1436', '#6c1127'],
     back: ['#205754', '#082428', '#041c1c']
   };
+  const suits = [palette.skip, palette['1'], palette.reverse, palette['3']];
   function rect(c, x, y, w, h, r, color) {
     c.fillStyle = color;
     c.beginPath(); c.roundRect(x, y, w, h, r); c.fill();
@@ -2265,8 +2289,10 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     c.fill(); c.restore();
   }
   // Draw at (0,0), 200 by 288. The faces have two readable corners even in the discard pile.
-  function card(c, k) {
-    const [light, dark, edge] = palette[k], back = k === 'back';
+  function card(c, k, colour = -2) {
+    const back = k === 'back' || k === 'back2', wild = k === 'wild' || k === '+4';
+    const [light, dark, edge] = k === 'back2' ? ['#944947', '#531b32', '#361524'] :
+      wild ? ['#46415e', '#15112c', '#0a061b'] : suits[colour] || palette[k] || suits[Number(k) % 4];
     c.save();
     rect(c, -100, -141, 200, 288, 16, '#ae956e');
     rect(c, -100, -144, 200, 288, 16, '#fff9e9');
@@ -2293,7 +2319,14 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     } else {
       const symbol = (x, y, s, color) => {
         c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = c.fillStyle = color;
-        if (k === 'skip') {
+        if (k === 'wild') {
+          for (const [light] of suits) {
+            c.fillStyle = color === edge ? edge : light;
+            c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 66, 0, Math.PI / 2); c.fill();
+            c.rotate(Math.PI / 2);
+          }
+          star(c, 0, 0, 31, color);
+        } else if (k === 'skip') {
           c.lineWidth = 20; c.beginPath(); c.arc(0, 0, 53, 0, 2 * pi); c.moveTo(-36, 36); c.lineTo(36, -36); c.stroke();
         } else if (k === 'reverse') {
           c.rotate(-.53);
@@ -2304,7 +2337,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
           }
         } else {
           c.transform(1, 0, -.13, 1, 0, 0);
-          const size = k === '+2' ? 119 : 182;
+          const size = k[0] === '+' ? 119 : 182;
           c.font = '900 ' + size + 'px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
           c.fillText(k, -2, size * .355, 149);
         }
@@ -2360,7 +2393,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     c.fillStyle = color; c.font = font; c.textAlign = align; c.textBaseline = 'middle';
     c.fillText(str, x, y, max);
   }
-  function moves(c, t, list, x, y, w) {
+  function moves(c, t, list, x, y, w, original = true) {
     if (!list.length) return;
     const step = w / list.length;
     list.forEach(({ label, land }, j) => {
@@ -2369,7 +2402,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       rect(c, left + 6, y, step - 12, 7, 3.5, '#fff9e74d');
       if (progress) {
         rect(c, left + 6, y, (step - 12) * progress, 7, 3.5, gold);
-        text(c, label + (label.endsWith('xf7') ? '#' : ''), 'bold 42px Arial, sans-serif', left + step / 2, y + 40 - 9 * (1 - progress), paper, step - 6);
+        text(c, label + (original && label.endsWith('xf7') ? '#' : ''), 'bold 42px Arial, sans-serif', left + step / 2, y + 40 - 9 * (1 - progress), paper, step - 6);
       }
     });
   }
@@ -2396,13 +2429,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     module.exports = createCanvas => factory(require('./engine'), require('./reel'), createCanvas);
   } else {
     let open;
-    root.playTabletop = (fr, createStage) => {
+    root.playTabletop = (fr, createStage, preview) => {
       if (!open) open = factory(root.ChessALaCarte, root.ChessReel, (w, h) => {
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         return canvas;
       }).player();
-      return open(fr, createStage);
+      return open(fr, createStage, preview);
     };
   }
 })(typeof self !== 'undefined' ? self : this, function (E, R, createCanvas) {
@@ -2474,22 +2507,35 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   function assets() {
     const deck = {};
-    for (const k of ['back', ...turns.map(s => s.k)]) {
+    function face(k, colour = -2) {
+      const key = colour >= 0 ? k + ':' + colour : k;
+      if (deck[key]) return key;
       const c = surface(440, 640); c.translate(220, 320); c.scale(2, 2);
-      R.card(c, k); deck[k] = c.canvas;
+      R.card(c, k, colour); deck[key] = c.canvas;
+      return key;
     }
+    for (const k of ['back', ...turns.map(s => s.k)]) face(k);
     const shade = surface(220, 220), gradient = shade.createRadialGradient(110, 110, 0, 110, 110, 110);
     gradient.addColorStop(0, '#1e0a03e0'); gradient.addColorStop(.48, '#190704bb'); gradient.addColorStop(1, '#1e0a0300');
     shade.fillStyle = gradient; shade.fillRect(0, 0, 220, 220);
-    return { deck, shade: shade.canvas, cloth: cloth(), board: boardTexture() };
+    return { deck, face, shade: shade.canvas, cloth: cloth(), board: boardTexture() };
   }
   const sq = n => [3.5 - (n & 7), (n >> 3) - 3.5];
   const reserve = pc => E.colorOf(pc) === E.B ? [-1.6, -5.2] : [pc === E.Q ? -2.35 : -1.43, 5.32];
   // Captures leave for the near edge of the table. On +2 those very pieces
   // fly back from their resting places. A knight clears the row of pawns.
-  function pieces(t, actions) {
-    let board = actions[0].before;
-    const airborne = [], captured = new Set();
+  function pieces(t, actions, initial) {
+    let board = initial ? initial.b : actions[0].before;
+    const airborne = [], captured = [];
+    if (initial) initial.pool.forEach((pool, side) => pool.forEach((n, type) => {
+      for (let i = 0; i < n; i++) captured.push(E.mk(side, type));
+    }));
+    function tray(pc, index) {
+      if (!initial) return reserve(pc);
+      const side = E.colorOf(pc);
+      const slot = captured.slice(0, index).filter(p => E.colorOf(p) === side).length;
+      return [-3.6 + (slot % 12) * .63, (side ? -1 : 1) * (4.92 + Math.floor(slot / 12) * .52)];
+    }
     let trail = null;
     function travel(pc, start, end, u, height, bend) {
       const p = smooth(u), z = Math.sin(pi * u);
@@ -2498,21 +2544,28 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     }
     for (const a of actions) {
       if (t < a.lift) break;
-      const { from, to, piece, victim, land, lift } = a;
+      const { from, to, piece, victim, land, lift, taken = to } = a;
       const u = (t - lift) / (land - lift), dest = sq(to);
-      const start = from === null ? reserve(piece) : sq(from);
-      if (from === null) captured.delete(piece);
+      const slot = from === null ? captured.lastIndexOf(piece) : -1;
+      const start = from === null ? tray(piece, slot) : sq(from);
+      if (slot >= 0) captured.splice(slot, 1);
       if (victim) {
         const v = (t - (land - .32)) / .74;
-        if (v >= 1) captured.add(victim);
-        else if (v > 0) travel(victim, dest, reserve(victim), v, 1.48, -.51);
+        if (v >= 1) captured.push(victim);
+        else if (v > 0) travel(victim, sq(taken), tray(victim, captured.length), v, 1.48, -.51);
       }
-      trail = { from, to, land };
+      trail = a;
       board = a.after;
       if (u < 1) {
-        board = board.slice(); board[to] = victim && t <= land - .32 ? victim : 0;
+        board = board.slice(); board[to] = 0;
+        if (victim && t <= land - .32) board[taken] = victim;
+        if (a.rook) {
+          const [r0, r1] = a.rook;
+          board[r1] = 0;
+          travel(a.before[r0], sq(r0), sq(r1), u, .54, -.37);
+        }
         const far = Math.hypot(dest[0] - start[0], dest[1] - start[1]);
-        travel(piece, start, dest, u, from === null || E.typeOf(piece) === E.N ? 1.54 : .24 + far * .16, from === null ? .38 : .063);
+        travel(from === null ? piece : a.before[from], start, dest, u, from === null || E.typeOf(piece) === E.N ? 1.54 : .24 + far * .16, from === null ? .38 : .063);
       }
     }
     const all = [...airborne];
@@ -2522,18 +2575,18 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       const recoil = hit < .21 ? Math.exp(-hit * 16) * Math.sin(hit * 51) : 0;
       all.push({ pc, x, y, z: Math.abs(recoil) * .076, tilt: recoil * .078, n });
     });
-    for (const pc of captured) {
-      const [x, y] = reserve(pc); all.push({ pc, x, y, z: 0, tilt: 0 });
-    }
+    captured.forEach((pc, i) => {
+      const [x, y] = tray(pc, i); all.push({ pc, x, y, z: 0, tilt: 0, small: !!initial });
+    });
     return { all, trail };
   }
-  function drawBoard(c, img, a, actions, t, { portrait, boardX, boardY, unit }) {
-    const { all, trail } = pieces(t, actions);
-    const flip = ramp(t, 19.78, 22.09);
+  function drawBoard(c, img, a, actions, t, { portrait, boardX, boardY, unit }, movie, turn) {
+    const { all, trail } = pieces(t, actions, movie?.initial);
+    const flip = movie ? turn.flips + (turn.flip ? ramp(t, turn.flip, turn.flip + 1.58) : 0) : ramp(t, 19.78, 22.09);
     const angle = pi * flip - .036 + .011 * Math.sin(t * .58);
-    const spin = Math.sin(pi * flip);
+    const spin = Math.abs(Math.sin(pi * flip));
     const ca = Math.cos(angle), sa = Math.sin(angle), depth = portrait ? .82 : .68;
-    const punch = ramp(t, 26.36, 28.36);
+    const punch = movie ? ramp(t, movie.finish - .75, movie.finish + .65) : ramp(t, 26.36, 28.36);
     const size = unit * (1 - .32 * spin ** .65 + .012 * Math.sin(t * .74) + .022 * punch);
     const project = (x, y) => [size * (ca * x - sa * y), size * depth * (sa * x + ca * y)];
     c.save();
@@ -2561,7 +2614,15 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     }
     // At mate, the bishop protects the queen. Leave that diagonal visible
     // after the gold landing flash has faded.
-    if (t >= 27.76) {
+    if (movie) {
+      const check = trail ? (t >= trail.land ? trail.check : []) : movie.initial.chk;
+      c.globalAlpha = .8;
+      for (const n of check) {
+        const [x, y] = sq(n);
+        c.fillStyle = '#e0472ebd';
+        c.fillRect((x - .5) * size, (y - .5) * size, size, size);
+      }
+    } else if (t >= 27.76) {
       const end = ramp(t, 27.76, 28.38);
       c.globalAlpha = end;
       const [x, y] = sq(E.sqOf('e8'));
@@ -2579,7 +2640,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       c.save(); c.translate(p.px, p.py); c.scale(size, size);
       // Contact occlusion stays on the square while the sun shadow travels
       // farther to the right as a lifted piece gains height.
-      const k = E.typeOf(p.pc) === E.P ? .84 : 1;
+      const k = p.small ? .61 : E.typeOf(p.pc) === E.P ? .84 : 1;
       c.globalAlpha = .9 / (1 + p.z * 9);
       c.drawImage(a.shade, -.53 * k, -.32 * k, 1.1 * k, .71 * k);
       c.globalAlpha = .49 / (1 + p.z);
@@ -2598,7 +2659,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         c.beginPath(); c.arc(0, 0, size * (.34 + .45 * q), 0, pi * 2); c.stroke(); c.restore();
       }
       c.rotate(p.tilt);
-      const ratio = size / 208 * (1 + p.z * .036);
+      const ratio = size / 208 * (1 + p.z * .036) * (p.small ? .65 : 1);
       c.scale(ratio, ratio);
       c.drawImage(img, 224 * (type - 1), color * 368, 224, 368, -112, -294, 224, 368);
       c.restore();
@@ -2607,9 +2668,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   }
   // Project a card rotating around its long axis. Thin strips share edges,
   // so the corner nearest the camera grows during the flip.
-  function playingCard(c, a, face, x, y, scale, angle, pitch, flip = 1, lift = 0, shadow = true) {
+  function playingCard(c, a, face, x, y, scale, angle, pitch, flip = 1, lift = 0, shadow = true, back = 'back') {
     const cos = Math.cos(flip * pi), sin = Math.sin(flip * pi);
-    const img = a.deck[cos > 0 ? 'back' : face];
+    const img = a.deck[cos > 0 ? back : face];
     c.save(); c.translate(x, y); c.rotate(angle); c.scale(scale, scale * pitch);
     c.save(); c.translate(5 + lift * 29, 9 + lift * 30); c.scale(Math.max(.12, Math.abs(cos)), 1);
     c.globalAlpha = shadow ? .62 - .29 * lift : 0;
@@ -2643,15 +2704,16 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       small: .74, faceSize: .88, bow: 3
     };
   }
-  function cards(c, a, t, scene) {
+  function cards(c, a, t, scene, movie) {
+    const draws = movie ? movie.turns.filter(s => s.k) : turns;
     const { draw: [dx, y], reveal: [mid, targetY], discard: [endX, endY], small, faceSize } = scene;
     const dy = y - 19;
     for (let i = 0; i < 10; i++) playingCard(c, a, 'back', dx + 1.3 * Math.sin(i * 19), y - i * 2, small, -.127 + .018 * Math.sin(7 * i), .71, 0, 0, i === 0);
-    for (let j = 0; j < turns.length; j++) {
-      const turn = turns[j], start = turn.reveal - .66;
-      const down = (turns[j + 1]?.reveal ?? 33) - 1.17;
+    for (let j = 0; j < draws.length; j++) {
+      const turn = draws[j], start = turn.reveal - .66;
+      const down = movie ? (movie.turns.at(-1) === turn ? Infinity : turn.until - .1) : (turns[j + 1]?.reveal ?? 33) - 1.17;
       if (t < start) break;
-      const lift = ramp(t, start, turn.reveal + .24), drop = ramp(t, down, down + .59);
+      const lift = ramp(t, start, turn.reveal + .24), drop = down === Infinity ? 0 : ramp(t, down, down + .59);
       const flip = ramp(t, turn.reveal - .32, turn.reveal + .29);
       const air = lift - drop, bow = Math.sin(lift * pi), fall = Math.sin(drop * pi);
       const skew = Math.sin(j * 49 + 3) * .15;
@@ -2660,8 +2722,139 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       // A restrained tilt keeps even the corners inside the narrow column.
       const tilt = scene.portrait ? .18 : 1;
       const angle = mix(mix(-.127, -.1 + .041 * Math.sin(2.4 * t), lift), skew, drop) + tilt * (fall * .155 - bow * .29);
-      playingCard(c, a, turn.k, cx, cy, mix(small, faceSize, air) + .16 * tilt * bow, angle, .71 + .29 * air, flip, air, j === 0 || drop < 1);
+      playingCard(c, a, a.face(turn.k), cx, cy, mix(small, faceSize, air) + .16 * tilt * bow, angle, .71 + .29 * air, flip, air, j === 0 || drop < 1);
     }
+  }
+  // Two fixed player seats on the right, independent of board orientation.
+  // A fan reflows around the played card and opens a slot for its replacement.
+  function playerCards(c, a, t, scene, movie, f, fr) {
+    const { turn, i } = f, { ev, state, p, k, reveal } = turn;
+    const hand = !!state.hands, portrait = scene.portrait;
+    const mid = portrait ? 896 : 1312, y = portrait ? scene.boardY : 470;
+    const faceSize = portrait && !hand ? .84 : .74;
+    const reach = ramp(t, reveal - .79, reveal + .15);
+    const flight = Math.sin(pi * reach);
+    const back = a.face('back2');
+    const label = (str, x, y, colour, w) => text(c, str, 'bold ' + (portrait ? 32 : 22) + 'px Arial, sans-serif', x, y, colour, w);
+    const face = card => a.face(card.k, card.c);
+    const active = k && a.face(k, ev.col);
+    const stack = (x, y, back, size) => {
+      for (let j = 0; j < 6; j++) playingCard(c, a, back, x + Math.sin(j * 3), y - j * 2, size, -.08 + .018 * Math.sin(j), .72, 0, 0, !j, back);
+    };
+    const seat = owner => owner === 0 ? 1 : -1;
+    const pile = owner => [mid - (portrait ? 70 : 86), y + seat(owner) * (portrait ? 254 : 189)];
+    const drawX = mid + (portrait ? 124 : 169), drawY = y + (portrait ? 61 : 0);
+    const fan = (owner, j, count) => {
+      const gap = Math.min(portrait ? 39 : 52, (portrait ? 218 : 345) / Math.max(1, count - 1));
+      const d = j - (count - 1) / 2, u = d / Math.max(1, (count - 1) / 2);
+      return [mid + gap * d, y + seat(owner) * (portrait ? 253 : 194) + 18 * u * u, .26 * u];
+    };
+    const arrived = ramp(t, turn.refill, turn.refill + .68);
+    const size = portrait ? .46 : .48;
+    const last = i && movie.turns[i - 1];
+    const depart = ramp(t, turn.start, turn.start + .55);
+    let origin, refill;
+    for (const owner of [1, 0]) {
+      const selected = owner === p, ink = selected ? gold : '#e1eee6bf';
+      const name = owner ? (fr ? 'ADVERSAIRE' : 'OPPONENT') : (fr ? 'VOUS' : 'YOU');
+      if (!hand) {
+        const [x, sy] = pile(owner);
+        stack(x, sy, owner ? back : 'back', portrait ? .58 : .6);
+        label(name, mid, sy + seat(owner) * (portrait ? 102 : 98), ink, 295);
+        const discarded = movie.turns.slice(0, i).findLast(s => s.p === owner && s.k);
+        if (discarded) {
+          const q = discarded === last ? depart : 1;
+          playingCard(c, a, a.face(discarded.k), mix(mid, mid + (portrait ? 70 : 86), q),
+            mix(y, sy, q), mix(faceSize, .55, q), mix(-.07, .11, q), 1 - .25 * q);
+        }
+        if (selected) origin = [x, sy - 11, -.08];
+        continue;
+      }
+      const replace = selected && ev.e === 'mulligan' && t >= reveal;
+      const cards = (replace ? turn.end : state).hands[owner];
+      const picked = selected && ev.e === 'card', draw = selected && turn.draw;
+      const count = cards.length - (picked ? 1 : 0);
+      const n = cards.length - (picked && reach > .25 ? 1 : 0) + (draw && arrived > .8 ? 1 : 0);
+      const cy = y + seat(owner) * (portrait ? 370 : 296);
+      label(name + '  ·  ' + n, mid, cy, ink, portrait ? 295 : 350);
+      if (selected) {
+        const w = Math.min(c.measureText(name + '  ·  ' + n).width, portrait ? 295 : 350);
+        star(c, mid - w / 2 - 20, cy, 7, gold);
+      }
+      for (let j = 0; j < cards.length; j++) {
+        const start = fan(owner, j, cards.length);
+        if (picked && j === ev.hi && t >= reveal - 1.08) { origin = start; continue; }
+        const idx = j - (picked && j > ev.hi ? 1 : 0);
+        const dest = fan(owner, idx, count);
+        const end = fan(owner, idx, count + 1);
+        const [x, fy, angle] = start.map((v, k) => mix(mix(v, dest[k], reach), end[k], draw ? arrived : 0));
+        c.save();
+        playingCard(c, a, face(cards[j]), x, fy, size, angle, .9, 1, 0, j === 0);
+        if (selected && state.playable && !state.playable[j] && !replace && t < turn.refill) {
+          c.translate(x, fy); c.rotate(angle); c.scale(size, size * .9);
+          rect(c, -100, -144, 200, 290, 16, '#031e1da1');
+        }
+        c.restore();
+      }
+      if (draw && arrived > 0) {
+        const [x, fy, angle] = fan(owner, count, count + 1);
+        refill = [face(turn.end.hands[owner][count]), mix(drawX, x, arrived), mix(drawY - 10, fy, arrived),
+          mix(.35, size, arrived), mix(-.1, angle, arrived), .9, arrived, Math.sin(pi * arrived)];
+      }
+    }
+    if (hand) {
+      stack(drawX, drawY, 'back', portrait ? .33 : .42);
+      if (state.top) {
+        const q = last && last.k ? depart : 1;
+        playingCard(c, a, face(state.top), mid - (portrait ? 124 : 169) * q, y - (portrait ? 61 : 0) * q,
+          mix(faceSize, portrait ? .33 : .45, q), mix(-.06, -.15, q), 1 - .13 * q);
+      }
+      if (refill) playingCard(c, a, ...refill);
+    }
+    if (!active || !origin) return;
+    const [x, sy, angle] = origin;
+    const lift = hand ? ramp(t, reveal - 1.08, reveal - .75) : 0;
+    const scale = mix(hand ? size : .59, faceSize, reach) + .08 * flight;
+    const dx = mix(x, mid, reach) + (portrait ? 13 : 32) * flight;
+    const dy = mix(sy - seat(p) * lift * 37, y, reach) - 13 * flight;
+    const rotation = mix(angle, -.07 + .026 * Math.sin(t * 3), reach) + .15 * flight;
+    c.save();
+    if (hand && reach < 1) { c.shadowBlur = 14; c.shadowColor = '#ffe78a'; }
+    playingCard(c, a, active, dx, dy, scale, rotation, .88 + .12 * reach, hand ? 1 : ramp(t, reveal - .34, reveal + .23), flight, true, !hand && p ? back : 'back');
+    c.restore();
+  }
+
+  function variantText(c, t, f, scene, movie, fr) {
+    const { portrait, movesBelow, boardY, h } = scene, { turn } = f;
+    const dual = movie.cfg.cardSource !== 'pile';
+    const x = portrait ? 540 : 1312, w = portrait ? 976 : 474;
+    const header = boardY - 400, footer = h - boardY - 398;
+    const titleY = portrait ? header * (movesBelow ? .61 : .48) : dual ? 80 : 119;
+    const moveY = portrait ? (movesBelow ? h - footer * .72 : titleY + 68) : dual ? 115 : 170;
+    const bottom = portrait ? h - footer * (movesBelow ? .27 : .48) : 844;
+    c.save(); c.shadowColor = '#00141297'; c.shadowBlur = 8; c.shadowOffsetY = 3;
+    c.globalAlpha = 1 - ramp(t, turn.until - .23, turn.until) * (f.i + 1 < movie.turns.length ? 1 : 0);
+    const who = f.who.toUpperCase();
+    text(c, who, 'bold ' + (portrait ? 38 : 23) + 'px Arial, sans-serif', x, portrait ? header * .21 : dual ? 27 : 52, gold, w);
+    const rise = 1 - ramp(t, turn.start, turn.start + .3);
+    text(c, f.title, 'bold italic ' + (portrait ? 78 : dual ? 45 : 52) + 'px Georgia, serif', x, titleY + 13 * rise, paper, w);
+    if (f.moves.length && t >= turn.reveal && !(turn.ev.as && t < turn.reveal + 1.05)) {
+      c.save(); c.translate(x, moveY);
+      const scale = portrait ? (movesBelow ? 1.19 : .94) : .65;
+      c.scale(scale, scale);
+      const width = Math.min(711, f.moves.length * 183);
+      R.moves(c, t, f.moves, -width / 2, 0, width, false); c.restore();
+    } else if (f.tag) {
+      text(c, f.tag, 'bold ' + (portrait ? 34 : 24) + 'px Arial, sans-serif', x, moveY + 17, gold, w);
+    }
+    const capSize = portrait ? 52 : 30;
+    c.font = 'bold ' + capSize + 'px Arial, sans-serif';
+    const words = f.caption.split(' ');
+    const lines = c.measureText(f.caption).width > w * 1.1 && words.length > 2 ? [
+      words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')
+    ] : [f.caption];
+    lines.forEach((s, j) => text(c, s, 'bold ' + capSize + 'px Arial, sans-serif', x, bottom + (j - (lines.length - 1) / 2) * capSize * 1.06, paper, w));
+    c.restore();
   }
   function lettering(c, t, f, fr, scene) {
     const { portrait: pt, h, boardY, movesBelow } = scene;
@@ -2704,16 +2897,24 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     }
     c.restore();
   }
-  function paint(c, img, a, actions, t, fr) {
+  function paint(c, img, a, actions, t, fr, movie) {
     const width = c.canvas.width, height = c.canvas.height;
     const scene = layout(width, height), { w, h } = scene;
     const s = Math.min(width / w, height / h);
-    const f = R.frame(t, fr);
+    const f = movie ? movie.frame(movie, t, fr) : R.frame(t, fr);
+    const dual = movie && movie.cfg.cardSource !== 'pile';
+    if (movie) {
+      scene.unit = scene.portrait ? (dual ? 73 : 83) : 102;
+      if (scene.portrait && dual) scene.boardX = 359;
+    }
     c.save(); c.drawImage(a.cloth, 0, 0, width, height);
     c.translate((width - w * s) / 2, (height - h * s) / 2); c.scale(s, s);
-    drawBoard(c, img, a, actions, t, scene);
-    cards(c, a, t, scene); lettering(c, t, f, fr, scene);
-    R.celebrate(c, t - 27.8, w, h);
+    drawBoard(c, img, a, actions, t, scene, movie, f.turn);
+    if (dual) playerCards(c, a, t, scene, movie, f, fr);
+    else cards(c, a, t, scene, movie);
+    if (movie) variantText(c, t, f, scene, movie, fr);
+    else lettering(c, t, f, fr, scene);
+    if (!movie || movie.result?.winner != null) R.celebrate(c, t - (movie ? movie.finish : 27.8), w, h);
     c.restore();
     return f;
   }
@@ -2725,6 +2926,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     replay: 'M4 10a8 8 0 1 1 2 8M4 4v6h6'
   };
   function player() {
+    let turns = R.turns, duration = R.duration, movie, preview;
     const d = document.createElement('dialog');
     d.id = 'tableFilm';
     d.innerHTML = '<div class="tableTop"><b>Chess à la Carte</b><a href="https://www.instagram.com/reel/Ddg737mMDe8/" target="_blank" rel="noopener"></a><button class="exit"></button></div>' +
@@ -2733,6 +2935,10 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       '<input type="range" min="0" max="' + duration + '" step="0.01" value="0"><output></output><button class="rate"></button></div>';
     document.body.appendChild(d);
     const q = key => d.querySelector(key);
+    const variants = document.createElement('select'), another = document.createElement('button');
+    variants.hidden = another.hidden = true;
+    another.className = 'another';
+    q('.exit').before(variants, another);
     const seek = q('input'), canvas = q('canvas'), c = canvas.getContext('2d', { alpha: false });
     const img = new Image();
     let actions;
@@ -2770,11 +2976,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       source.start(0, time);
     }
     function draw() {
-      const f = stage ? stage.draw(c, time, fr) : paint(c, img, a, actions, time, fr);
+      const f = stage ? stage.draw(c, time, fr) : paint(c, img, a, actions, time, fr, movie);
       const words = [f.turn && f.who, f.title, ...f.moves.filter(m => time >= m.land).map(m => m.label), f.caption].filter(Boolean).join('. ');
       if (q('.tableCaption').textContent !== words) q('.tableCaption').textContent = words;
       seek.value = time;
-      q('output').value = '0:' + String(Math.floor(time)).padStart(2, '0') + ' / 0:30';
+      const stamp = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+      q('output').value = stamp(time) + ' / ' + stamp(duration);
     }
     function resize() {
       if (!d.open || !a) return;
@@ -2821,22 +3028,43 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       scrubbing = false; play(running);
     };
     d.onkeydown = e => {
-      if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); play(!running); }
-      if (e.target !== seek && ['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); skip(e.key === 'ArrowRight' ? 1 : -1); }
+      if (e.key === ' ' && e.target.tagName !== 'BUTTON' && e.target !== variants) { e.preventDefault(); play(!running); }
+      if (e.target !== seek && e.target !== variants && ['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); skip(e.key === 'ArrowRight' ? 1 : -1); }
     };
     d.onclose = () => { play(false); scrubbing = false; if (audio) audio.suspend(); };
     document.addEventListener('visibilitychange', () => { if (d.open && document.hidden) play(false); });
     window.addEventListener('resize', resize);
     img.src = art;
-    return async function open(french, createStage) {
+    function choose(fresh) {
+      movie = preview && preview.make(variants.value, fresh);
+      turns = movie ? movie.turns : R.turns;
+      duration = movie ? movie.duration : R.duration;
+      actions = movie ? movie.actions : R.timeline().actions;
+      seek.max = duration;
+      time = 0;
+      if (d.open) { draw(); play(!window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    }
+    variants.onchange = () => choose(false);
+    another.onclick = () => choose(true);
+    return async function open(french, createStage, options) {
       fr = french; time = 0; muted = true; speed = 1;
       await img.decode();
       if (!a) a = assets();
-      actions = R.timeline(createStage ? R.filmedTurns : R.turns).actions;
+      preview = options;
+      d.classList.toggle('configured', !!preview);
+      variants.hidden = another.hidden = !preview;
+      q('a').hidden = !!preview;
+      if (preview) {
+        variants.replaceChildren(...preview.presets.map(([id, en, french]) => new Option(L(en, french), id)));
+        variants.setAttribute('aria-label', L('Example rules', 'Règles de l’exemple'));
+        if (preview.initial && preview.presets.some(([id]) => id === preview.initial)) variants.value = preview.initial;
+        another.textContent = '↻ ' + L('Another game', 'Autre partie');
+      }
       if (createStage) {
+        actions = R.timeline(R.filmedTurns).actions;
         stage = await createStage(a, actions);
         d.addEventListener('close', () => { location.href = 'chessalacarte.html?lang=' + (fr ? 'fr' : 'en'); }, { once: true });
-      }
+      } else choose(false);
       q('a').textContent = L('Original video', 'Vidéo originale') + ' ↗';
       if (stage?.score && window.AudioContext && !audioButton) {
         audioButton = document.createElement('button');
@@ -2844,7 +3072,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
         audioButton.onclick = () => { muted = !muted; syncAudio(); labels(); };
         q('.tableBar').appendChild(audioButton);
       }
-      const title = stage ? L('3D replay with Mia', 'Partie en 3D avec Mia') : L('Tabletop replay', 'La partie sur table');
+      const title = stage ? L('3D replay with Mia', 'Partie en 3D avec Mia') : preview ? L('Variant preview', 'Variante en action') : L('Tabletop replay', 'La partie sur table');
       d.setAttribute('aria-label', title); canvas.setAttribute('aria-label', title);
       seek.setAttribute('aria-label', L('Seek', 'Position de lecture'));
       button('prev', L('Previous draw', 'Pioche précédente'), 'prev');
@@ -2856,6 +3084,311 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     };
   }
   return { player, assets, paint, pieces };
+});
+</script>
+<script>// The tabletop and the illustrated explainer share film.build's engine-checked
+// shots. Only the tabletop needs a seekable clock and spatial cues.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine'), require('./ai'));
+  else root.ChessShowcase = factory(root.ChessALaCarte, root.ChessALaCarteAI);
+})(typeof self !== 'undefined' ? self : this, function (E, AI) {
+  'use strict';
+  const hand = { cardSource: 'hand' };
+  const presets = [
+    ['rules', 'Your rules', 'Vos règles', null],
+    ['decks', 'Two decks', 'Deux pioches', { cardSource: 'separate' }],
+    ['hand', 'Choose from seven', 'Sept cartes en main', hand],
+    ['match', 'Match a card', 'Couleur ou symbole', { ...hand, handPolicy: 'uno' }],
+    ['last', 'Last card wins', 'La dernière carte', { ...hand, handPolicy: 'uno', unoWin: true }],
+    ['wild', 'Wild card', 'Le joker', { deck: 'fullUno' }],
+    ['capture', 'Capture the king', 'Prendre le roi', { winCondition: 'kingCapture', maxNumber: 4 }],
+    ['escape', 'One last chance', 'Dernière chance', { mateEscape: 'card' }],
+    ['skip', 'Card mate', 'Mat à la carte', { checkEvasion: 'lose' }],
+    ['free', 'Keep playing after check', 'Continuer après échec', { checkInSeries: 'free' }],
+    ['decline', 'Play without a card', 'Jouer sans carte', { cardless: 'oneMove' }]
+  ];
+
+  // A teaching line prescribes possible draws, like the six-draw original.
+  // Never substitute a different rule set to make a demonstration work.
+  function lesson(c) {
+    const max = Math.max(...c.numbersAvail);
+    if (c.cardSource === 'hand') return null;
+    if (c.winCondition === 'kingCapture') {
+      if (max >= 4) return '3 e4 Bc4 Qh5 4 e6 Qf6 Qxf2 Qxe1';
+      if (max >= 3) return '2 f3 g4 3 e5 Qh4 Qxe1';
+      return '1 f3 1 e5 1 g4 1 Qh4 skip 1 Qxe1';
+    }
+    if (c.mateEscape === 'card') {
+      if (max >= 3) return '3 e4 Bc4 Qh5 skip 1 Qxf7 2 Kxf7 Kg6';
+      if (max === 2) return '2 f3 g4 2 e5 Qh4 2 Kf2 Ke3';
+      return '1 f3 1 e5 1 g4 1 Qh4 1';
+    }
+    if (c.checkEvasion === 'lose') return '1 e4 1 a6 1 Qh5 1 a5 1 Qxf7 skip';
+    if (c.checkInSeries === 'free' && max >= 2) return '2 e4 Qh5 1 a6 2 Qxf7 Qxf8';
+    if (c.checkInSeries === 'lastOnly' && c.mustPlayAll && max >= 2) return '2 e4 Qh5 1 a6 2 Bc4 Qxf7';
+    if (c.cardless === 'oneMove') return 'pass e4 1 a6 pass Bc4 1 b5 1 Qh5 skip pass Qxf7';
+    if (!c.mustPlayAll && max >= 2) return max + ' e4 stop 2 f6 g5 1 Qh5';
+    if (c.deck.wild) return max >= 2 ? '1 f3 1 e5 1 g4 wild w2 Qf6 Qh4' : '1 f3 1 e5 1 g4 wild w1 Qh4';
+    if (max === 1) return '1 f3 1 e5 1 g4 1 Qh4';
+    if (max === 2) return '2 e4 Bc4 1 a6 1 Qh5 1 b5 1 Qxf7';
+    if (c.deckName === 'tame') return '1 e4 1 d5 1 exd5 1 Qxd5 2 Nc3 Nxd5';
+    if (max >= 4 && c.cardSource !== 'separate') {
+      const prep = ['a3', 'b3', 'c3', 'h3', 'g3'].slice(0, max - 4);
+      return [String(max), ...prep, 'e4', 'Bc4', 'Qh5', 'Qxf7'].join(' ');
+    }
+    return '3 e4 Bc4 Qh5 2 Nf6 Nxh5 +2 Q@f3 reverse skip 1 Qxf7';
+  }
+  function parseLine(line, c) {
+    const deck = E.buildDeck(c.deck);
+    return line.split(' ').map(s => {
+      if (s === 'pass') return { t: 'nocard' };
+      if (s === 'stop') return { t: 'end' };
+      if (/^w\d$/.test(s)) return { t: 'wild', as: s[1] };
+      if (!/^(\d|skip|reverse|wild|\+2)$/.test(s)) return s;
+      const i = deck.indexOf(s);
+      if (i < 0) throw new Error('Unavailable draw ' + s);
+      deck.splice(i, 1);
+      return { card: s };
+    });
+  }
+
+  // Cheap bounded rollouts. Prefer examples in which the selected rule
+  // actually matters. In particular a seven-card win needs at least 13 turns.
+  function sample(cfg, seed) {
+    const g = E.newGame(cfg, seed), rng = E.mulberry32(seed), greedy = AI.greedyAgent(rng);
+    const c = g.cfg, match = c.cardSource === 'hand' && c.handPolicy === 'uno', race = match && c.unoWin;
+    const pick = a => a[Math.floor(rng() * a.length)];
+    let score = 0, swaps = 0, moves = 0;
+    const features = new Set();
+    function reward(key, points) { if (!features.has(key)) score += points; features.add(key); }
+    while (!g.result && g.turn < (race ? 18 : 6) && g.history.length < 110) {
+      const acts = E.actions(g);
+      if (!acts.length) break;
+      let a;
+      if (g.phase === 'choose') {
+        const plays = acts.filter(x => x.t === 'play');
+        const n = g.hands[E.actor(g)].length;
+        if (match && g.top && plays.length && g.hands[E.actor(g)].some(x => !E.cardUsable(g, x))) reward('choice', 8);
+        if (!plays.length) reward('blocked', 20);
+        const good = plays.filter(x => x.card.k !== 'reverse' && (!x.card.k.startsWith('+') || g.pos.pool[g.pos.stm].some(Boolean)));
+        if (race && n === 1) a = plays.find(x => x.card.k === 'skip');
+        if (!a && race && n > 1) a = pick(good.filter(x => x.card.k !== 'skip'));
+        if (!a) a = pick(good) || pick(plays);
+      }
+      if (!a && c.cardless === 'oneMove' && rng() < .32) a = acts.find(x => x.t === 'nocard');
+      if (!a && !c.mustPlayAll && rng() < .35) a = acts.find(x => x.t === 'end');
+      if (!a && g.phase === 'wild') a = pick(acts.filter(x => /^[1-3]$/.test(x.as)));
+      if (!a && race && g.phase === 'series') a = pick(acts.filter(x => x.t === 'move' && !x.o.check && !x.o.win));
+      if (!a) a = greedy.act(g);
+      if (a.t === 'move') {
+        moves++;
+        if (a.san.includes('x')) reward('capture', 5);
+        if (a.o.check && g.idx + 1 < g.n) reward('early check', 6);
+      }
+      if (a.t === 'nocard' || a.t === 'wild' || a.t === 'drop' || a.t === 'end') reward(a.t, 8);
+      const old = g.whiteHolder;
+      E.apply(g, a);
+      if (g.whiteHolder !== old) swaps++;
+      if (g.phase === 'draw' || g.phase === 'choose') {
+        if (moves >= (race ? 32 : 14) || (!race && g.turn >= 4 && moves >= 6)) break;
+      }
+    }
+    score += Math.min(7, moves) - Math.max(0, moves - 10) - Math.max(0, swaps - 1) * 4;
+    if (!moves) score -= 20;
+    if (g.result) score += 12;
+    if (g.result?.reason === 'uno') score += g.top.k === 'skip' ? 200 : 100;
+    return { seed, score, script: g.history.map(E.decodeAction) };
+  }
+  function select(cfg, another = false, seed = 1) {
+    const c = E.normalizeCfg(cfg), line = !another && lesson(c);
+    if (line) return { cfg, seed, script: parseLine(line, c), queenSwap: line.includes('Q@f3 reverse') };
+    // Two actual deals. The index is in the hand at the time of play.
+    // Deal 27 replenishes the first hand with +2. In deal 529 the red 2
+    // drawn on a forced pass becomes playable after the red 1.
+    if (!another && c.cardSource === 'hand' && c.deckName === 'demo' && c.maxNumber === 3 && c.handSize === 7 &&
+        !c.unoWin && c.winCondition === 'checkmate' && c.mateEscape === 'none' && c.cardless === 'none') {
+      const play = i => ({ t: 'play', i });
+      if (c.handPolicy === 'refill') return { cfg, seed: 27, story: 'return', script: [
+        play(0), 'e4', 'Bc4', 'Qh5', play(2), 'Nf6', 'Nxh5', play(6), 'Q@f3', play(0), 'b5', play(0), 'Qxf7'
+      ] };
+      return { cfg, seed: 529, story: 'match', script: [
+        play(3), play(5), 'f6', { t: 'take' }, play(0), 'g5', play(6), 'e4', 'Qh5'
+      ] };
+    }
+    const race = c.cardSource === 'hand' && c.unoWin;
+    let best;
+    for (let i = 0; i < (race ? 36 : 8); i++) {
+      const candidate = sample(cfg, (seed + i) >>> 0);
+      if (!best || candidate.score > best.score) best = candidate;
+      if (best.score >= 200) break;
+    }
+    return { cfg, seed: best.seed, script: best.script };
+  }
+  function timeline(film, shots) {
+    const cfg = E.normalizeCfg(film.cfg);
+    // For a long game, retain the real position and hands at the start of
+    // the final exchange. The full script remains available for verification.
+    const all = shots.filter(s => s.kind === 'turn');
+    const chosen = all.slice(-7), result = shots.at(-1).result;
+    const turns = [], actions = [];
+    let clock = 0, flips = 1 - chosen[0].state.wh;
+    for (const s of chosen) {
+      const ev = s.ev, start = clock, reveal = start + (start ? 1.12 : 1.63);
+      const turn = { ...s, start, reveal, flips, k: ev.k, moves: [] };
+      const reverse = s.events.some(e => e.e === 'reverse');
+      const moves = s.events.filter(e => e.e === 'drop' || e.e === 'move');
+      const step = moves.length >= 5 ? .75 : 1;
+      clock = reveal + (ev.as ? 1.45 : .58);
+      if (reverse) { turn.flip = clock; clock += 1.58; flips++; }
+      for (const e of moves) {
+        const lift = clock, land = lift + (e.e === 'drop' ? .86 : .67) * step;
+        const to = e.to ?? e.sq, from = e.from ?? null;
+        const before = e.before.b, after = e.after.b;
+        const taken = e.flag === 1 ? to + (s.color === E.W ? -8 : 8) : to;
+        const a = { before, after, from, to, piece: after[to], victim: before[taken], taken, lift, land, check: e.after.chk };
+        if (e.flag === 2) a.rook = to > from ? [to + 1, to - 1] : [to - 2, to + 1];
+        actions.push(a);
+        turn.moves.push({ label: e.san, land, lost: e.lost, check: e.after.chk.length > 0 });
+        clock = land + .29 * step;
+      }
+      turn.refill = clock;
+      turn.draw = !!s.state.hands && s.end.hands[s.p].length > s.state.hands[s.p].length - (ev.e === 'card' ? 1 : 0);
+      if (turn.draw && ev.e === 'nocard') turn.refill = reveal;
+      clock += turn.draw ? 1.23 : moves.length || reverse ? .85 : 1.53;
+      turn.until = clock;
+      turns.push(turn);
+    }
+    const last = turns.at(-1);
+    const finish = Math.max(last.reveal + .65, last.moves.at(-1)?.land ?? 0, (last.flip ?? -2) + 1.58);
+    const duration = Math.round(Math.max(clock + .7, finish + (result ? 2.85 : 2.15)) * 100) / 100;
+    return { cfg, turns, actions, result, finish, duration, initial: turns[0].state, excerpt: all.length > chosen.length,
+      story: film.story, queenSwap: film.queenSwap, frame };
+  }
+
+  const colours = [['red', 'rouge'], ['blue', 'bleu'], ['green', 'vert'], ['yellow', 'jaune']];
+  function frame(movie, t, fr) {
+    const { cfg, turns, result } = movie, L = (a, b) => fr ? b : a;
+    const i = turns.findLastIndex(x => x.start <= t), turn = turns[i];
+    const { ev, moves, p, k, state } = turn, key = ev.as || k;
+    const age = t - turn.reveal, last = i === turns.length - 1, end = last && t >= movie.finish;
+    const hand = !!state.hands, own = !p, race = cfg.unoWin && hand;
+    const side = turn.flip && t > turn.flip + .79 ? 1 - turn.color : turn.color;
+    const name = own ? L('You', 'Vous') : L('Opponent', 'Adversaire');
+    const who = name + '   /   ' + (side ? L('Black', 'Noirs') : L('White', 'Blancs'));
+    const number = n => n === 1 ? L('One move', 'Un coup') : n + L(' moves', ' coups');
+    const used = moves.filter(m => t >= m.land);
+    let title, caption, tag = '';
+    if (ev.e === 'nocard') {
+      title = L('No card', 'Sans carte');
+      caption = hand && cfg.handPolicy === 'uno' ? L('Draw one, then move once.', 'On pioche, puis on joue un coup.') : L('Just one chess move.', 'Un seul coup suffit.');
+    } else if (ev.e === 'take' || ev.e === 'mulligan') {
+      const replace = ev.e === 'mulligan';
+      title = replace ? L('Fresh hand', 'Nouvelle main') : L('Draw a card', 'On pioche');
+      caption = replace ? L('Nothing can answer check.', 'Aucune réponse à l’échec.') :
+        !ev.pass ? L('Still in check. Try again!', 'Toujours en échec. On repioche !') :
+        state.playable.some(Boolean) ? L('Draw and pass.', 'On pioche et on passe.') : L('Nothing matches. Turn lost!', 'Aucune carte ne va. Tour perdu !');
+    } else if (k === 'wild' && age < 1.05) {
+      title = L('Wild!', 'Joker !'); caption = L('What will it become?', 'Quelle carte choisir ?');
+    } else if (key === 'reverse') {
+      title = L('Swap sides!', 'On échange !');
+      caption = cfg.cardSource === 'separate' ? L('Keep your own deck.', 'Gardez votre pioche.') : hand ? L('Keep your cards!', 'Gardez vos cartes !') : L('The pieces change hands.', 'Les pièces changent de camp.');
+    } else if (key === 'skip' || key === '0') {
+      title = L('Turn skipped', 'Tour passé');
+      caption = ev.isVoid ? L('In check? Draw again!', 'En échec ? On repioche !') : L('No move this time.', 'Aucun coup ce tour-ci.');
+    } else if (key === '+2' || key === '+4') {
+      title = L('Back in play', 'Le retour');
+      caption = ev.isVoid ? L('No defence. Draw again.', 'Pas de défense. On repioche.') :
+        !moves.length ? L('No piece comes back.', 'Aucune pièce ne revient.') :
+        key === '+2' ? L('Bring back up to two pieces.', 'Jusqu’à deux pièces reviennent.') : L('Up to four pieces return!', 'Jusqu’à quatre pièces de retour !');
+    } else {
+      title = number(Number(key));
+      caption = L('Play them all in a row.', 'Jouez-les à la suite.');
+      if (Number(key) <= 1) caption = L('One chance. Make it count.', 'Un seul coup pour faire la différence.');
+      if (cfg.cardSource === 'separate') caption = own ? L('Draw from your own deck.', 'À chacun sa pioche.') : L('A separate deck for each player.', 'Chacun a sa propre pioche.');
+      if (cfg.deckName === 'tame') caption = L('This deck favours ones.', 'Les 1 sont plus fréquents.');
+      if (cfg.checkInSeries === 'lastOnly' && cfg.mustPlayAll && moves.length > 1) caption = L('Save check for the last move.', 'Échec au dernier coup seulement.');
+      if (moves.length >= 4) caption = L('All in a single turn!', 'Tout ça en un seul tour !');
+      if (ev.as) caption = L('Wild becomes a ', 'Le joker devient un ') + ev.as + '.';
+      if (turn.events.some(x => x.e === 'stop')) caption = L('Stop here by choice.', 'On choisit de s’arrêter ici.');
+      if (movie.queenSwap && used.at(-1)?.label === 'Nxh5') caption = L('Goodbye, queen!', 'Adieu, la dame !');
+      if (movie.queenSwap && last) caption = L('One move. Whose queen?', 'Un coup. À qui la dame ?');
+    }
+    if (hand && k && !ev.as && !turn.flip) {
+      if (cfg.handPolicy === 'refill' && turn.draw) {
+        caption = t >= turn.refill - .18 ? L('Draw back to seven.', 'On repioche pour en avoir sept.') :
+          own ? L('You choose which card to play.', 'À vous de choisir la carte.') : L('Their turn to choose.', 'À l’adversaire de choisir.');
+      } else if (cfg.handPolicy === 'uno' && state.top && ev.col >= 0 && state.top.c >= 0) {
+        caption = state.top.c === ev.col ? L('Same colour', 'Même couleur') + ' · ' + colours[ev.col][+fr] :
+          L('Same symbol, different colour.', 'Même symbole, autre couleur.');
+      }
+      if (race && state.hands[p].length === 1) caption = L('One card left…', 'Une dernière carte…');
+    }
+    if (state.mated) { title = L('Last chance', 'Dernière chance'); caption = L('Can the king escape?', 'Le roi peut-il s’échapper ?'); }
+    if (used.length) {
+      const m = used.at(-1);
+      if (m.check && m.lost) caption = L('Check ends the turn!', 'Échec, le tour s’arrête !');
+      else if (m.check && used.length < moves.length && cfg.checkInSeries === 'free') caption = L('Check… keep going!', 'Échec… on continue !');
+      else if (m.check && turn.end.mated && !last) caption = L('Mate… or is it?', 'Mat… vraiment ?');
+      else if (m.check && !m.label.endsWith('#') && used.length === moves.length) caption = L('Check!', 'Échec !');
+      else if (m.label.includes('x') && !m.check && !state.mated && cfg.winCondition === 'kingCapture') caption = L('The king is a target!', 'Le roi peut être pris !');
+    }
+    if (movie.story === 'return') {
+      if (i === 0 && t >= turn.refill) caption = L('A +2! Save it for later.', 'Un +2 ! Gardez-le en réserve.');
+      if (i === 1 && used.length === 2) caption = L('There goes your queen!', 'Adieu, votre dame !');
+      if (i === 2) caption = L('Remember that +2?', 'Vous vous souvenez du +2 ?');
+      if (i === 3 && used.length) caption = L('Your bishop is under attack.', 'Votre fou est en danger.');
+      if (last) caption = L('The queen is back…', 'La dame est de retour…');
+    }
+    if (movie.story === 'match') {
+      if (i === 2 && t >= turn.refill + .3) caption = L('A red 2… wait a turn.', 'Un 2 rouge… il faut attendre.');
+      if (i === 3) caption = L('Another 1. Now it’s red!', 'Encore un 1. Rouge cette fois !');
+      if (last) caption = L('Now play that red 2!', 'À vous de jouer le 2 rouge !');
+    }
+    // Let the viewer see a choice or a face-down draw before explaining it.
+    if (age < 0 && i > 0) {
+      title = state.mated ? L('Last chance', 'Dernière chance') :
+        ev.e === 'nocard' ? L('No card?', 'Sans carte ?') :
+        hand ? ev.e === 'take' && !state.playable.some(Boolean) ? L('No match?', 'Rien ne va ?') : L('Which card?', 'Quelle carte ?') : L('Draw a card', 'On pioche');
+      caption = state.mated ? L('Can the king escape?', 'Le roi peut-il s’échapper ?') :
+        state.chk.length ? L('The king is in check.', 'Le roi est en échec.') :
+        race && state.hands[p].length === 1 ? L('One card left…', 'Une dernière carte…') :
+        cfg.cardSource === 'separate' ? L('Each player has a deck.', 'À chacun sa pioche.') :
+        hand && cfg.handPolicy === 'uno' ? L('Match colour or symbol.', 'Même couleur ou même symbole.') :
+        hand ? L('Pick one of seven.', 'Une carte parmi sept.') : '';
+    } else if (age < 0) {
+      title = movie.excerpt ? L('Final turns', 'Derniers tours') :
+        hand ? cfg.handPolicy === 'refill' ? L('Choose a card', 'À vous de choisir') : L('Colour or symbol', 'Couleur ou symbole') :
+        cfg.cardSource === 'separate' ? L('Two decks', 'Deux pioches') : L('Draw a card', 'On pioche');
+      caption = race ? L('An empty hand wins.', 'Videz votre main pour gagner.') : hand ? L('Watch both hands.', 'Observez les deux mains.') :
+        cfg.winCondition === 'kingCapture' ? L('Take the king to win.', 'Prenez le roi pour gagner.') : L('The card sets the pace.', 'La carte donne le rythme.');
+    }
+    if (end && state.mated && !result) { title = L('Escaped!', 'Sauvé !'); caption = L('The game goes on.', 'La partie continue.'); }
+    if (end && !result && cfg.checkInSeries === 'free' && moves.slice(0, -1).some(m => m.check)) caption = L('Even check didn’t stop the turn!', 'Même en donnant échec, on continue !');
+    if (end && result) {
+      const reason = result.reason;
+      title = ({ uno: L('Last card!', 'Dernière carte !'), checkmate: L('Checkmate!', 'Échec et mat !'),
+        'king-capture': L('King taken!', 'Roi capturé !'), 'card-mate': L('Card mate!', 'Mat à la carte !') })[reason] || L('Draw', 'Nulle');
+      caption = result.winner === null ? L('No winner.', 'Match nul.') : !result.winner ? L('You win!', 'Vous gagnez !') : L('Opponent wins!', 'L’adversaire gagne !');
+      if (reason === 'uno' && k === 'skip') caption = L('Skip a turn… and win!', 'Passer son tour… et gagner !');
+      if (movie.queenSwap) caption = L('Your old queen beats you!', 'Votre ancienne dame vous bat !');
+      if (reason === 'card-mate') caption = L('No answer to check.', 'Impossible de parer l’échec.');
+      if (movie.story === 'return') caption = L('The rescued queen wins!', 'La dame sauvée vous fait gagner !');
+      if (movie.story === 'match') caption = L('That forced draw won it!', 'Cette pioche forcée vous fait gagner !');
+    }
+    if (k === 'wild' && age >= 1.05) tag = L('Wild', 'Joker') + ' → ' + ev.as;
+    else if (ev.isVoid) tag = L('REDRAW', 'REPIOCHE');
+    else if (age >= 0 && key === 'reverse') tag = L('REVERSE', 'INVERSION');
+    const labels = moves.map(m => ({ ...m, label: fr ? m.label.replace(/[KQRBN]/g, l => ({ K: 'R', Q: 'D', R: 'T', B: 'F', N: 'C' }[l])) : m.label }));
+    return { i, turn, who, title, caption, moves: labels, end, tag };
+  }
+  function preview(build, id, rules, fresh = false) {
+    const example = presets.find(p => p[0] === id);
+    if (!example) throw new Error('Unknown example ' + id);
+    const cfg = example[3] ? { maxNumber: 3, ...example[3] } : rules;
+    const film = select(cfg, fresh, fresh ? (Math.random() * 2 ** 32) >>> 0 : 1);
+    return timeline(film, build(film));
+  }
+  return { presets, select, timeline, frame, preview };
 });
 </script>
 <script>
@@ -2879,6 +3412,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     "Watch Mia play in 3D": "Voir Mia jouer en 3D",
     "Across the board · 30 seconds": "Face à Mia · 30 secondes",
     "Watch the tabletop replay": "Revoir la partie sur table",
+    "See your variant in action": "Voir votre variante en action",
+    "Tabletop · your rules or a sample": "Sur table · vos règles ou un exemple",
+    "▶ See your variant in action": "▶ Voir votre variante en action",
+    "Each player draws from their own deck": "Chacun pioche dans son propre paquet",
+    "Each player keeps their own draw and discard piles, even after Reverse.": "Chacun garde sa pioche et sa défausse, même après une inversion.",
     "Six draws in 30 seconds": "Six cartes en 30 secondes",
     "classical chess, one card per turn: numbers let you play several moves in a row, Reverse swaps sides, +2 brings captured pieces back, plus many other surprises and rules you can configure… à la carte": "les échecs classiques, une carte par tour : les nombres permettent de jouer plusieurs coups à la suite, Inversion échange les camps, +2 fait revenir des pièces capturées, et plein d'autres surprises et règles qu'on peut configurer… à la carte",
     "draw": "piocher",
@@ -3416,7 +3954,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 
   function cfgFromForm() {
     const src = $('src').value;
-    return { cardSource: src === 'pile' ? 'pile' : 'hand', handPolicy: src === 'pile' || src === 'refill' ? 'refill' : 'uno', unoWin: src === 'unowin', cardless: $('free').value, mateEscape: $('esc').value,
+    return { cardSource: src === 'pile' || src === 'separate' ? src : 'hand', handPolicy: src === 'uno' || src === 'unowin' ? 'uno' : 'refill', unoWin: src === 'unowin', cardless: $('free').value, mateEscape: $('esc').value,
       deck: $('deckSel').value, maxNumber: $('deckSel').value === 'tame' ? undefined : Number($('max').value), winCondition: $('win').value, checkInSeries: $('chk').value, checkEvasion: $('eva').value, mustPlayAll: $('all').value === '1' };
   }
   function start(scriptSteps, loaded) { // loaded = { G, kinds } when resuming a saved or linked game
@@ -4065,6 +4603,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     const canPile = human && (G.phase === 'draw' || (G.phase === 'choose' && acts.some(a => a.t === 'take')));
     deck.classList.toggle('can', canPile); deck.disabled = !canPile;
     deck.innerHTML = handMode ? tr('pile') + '<br>' + G.deck.length : tr('draw<br>a card');
+    if (G.secondPile) deck.innerHTML = tr('pile') + ' ' + pn(E.actor(G)) + '<br>' + E.pileOf(G, E.actor(G)).deck.length;
     deck.title = tr(handMode ? 'Draw a card instead of playing one' : 'Draw a card');
     // the last card stays on the table (with who it was for) and the one before peeks out behind it
     const real = G.log.filter(l => l.type === 'card' && l.card !== 'no card' && l.card !== 'draws, passes');
@@ -4322,6 +4861,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const filmOpen = () => { track('film_open'); FILM.open(FILM_DEMO, { onPlay: () => start() }); };
   $('filmBtn').onclick = filmOpen;
   $('tableBtn').onclick = () => playTabletop(lang === 'fr');
+  function previewVariant(initial) {
+    const rules = cfgFromForm();
+    return playTabletop(lang === 'fr', null, { presets: ChessShowcase.presets, initial,
+      make: (id, fresh) => ChessShowcase.preview(FILM.build, id, rules, fresh) });
+  }
+  $('variantBtn').onclick = $('variantRulesBtn').onclick = () => previewVariant();
   window.addEventListener('hashchange', e => {
     if (location.hash === '#tabletop') playTabletop(lang === 'fr');
     else if (new URL(e.oldURL).hash === '#tabletop') $('tableFilm')?.close();
@@ -4356,7 +4901,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     const v = document.createElement('a'); v.href = $('video').href; v.target = '_blank'; v.rel = 'noopener'; v.textContent = tr('the video');
     const idea = document.createElement('span'); idea.append(tr('The idea comes from') + ' ', v, '.');
     li(S('Ordinary chess, but each turn starts with a card.'), idea);
-    if (!hand) li(S('The card is drawn from a shared pile.'));
+    if (c.cardSource === 'separate') li(S('Each player keeps their own draw and discard piles, even after Reverse.', true));
+    else if (!hand) li(S('The card is drawn from a shared pile.'));
     else if (!uno) li(S('Each player holds {0} cards, plays one of them each turn, then draws back to {0}.', true, c.handSize));
     else li(S('Each player holds {0} coloured cards and plays one of them each turn: it must match the last card played, by colour or by symbol.', true, c.handSize), c.cardless !== 'oneMove' && S('Instead of playing a card, you may draw one and pass.', true), c.unoWin && S('Emptying your hand also wins the game.', true));
     li(B('Number n'), tame ? S('(1 to 3, with more 1s than 2s and 3s; the video has 1 to 4, in equal numbers)', true) : max === 4 ? S('(1 to {0})', false, 4) : max === 1 ? S('(only 1s; the video has 1 to 4)', true) : S('(1 to {0}; the video has 1 to 4)', true, max),
@@ -4422,7 +4968,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     for (const q of LOGO_SQ) { const el = svg.querySelector('.sq[data-o=' + q[0] + ']'), r = rank(q[0]); el.classList.toggle('on', r === 0); el.classList.toggle('on2', r > 0); }
     svg.querySelector('.piece').classList.toggle('on', !isDefault('win'));
     const bm = svg.querySelector('.badge[data-o=max]'), tame = $('deckSel').value === 'tame'; bm.lastChild.textContent = tame ? '~' : $('max').value; bm.classList.toggle('on', !tame && !isDefault('max')); bm.classList.toggle('dim', tame);
-    const bs = svg.querySelector('.badge[data-o=src]'), src = $('src').value; bs.lastChild.textContent = src === 'pile' ? '≡' : '7'; bs.classList.toggle('on', src === 'refill' || src === 'uno'); bs.classList.toggle('gold', src === 'unowin');
+    const bs = svg.querySelector('.badge[data-o=src]'), src = $('src').value; bs.lastChild.textContent = src === 'pile' ? '≡' : src === 'separate' ? '2' : '7'; bs.classList.toggle('on', src === 'refill' || src === 'uno' || src === 'separate'); bs.classList.toggle('gold', src === 'unowin');
     svg.firstChild.setAttribute('class', 's-' + src);
     for (const el of svg.querySelectorAll('[data-o]')) el.firstChild.textContent = logoLabel(el.getAttribute('data-o')) + ': ' + logoValue(el.getAttribute('data-o'));
     for (const el of svg.querySelectorAll('[data-o]')) el.classList.toggle('sel', el.getAttribute('data-o') === logoSel);
@@ -4538,7 +5084,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   } else
   if (openLink()) { /* a game link was opened */ } else
   if (/^(giri|demo|video)\b/.test(h)) window.addEventListener('load', () => setTimeout(() => { $('disc').open = false; window.scrollTo(0, 0); }, 0)); // the address names an entry of the Discover menu, which the browser would open and scroll to
-  if (/(^|&)tabletop(&|$)/.test(h)) { start(); playTabletop(lang === 'fr'); }
+  if (new URLSearchParams(h).has('showcase')) { start(); previewVariant(new URLSearchParams(h).get('showcase')); }
+  else if (/(^|&)tabletop(&|$)/.test(h)) { start(); playTabletop(lang === 'fr'); }
   else if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)film/.test(h)) { start(); filmOpen(); } else if (/(^|&)demo/.test(h)) introOpen('demo', true); else if (/(^|&)giri/.test(h)) introOpen('giri', true); else start();
   if (location.hash === '#lobby') lobbyApply(); // chessalacarte.html#lobby opens on the lobby
 })();
