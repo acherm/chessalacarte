@@ -14,11 +14,16 @@
     { k: 'skip', start: 22.37, reveal: 23.97, moves: [] },
     { k: '1', start: 24.92, reveal: 26.35, moves: [['Qxf7', 27.01, 27.76]] }
   ];
+  // The written game lists the bishop first. The reel shows the queen
+  // land first on +2. Both traces use the same squares and landing times.
+  const filmedTurns = turns.map(turn => turn.k !== '+2' ? turn : {
+    ...turn, moves: turn.moves.map(([, lift, land], i) => [turn.moves[1 - i][0], lift, land])
+  });
   const script = turns.flatMap(t => [{ card: t.k }, ...t.moves.map(m => m[0])]);
   const duration = 30.23;
-  function timeline() {
+  function timeline(sequence = turns) {
     const game = E.newGame({ maxNumber: 4 }, 1), actions = [];
-    for (const turn of turns) {
+    for (const turn of sequence) {
       E.apply(game, { t: 'draw', card: turn.k });
       for (const [san, lift, land] of turn.moves) {
         const before = game.pos.b;
@@ -128,9 +133,9 @@
     [26.34, 27.68, 'Is one enough?', 'Un seul, ça suffit ?'],
     [27.8, 30.55, 'You win with the queen you took!', 'Vous gagnez avec la dame capturée !']
   ];
-  function frame(t, fr) {
-    const i = turns.findLastIndex(d => t >= d.reveal);
-    const turn = turns[i], end = t >= 27.78;
+  function frame(t, fr, sequence = turns) {
+    const i = sequence.findLastIndex(d => t >= d.reveal);
+    const turn = sequence[i], end = t >= 27.78;
     const player = i === 1 || i === 3 || i === 5;
     const white = i === 0 || i === 2 || i === 5 || (i === 3 && t > 20.99);
     const side = white ? (fr ? 'Blancs' : 'White') : (fr ? 'Noirs' : 'Black');
@@ -175,5 +180,5 @@
       rect(c, -size / 2, -size, size, size * 2, 1, [gold, '#ff704c', paper, '#43d59e'][i % 4]); c.restore();
     }
   }
-  return { turns, script, duration, timeline, mix, smooth, ramp, paper, gold, ink, rect, card, text, star, moves, frame, celebrate };
+  return { turns, filmedTurns, script, duration, timeline, mix, smooth, ramp, paper, gold, ink, rect, card, text, star, moves, frame, celebrate };
 });

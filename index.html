@@ -408,6 +408,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 <g fill="#1c1a17" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"><circle cx="32" cy="24" r="6.2"/><path d="M26.5 30h11l-2.2 2.6c.6 4.6 2.2 7.6 4.2 10.4h-15c2-2.8 3.600-5.800 4.200-10.400z"/><rect x="22.500" y="43" width="19" height="5.400" rx="2"/></g>
 </g></g></g></svg><span>Chess à la Carte</span></a></h1><button id="lobbyBtn" aria-pressed="false" title="Play with anyone or against the computer, compose the rules, watch live games, browse played games">Lobby<span id="lobbyN"></span></button><details id="disc"><summary>Discover</summary><div id="discMenu">
 <button id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">How to play Chess à la Carte? <small>(animated explanation)</small></button>
+<a id="clubLink" href="at-the-table.html" target="_blank" rel="noopener">Watch Mia play in 3D <small>Across the board · 30 seconds</small></a>
 <button id="tableBtn">Watch the tabletop replay <small>Six draws in 30 seconds · with sound</small></button>
 <button id="demo" title="The game shown in the video (which uses number cards up to 4): the context first, then the replay on the board">Replay the game of the Insta video</button>
 <button id="giri" title="After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1: the context first, then the line on the board">Try Giri's line <small>(and discussions on the rules)</small></button>
@@ -561,7 +562,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
   </section>
 </main>
-<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-12 07:54 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
+<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-12 10:18 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/* Chess à la Carte engine — implements RULES.md. Works in Node (module.exports) and in the browser (window.ChessALaCarte). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -2219,11 +2220,16 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     { k: 'skip', start: 22.37, reveal: 23.97, moves: [] },
     { k: '1', start: 24.92, reveal: 26.35, moves: [['Qxf7', 27.01, 27.76]] }
   ];
+  // The written game lists the bishop first. The reel shows the queen
+  // land first on +2. Both traces use the same squares and landing times.
+  const filmedTurns = turns.map(turn => turn.k !== '+2' ? turn : {
+    ...turn, moves: turn.moves.map(([, lift, land], i) => [turn.moves[1 - i][0], lift, land])
+  });
   const script = turns.flatMap(t => [{ card: t.k }, ...t.moves.map(m => m[0])]);
   const duration = 30.23;
-  function timeline() {
+  function timeline(sequence = turns) {
     const game = E.newGame({ maxNumber: 4 }, 1), actions = [];
-    for (const turn of turns) {
+    for (const turn of sequence) {
       E.apply(game, { t: 'draw', card: turn.k });
       for (const [san, lift, land] of turn.moves) {
         const before = game.pos.b;
@@ -2333,9 +2339,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     [26.34, 27.68, 'Is one enough?', 'Un seul, ça suffit ?'],
     [27.8, 30.55, 'You win with the queen you took!', 'Vous gagnez avec la dame capturée !']
   ];
-  function frame(t, fr) {
-    const i = turns.findLastIndex(d => t >= d.reveal);
-    const turn = turns[i], end = t >= 27.78;
+  function frame(t, fr, sequence = turns) {
+    const i = sequence.findLastIndex(d => t >= d.reveal);
+    const turn = sequence[i], end = t >= 27.78;
     const player = i === 1 || i === 3 || i === 5;
     const white = i === 0 || i === 2 || i === 5 || (i === 3 && t > 20.99);
     const side = white ? (fr ? 'Blancs' : 'White') : (fr ? 'Noirs' : 'Black');
@@ -2380,7 +2386,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       rect(c, -size / 2, -size, size, size * 2, 1, [gold, '#ff704c', paper, '#43d59e'][i % 4]); c.restore();
     }
   }
-  return { turns, script, duration, timeline, mix, smooth, ramp, paper, gold, ink, rect, card, text, star, moves, frame, celebrate };
+  return { turns, filmedTurns, script, duration, timeline, mix, smooth, ramp, paper, gold, ink, rect, card, text, star, moves, frame, celebrate };
 });
 </script>
 <script>// Fixed-camera tabletop short. All coordinates, including those of pieces in
@@ -2390,13 +2396,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     module.exports = createCanvas => factory(require('./engine'), require('./reel'), createCanvas);
   } else {
     let open;
-    root.playTabletop = (fr, silent = false) => {
+    root.playTabletop = (fr, silent = false, createStage) => {
       if (!open) open = factory(root.ChessALaCarte, root.ChessReel, (w, h) => {
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         return canvas;
       }).player();
-      return open(fr, silent);
+      return open(fr, silent, createStage);
     };
   }
 })(typeof self !== 'undefined' ? self : this, function (E, R, createCanvas) {
@@ -2754,8 +2760,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     document.body.appendChild(d);
     const q = key => d.querySelector(key);
     const seek = q('input'), canvas = q('canvas'), c = canvas.getContext('2d', { alpha: false });
-    const img = new Image(), { actions } = R.timeline();
-    let a, fr, time = 0, speed = 1, running = false, last = 0, raf = 0;
+    const img = new Image();
+    let actions;
+    let a, fr, stage, time = 0, speed = 1, running = false, last = 0, raf = 0;
     let audio, buffer, source, muted = false, scrubbing = false;
     const L = (en, french) => fr ? french : en;
     function button(cls, label, icon) {
@@ -2786,7 +2793,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       source.start(0, time);
     }
     function draw() {
-      const f = paint(c, img, a, actions, time, fr);
+      const f = stage ? stage.draw(c, time, fr) : paint(c, img, a, actions, time, fr);
       const words = [f.turn && f.who, f.title, ...f.moves.filter(m => time >= m.land).map(m => m.label), f.caption].filter(Boolean).join('. ');
       if (q('.tableCaption').textContent !== words) q('.tableCaption').textContent = words;
       seek.value = time;
@@ -2845,13 +2852,18 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     document.addEventListener('visibilitychange', () => { if (d.open && document.hidden) play(false); });
     window.addEventListener('resize', resize);
     img.src = art;
-    return async function open(french, silent) {
+    return async function open(french, silent, createStage) {
       fr = french; time = 0; muted = silent || !window.AudioContext; speed = 1;
       await img.decode();
       if (!a) a = assets();
+      actions = R.timeline(createStage ? R.filmedTurns : R.turns).actions;
+      if (createStage) {
+        stage = await createStage(a, actions);
+        d.addEventListener('close', () => { location.href = 'chessalacarte.html?lang=' + (fr ? 'fr' : 'en'); }, { once: true });
+      }
       q('a').textContent = L('Original video', 'Vidéo originale') + ' ↗';
       q('.audio').hidden = !window.AudioContext;
-      const title = L('Tabletop replay', 'La partie sur table');
+      const title = stage ? L('3D replay with Mia', 'Partie en 3D avec Mia') : L('Tabletop replay', 'La partie sur table');
       d.setAttribute('aria-label', title); canvas.setAttribute('aria-label', title);
       seek.setAttribute('aria-label', L('Seek', 'Position de lecture'));
       button('prev', L('Previous draw', 'Pioche précédente'), 'prev');
@@ -2883,6 +2895,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 
   // ---------- languages: English is the source text, FR maps each English string to French ----------
   const FR = {
+    "Watch Mia play in 3D": "Voir Mia jouer en 3D",
+    "Across the board · 30 seconds": "Face à Mia · 30 secondes",
     "Watch the tabletop replay": "Revoir la partie sur table",
     "Six draws in 30 seconds · with sound": "Six cartes en 30 secondes · avec son",
     "classical chess, one card per turn: numbers let you play several moves in a row, Reverse swaps sides, +2 brings captured pieces back, plus many other surprises and rules you can configure… à la carte": "les échecs classiques, une carte par tour : les nombres permettent de jouer plusieurs coups à la suite, Inversion échange les camps, +2 fait revenir des pièces capturées, et plein d'autres surprises et règles qu'on peut configurer… à la carte",
@@ -3410,6 +3424,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   function applyStatic() {
     for (const x of STATIC) { const v = tr(x.key); if (x.node) x.node.nodeValue = x.src.replace(x.key, () => v); else x.el.setAttribute(x.at, v); }
     document.documentElement.lang = lang;
+    $('clubLink').href = 'at-the-table.html?lang=' + lang;
     for (const b of document.querySelectorAll('#langs button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   }
   function setLang(l) {

@@ -30,7 +30,7 @@ function highlight(c, x, y, age, mate) {
 }
 function overlay(c, t, fr) {
   c.clearRect(0, 0, W, H);
-  const f = R.frame(t, fr);
+  const f = R.frame(t, fr, R.filmedTurns);
   const grad = c.createLinearGradient(0, 0, 0, 445);
   grad.addColorStop(0, '#031b20f8'); grad.addColorStop(.52, '#041f23bb'); grad.addColorStop(1, '#06192000');
   c.fillStyle = grad; c.fillRect(0, 0, W, 445);
@@ -48,7 +48,6 @@ function overlay(c, t, fr) {
     c.translate(0, (a - 1) * 40);
     text(c, f.who.toUpperCase(), 'bold 37px Arial, sans-serif', 270, 69, gold, 735, 'left');
     text(c, f.title, headline, 267, 155, paper, 767, 'left');
-    if (f.i === 2) [f.moves[0].label, f.moves[1].label] = [f.moves[1].label, f.moves[0].label];
     if (f.moves.length) R.moves(c, t, f.moves, 263, 219, Math.min(750, 192 * f.moves.length));
     else text(c, f.i === 3 ? (fr ? 'INVERSION' : 'REVERSE') : (fr ? 'PASSE' : 'SKIP'), 'bold 42px Arial, sans-serif', 270, 245, gold, 715, 'left');
   }

@@ -25,10 +25,27 @@ to compare a rule with the card game it was borrowed from.
 | `lean/` | Lean 4 formalization (see `lean/README.md` or the section below). |
 | `src/engine.js`, `src/ai.js`, `src/ui.html`, `build.js` | Sources; `node build.js` regenerates `chessalacarte.html`. |
 | `src/reel.js`, `src/tabletop.js`, `src/tabletop.css`, `src/staunton.webp` | The 30-second tabletop replay (`#tabletop`). The page includes the rendered chessmen, draws the board and cards on a canvas, and synthesizes the sound locally. |
+| `at-the-table.html` | Self-contained 3D replay with Mia. Open directly or choose **Discover → Watch Mia play in 3D**. |
+| `src/club.html`, `src/club.js`, `src/actor.js`, `src/mia.glb` | WebGL scene, camera, character and hand animation for the 3D replay. The sources and licenses for the character and Three.js are listed in [vendor/README.txt](vendor/README.txt). |
+| `scripts/render-club.js` | Optional portrait MP4 export of Mia’s replay. |
 | `scripts/render.js` | Optional MP4 export of the animation or a local annotated edit of the original footage. |
 | `src/film.js`, `src/film.css` | "Animated explanation" in the Discover menu (`chessalacarte.html#film`; the files keep the name "film"): the video's game as an animation in plain HTML/CSS/JS. One scene, seen from one side of the table: the far player faces the viewer behind the board, draws cards, shows them and moves the pieces by hand; of the near player only the hands are seen, coming from the bottom of the picture. The script is run by the engine, so the film shows only what the rules accept. "Animated explanation of the configured variant" (in the advanced options) shows, with the same animation, an example game for whatever rules are selected (hands of cards, matching rule and Wild cards included): the computer plays a dozen short games against itself and the liveliest one is kept. |
 | `test/test.js` | `node test/test.js`: perft checks of the move generator, the video game, Giri's line under each variant, cards drawn while in check. |
 | `sim/` | `node sim/analysis.js` (exhaustive first-turn facts), `sh sim/all.sh 400` (AI-vs-AI campaign → `results.json`, `results.md`; about one hour on 16 cores). |
+
+## Watch Mia play in 3D
+
+Open **Discover → Watch Mia play in 3D** or [at-the-table.html](at-the-table.html).
+You sit opposite Mia. She plays White until the Reverse card swaps your colours.
+The chess engine supplies the moves. The hands, pieces, captions and camera use
+a shared clock, so you can pause or drag the timeline to examine a capture.
+On +2, Mia returns the queen to f3 and then the bishop to d5, in the order
+shown in the original recording.
+
+Run `node build.js` to rebuild both game pages and the separate 3D replay.
+The replay contains its own model, textures, sounds and renderer. It can run from
+a local file in a browser with WebGL 2. Open `at-the-table.html?lang=fr` for
+French or use `?lang=en` for English. The controls work as in the tabletop replay.
 
 ## Watch the tabletop replay
 
@@ -44,9 +61,18 @@ follow the language selected in the game.
 
 ### Optional video export
 
-The browser version works offline after `node build.js`. Only the MP4 exporter needs
-FFmpeg with libx264 and the Node package `@napi-rs/canvas` (tested with 0.1.100).
-Run from the repository root and choose a new output filename each time.
+Both exporters need FFmpeg with libx264. Run from the repository root and
+choose a new output filename each time. Use `fr` or `en` for the captions.
+
+For Mia’s 1080 × 1440 replay at 30 fps, install Chrome and the Node package
+`playwright`. Build the HTML first, then run
+
+```sh
+node scripts/render-club.js mia.mp4 en
+```
+
+For the tabletop animation and annotated footage, install the Node package
+`@napi-rs/canvas` (tested with 0.1.100).
 
 ```sh
 node scripts/render.js tabletop tabletop.mp4 en
@@ -118,7 +144,7 @@ plays it. Games created with "Create a game" (a friend's code) are never listed.
 - **Against the computer**: "Play against the computer" in the lobby starts a game on this page only,
   with the level and the rules chosen there. Nothing is published.
 - **Elsewhere in the page**: the "Discover" menu of the header holds, in this order, "How to play Chess à la Carte?" (the animated
-  explanation of the video's game), "Watch the tabletop replay", "Replay the game of the Insta video", "Try Giri's line (and discussions on the rules)"
+  explanation of the video's game), "Watch Mia play in 3D", "Watch the tabletop replay", "Replay the game of the Insta video", "Try Giri's line (and discussions on the rules)"
   and "Guided tour of the variants (and how to configure Chess à la Carte)". The replay and Giri's line open a short context panel first: where
   the line comes from and what the selected rules make of it, then a button plays it on the board; once Giri's line has been played, the panel
   recalls that this objection motivated the exploration of variants, and offers the tour. The link to the video is in that panel, in the tour,

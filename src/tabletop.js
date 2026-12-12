@@ -5,13 +5,13 @@
     module.exports = createCanvas => factory(require('./engine'), require('./reel'), createCanvas);
   } else {
     let open;
-    root.playTabletop = (fr, silent = false) => {
+    root.playTabletop = (fr, silent = false, createStage) => {
       if (!open) open = factory(root.ChessALaCarte, root.ChessReel, (w, h) => {
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         return canvas;
       }).player();
-      return open(fr, silent);
+      return open(fr, silent, createStage);
     };
   }
 })(typeof self !== 'undefined' ? self : this, function (E, R, createCanvas) {
@@ -369,8 +369,9 @@
     document.body.appendChild(d);
     const q = key => d.querySelector(key);
     const seek = q('input'), canvas = q('canvas'), c = canvas.getContext('2d', { alpha: false });
-    const img = new Image(), { actions } = R.timeline();
-    let a, fr, time = 0, speed = 1, running = false, last = 0, raf = 0;
+    const img = new Image();
+    let actions;
+    let a, fr, stage, time = 0, speed = 1, running = false, last = 0, raf = 0;
     let audio, buffer, source, muted = false, scrubbing = false;
     const L = (en, french) => fr ? french : en;
     function button(cls, label, icon) {
@@ -401,7 +402,7 @@
       source.start(0, time);
     }
     function draw() {
-      const f = paint(c, img, a, actions, time, fr);
+      const f = stage ? stage.draw(c, time, fr) : paint(c, img, a, actions, time, fr);
       const words = [f.turn && f.who, f.title, ...f.moves.filter(m => time >= m.land).map(m => m.label), f.caption].filter(Boolean).join('. ');
       if (q('.tableCaption').textContent !== words) q('.tableCaption').textContent = words;
       seek.value = time;
@@ -460,13 +461,18 @@
     document.addEventListener('visibilitychange', () => { if (d.open && document.hidden) play(false); });
     window.addEventListener('resize', resize);
     img.src = art;
-    return async function open(french, silent) {
+    return async function open(french, silent, createStage) {
       fr = french; time = 0; muted = silent || !window.AudioContext; speed = 1;
       await img.decode();
       if (!a) a = assets();
+      actions = R.timeline(createStage ? R.filmedTurns : R.turns).actions;
+      if (createStage) {
+        stage = await createStage(a, actions);
+        d.addEventListener('close', () => { location.href = 'chessalacarte.html?lang=' + (fr ? 'fr' : 'en'); }, { once: true });
+      }
       q('a').textContent = L('Original video', 'Vidéo originale') + ' ↗';
       q('.audio').hidden = !window.AudioContext;
-      const title = L('Tabletop replay', 'La partie sur table');
+      const title = stage ? L('3D replay with Mia', 'Partie en 3D avec Mia') : L('Tabletop replay', 'La partie sur table');
       d.setAttribute('aria-label', title); canvas.setAttribute('aria-label', title);
       seek.setAttribute('aria-label', L('Seek', 'Position de lecture'));
       button('prev', L('Previous draw', 'Pioche précédente'), 'prev');

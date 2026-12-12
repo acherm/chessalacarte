@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chess à la Carte · Across the board</title>
+<meta name="theme-color" content="#051d1c">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#ffefc8;background:#051d1c;font:16px/1.5 system-ui,sans-serif}
+main{width:min(90%,40rem);text-align:center;margin:35vh auto}
+a{color:inherit}
+/*__TABLECSS__*/
+</style>
+</head>
+<body>
+<main><h1>Chess à la Carte</h1><p id="status">…</p><a id="back" href="chessalacarte.html#tabletop">Tabletop ↗</a></main>
+<!--__CREDITS__-->
+<script>/*__ENGINE__*/</script>
+<script>/*__REEL__*/</script>
+<script>/*__TABLETOP__*/</script>
+<script>/*__THREE__*/</script>
+<script>/*__ACTOR__*/</script>
+<script>/*__CLUB__*/</script>
+<script>
+const fr = new URLSearchParams(location.search).get('lang') === 'fr' || (!location.search && navigator.language.startsWith('fr'));
+document.documentElement.lang = fr ? 'fr' : 'en';
+const statusText = document.getElementById('status');
+statusText.textContent = fr ? 'Préparation de la partie…' : 'Setting the table…';
+document.getElementById('back').textContent = fr ? 'Revoir la partie sur table ↗' : 'Watch the tabletop replay ↗';
+playTabletop(fr, true, createClub).catch(e => {
+  console.error(e);
+  statusText.textContent = fr ? 'La scène en 3D nécessite WebGL 2. La version sur table reste disponible.' : 'The 3D scene needs WebGL 2. You can still watch the tabletop version.';
+});
+</script>
+</body>
+</html>

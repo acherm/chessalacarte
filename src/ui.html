@@ -215,6 +215,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 <body>
 <header><h1><a id="home" href="./" title="Back to the home page"><!--__LOGO__--><span>Chess à la Carte</span></a></h1><button id="lobbyBtn" aria-pressed="false" title="Play with anyone or against the computer, compose the rules, watch live games, browse played games">Lobby<span id="lobbyN"></span></button><details id="disc"><summary>Discover</summary><div id="discMenu">
 <button id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">How to play Chess à la Carte? <small>(animated explanation)</small></button>
+<a id="clubLink" href="at-the-table.html" target="_blank" rel="noopener">Watch Mia play in 3D <small>Across the board · 30 seconds</small></a>
 <button id="tableBtn">Watch the tabletop replay <small>Six draws in 30 seconds · with sound</small></button>
 <button id="demo" title="The game shown in the video (which uses number cards up to 4): the context first, then the replay on the board">Replay the game of the Insta video</button>
 <button id="giri" title="After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1: the context first, then the line on the board">Try Giri's line <small>(and discussions on the rules)</small></button>
@@ -392,6 +393,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 
   // ---------- languages: English is the source text, FR maps each English string to French ----------
   const FR = {
+    "Watch Mia play in 3D": "Voir Mia jouer en 3D",
+    "Across the board · 30 seconds": "Face à Mia · 30 secondes",
     "Watch the tabletop replay": "Revoir la partie sur table",
     "Six draws in 30 seconds · with sound": "Six cartes en 30 secondes · avec son",
     "classical chess, one card per turn: numbers let you play several moves in a row, Reverse swaps sides, +2 brings captured pieces back, plus many other surprises and rules you can configure… à la carte": "les échecs classiques, une carte par tour : les nombres permettent de jouer plusieurs coups à la suite, Inversion échange les camps, +2 fait revenir des pièces capturées, et plein d'autres surprises et règles qu'on peut configurer… à la carte",
@@ -919,6 +922,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   function applyStatic() {
     for (const x of STATIC) { const v = tr(x.key); if (x.node) x.node.nodeValue = x.src.replace(x.key, () => v); else x.el.setAttribute(x.at, v); }
     document.documentElement.lang = lang;
+    $('clubLink').href = 'at-the-table.html?lang=' + lang;
     for (const b of document.querySelectorAll('#langs button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   }
   function setLang(l) {

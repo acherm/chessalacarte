@@ -77,6 +77,22 @@ test('tabletop replay follows the six filmed draws through mate', () => {
   assert.strictEqual(R.frame(24, true).who, 'Adversaire   /   Noirs');
   assert.strictEqual(R.frame(29, true).moves[0].label, 'Dxf7');
 });
+test('Mia returns the filmed queen first and reaches the same checkmate', () => {
+  const R = require('../src/reel');
+  const written = R.timeline(), filmed = R.timeline(R.filmedTurns);
+  assert.deepStrictEqual(filmed.actions.map(a => E.sqName(a.to)),
+    ['e4', 'c4', 'h5', 'f6', 'h5', 'b5', 'c4', 'f3', 'd5', 'f7']);
+  for (const [i, a] of filmed.actions.entries()) {
+    const reference = written.actions[i];
+    assert.strictEqual(a.land, reference.land);
+    if (i !== 7) assert.deepStrictEqual(a.after, reference.after);
+  }
+  assert.deepStrictEqual(filmed.result, written.result);
+  const at = (fr, turns) => R.frame(16, fr, turns).moves.filter(m => m.land <= 16).map(m => m.label);
+  assert.deepStrictEqual(at(false, R.filmedTurns), ['Q@f3']);
+  assert.deepStrictEqual(at(true, R.filmedTurns), ['D@f3']);
+  assert.deepStrictEqual(at(false, R.turns), ['B@d5']);
+});
 test('tabletop seeks preserve pieces on the board, in flight and in reserve', () => {
   const R = require('../src/reel'), { pieces } = require('../src/tabletop')();
   const { actions } = R.timeline();
