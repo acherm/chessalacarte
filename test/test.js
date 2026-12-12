@@ -63,6 +63,37 @@ test('6.1 video demonstration is accepted and P1 wins by checkmate', () => {
   assert.deepStrictEqual([G.result.winner, G.result.reason], [1, 'checkmate']);
 });
 
+test('tabletop replay follows the six filmed draws through mate', () => {
+  const R = require('../src/reel');
+  const { actions, result } = R.timeline();
+  assert.deepStrictEqual(R.turns.map(t => t.k), ['3', '4', '+2', 'reverse', 'skip', '1']);
+  assert.deepStrictEqual(actions.map(a => E.sqName(a.to)), ['e4', 'c4', 'h5', 'f6', 'h5', 'b5', 'c4', 'd5', 'f3', 'f7']);
+  assert.deepStrictEqual([result.winner, result.reason], [1, 'checkmate']);
+  for (const [i, a] of actions.entries()) {
+    assert.ok(a.lift < a.land && a.land < R.duration && (!i || actions[i - 1].land < a.lift));
+  }
+  assert.strictEqual(R.frame(19, false).who, 'You   /   Black');
+  assert.strictEqual(R.frame(22, false).who, 'You   /   White');
+  assert.strictEqual(R.frame(24, true).who, 'Adversaire   /   Noirs');
+  assert.strictEqual(R.frame(29, true).moves[0].label, 'Dxf7');
+});
+test('tabletop seeks preserve pieces on the board, in flight and in reserve', () => {
+  const R = require('../src/reel'), { pieces } = require('../src/tabletop')();
+  const { actions } = R.timeline();
+  const initial = Array.from(actions[0].before).filter(Boolean).sort();
+  for (let frame = 0; frame < R.duration * 30; frame++) {
+    const { all } = pieces(frame / 30, actions);
+    assert.deepStrictEqual(all.map(p => p.pc).sort(), initial);
+    assert.ok(all.every(p => [p.x, p.y, p.z, p.tilt].every(Number.isFinite)));
+  }
+  for (const t of [29, 12.4, 17, 0]) {
+    const expected = actions.filter(a => a.land < t).pop()?.after || actions[0].before;
+    const board = new Int8Array(64);
+    for (const p of pieces(t, actions).all) if (p.n !== undefined) board[p.n] = p.pc;
+    assert.deepStrictEqual(board, expected);
+  }
+});
+
 // ---- §6.2 Giri ----
 function afterOpening(cfg) { const G = E.newGame(cfg, 1); draw(G, '3'); play(G, 'e4', 'Bc4', 'Qh5'); return G; }
 test('6.2 kingCapture: e6 Qf6 Qxf2 Qxe1 wins for Black (P1)', () => {

@@ -24,9 +24,40 @@ to compare a rule with the card game it was borrowed from.
 | `chessalacarte.uvl` | Feature model of the variation points (implemented or only identified). Not yet checked with a UVL parser. |
 | `lean/` | Lean 4 formalization (see `lean/README.md` or the section below). |
 | `src/engine.js`, `src/ai.js`, `src/ui.html`, `build.js` | Sources; `node build.js` regenerates `chessalacarte.html`. |
+| `src/reel.js`, `src/tabletop.js`, `src/tabletop.css`, `src/staunton.webp` | The 30-second tabletop replay (`#tabletop`). The page includes the rendered chessmen, draws the board and cards on a canvas, and synthesizes the sound locally. |
+| `scripts/render.js` | Optional MP4 export of the animation or a local annotated edit of the original footage. |
 | `src/film.js`, `src/film.css` | "Animated explanation" in the Discover menu (`chessalacarte.html#film`; the files keep the name "film"): the video's game as an animation in plain HTML/CSS/JS. One scene, seen from one side of the table: the far player faces the viewer behind the board, draws cards, shows them and moves the pieces by hand; of the near player only the hands are seen, coming from the bottom of the picture. The script is run by the engine, so the film shows only what the rules accept. "Animated explanation of the configured variant" (in the advanced options) shows, with the same animation, an example game for whatever rules are selected (hands of cards, matching rule and Wild cards included): the computer plays a dozen short games against itself and the liveliest one is kept. |
 | `test/test.js` | `node test/test.js`: perft checks of the move generator, the video game, Giri's line under each variant, cards drawn while in check. |
 | `sim/` | `node sim/analysis.js` (exhaustive first-turn facts), `sh sim/all.sh 400` (AI-vs-AI campaign → `results.json`, `results.md`; about one hour on 16 cores). |
+
+## Watch the tabletop replay
+
+Open **Discover → Watch the tabletop replay** or load `chessalacarte.html#tabletop`.
+You start on the near side with Black. Watch the captured queen come back on +2,
+then follow her as Reverse gives you White. The replay uses the six draws in §7.1 of
+`RULES.md`. The existing animated explanation still handles other rule configurations.
+
+Click the picture or press Space to pause. The arrows step between draws. Drag the
+timeline to inspect a landing. The speed button cycles through 1×, 1.5× and 0.75×.
+The direct link opens muted. Reduced-motion mode starts paused. English and French
+follow the language selected in the game.
+
+### Optional video export
+
+The browser version works offline after `node build.js`. Only the MP4 exporter needs
+FFmpeg with libx264 and the Node package `@napi-rs/canvas` (tested with 0.1.100).
+Run from the repository root and choose a new output filename each time.
+
+```sh
+node scripts/render.js tabletop tabletop.mp4 en
+node scripts/render.js reel-Ddg737mMDe8/Ddg737mMDe8.mp4 terrace-fr.mp4 fr
+```
+
+The first command produces a 1920 × 1080 animation with its own sound. The second
+uses a local copy of Alexandre Berthaut’s original 1080 × 1920, 30 fps reel. Its
+captions and highlights are timed to that recording. The queen touches down first
+on the filmed +2. The tabletop follows the written trace, bishop first. The position
+after both placements is identical. The footage and MP4 exports stay outside Git.
 
 ## Live play with a friend (peer-to-peer, same mechanism as ASHFALL / FIFAcher)
 
@@ -87,7 +118,7 @@ plays it. Games created with "Create a game" (a friend's code) are never listed.
 - **Against the computer**: "Play against the computer" in the lobby starts a game on this page only,
   with the level and the rules chosen there. Nothing is published.
 - **Elsewhere in the page**: the "Discover" menu of the header holds, in this order, "How to play Chess à la Carte?" (the animated
-  explanation of the video's game; it was called "the film"), "Replay the game of the Insta video", "Try Giri's line (and discussions on the rules)"
+  explanation of the video's game), "Watch the tabletop replay", "Replay the game of the Insta video", "Try Giri's line (and discussions on the rules)"
   and "Guided tour of the variants (and how to configure Chess à la Carte)". The replay and Giri's line open a short context panel first: where
   the line comes from and what the selected rules make of it, then a button plays it on the board; once Giri's line has been played, the panel
   recalls that this objection motivated the exploration of variants, and offers the tour. The link to the video is in that panel, in the tour,

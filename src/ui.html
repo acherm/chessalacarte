@@ -210,10 +210,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 @media (max-width: 480px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 2px 0; } .grid label { margin-top: 6px; font-size: 13px; color: var(--muted); } }
 </style>
 <style>/*__FILMCSS__*/</style>
+<style>/*__TABLECSS__*/</style>
 </head>
 <body>
 <header><h1><a id="home" href="./" title="Back to the home page"><!--__LOGO__--><span>Chess à la Carte</span></a></h1><button id="lobbyBtn" aria-pressed="false" title="Play with anyone or against the computer, compose the rules, watch live games, browse played games">Lobby<span id="lobbyN"></span></button><details id="disc"><summary>Discover</summary><div id="discMenu">
 <button id="filmBtn" title="An animation of the game shown in the video: the same cards, the same moves">How to play Chess à la Carte? <small>(animated explanation)</small></button>
+<button id="tableBtn">Watch the tabletop replay <small>Six draws in 30 seconds · with sound</small></button>
 <button id="demo" title="The game shown in the video (which uses number cards up to 4): the context first, then the replay on the board">Replay the game of the Insta video</button>
 <button id="giri" title="After 3: e4 Bc4 Qh5, Black draws 4 and tries e6 Qf6 Qxf2 Qxe1: the context first, then the line on the board">Try Giri's line <small>(and discussions on the rules)</small></button>
 <button id="tourBtn" title="A guided tour: each rule variant explained and shown on the board">Guided tour of the variants <small>(and how to configure Chess à la Carte)</small></button>
@@ -370,6 +372,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 <script>/*__ENGINE__*/</script>
 <script>/*__AI__*/</script>
 <script>/*__FILM__*/</script>
+<script>/*__REEL__*/</script>
+<script>/*__TABLETOP__*/</script>
 <script>
 (function () {
   'use strict';
@@ -388,6 +392,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 
   // ---------- languages: English is the source text, FR maps each English string to French ----------
   const FR = {
+    "Watch the tabletop replay": "Revoir la partie sur table",
+    "Six draws in 30 seconds · with sound": "Six cartes en 30 secondes · avec son",
     "classical chess, one card per turn: numbers let you play several moves in a row, Reverse swaps sides, +2 brings captured pieces back, plus many other surprises and rules you can configure… à la carte": "les échecs classiques, une carte par tour : les nombres permettent de jouer plusieurs coups à la suite, Inversion échange les camps, +2 fait revenir des pièces capturées, et plein d'autres surprises et règles qu'on peut configurer… à la carte",
     "draw": "piocher",
     "a card": "une carte",
@@ -1688,7 +1694,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (G.phase === 'series' || G.phase === 'draw' || G.phase === 'choose') { const p = G.pos.b[s]; sel = p && E.colorOf(p) === G.pos.stm && sel !== s ? s : null; promo = null; render(); }
   }
 
-  const DEMO = [{ card: '3' }, 'e4', 'Bc4', 'Qh5', { card: '4' }, 'Nf6', 'Nxh5', 'b5', 'bxc4', { card: '+2' }, 'B@d5', 'Q@f3', { card: 'reverse' }, { card: 'skip' }, { card: '1' }, 'Qxf7'];
+  const DEMO = ChessReel.script;
   const GIRI = [{ card: '3' }, 'e4', 'Bc4', 'Qh5', { card: '4' }, 'e6', 'Qf6', 'Qxf2', 'Qxe1'];
   $('deck').onclick = () => {
     if (!humanToAct()) return;
@@ -1828,6 +1834,11 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   const FILM_DEMO = { t: "The original game", lead: "Chess, but every turn starts with a card drawn from a shared pile. Here is a demonstration of a possible game, with the same cards and moves as in Alexandre Berthaut's Instagram video", outro: "One Reverse card was enough to hand over the winning position. Your turn!", cfg: { maxNumber: 4 }, script: DEMO, video: $('video').href };
   const filmOpen = () => { track('film_open'); FILM.open(FILM_DEMO, { onPlay: () => start() }); };
   $('filmBtn').onclick = filmOpen;
+  $('tableBtn').onclick = () => playTabletop(lang === 'fr');
+  window.addEventListener('hashchange', e => {
+    if (location.hash === '#tabletop') playTabletop(lang === 'fr', true);
+    else if (new URL(e.oldURL).hash === '#tabletop') $('tableFilm')?.close();
+  });
   function filmOfRules() { // an example game with the rules of the form: the computer plays a few short games against itself and the liveliest one is kept
     const cfg = cfgFromForm(), slim = a => a.t === 'move' ? { t: 'move', m: a.m } : a.t === 'drop' ? { t: 'drop', type: a.type, sq: a.sq } : a.t === 'play' ? { t: 'play', i: a.i } : a.t === 'wild' ? { t: 'wild', as: a.as } : { t: a.t };
     let best = null;
@@ -2040,7 +2051,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
   } else
   if (openLink()) { /* a game link was opened */ } else
   if (/^(giri|demo|video)\b/.test(h)) window.addEventListener('load', () => setTimeout(() => { $('disc').open = false; window.scrollTo(0, 0); }, 0)); // the address names an entry of the Discover menu, which the browser would open and scroll to
-  if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)film/.test(h)) { start(); filmOpen(); } else if (/(^|&)demo/.test(h)) introOpen('demo', true); else if (/(^|&)giri/.test(h)) introOpen('giri', true); else start();
+  if (/(^|&)tabletop(&|$)/.test(h)) { start(); playTabletop(lang === 'fr', true); }
+  else if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)film/.test(h)) { start(); filmOpen(); } else if (/(^|&)demo/.test(h)) introOpen('demo', true); else if (/(^|&)giri/.test(h)) introOpen('giri', true); else start();
   if (location.hash === '#lobby') lobbyApply(); // chessalacarte.html#lobby opens on the lobby
 })();
 </script>
