@@ -82,6 +82,29 @@ const assert = require('assert/strict');
     await linked.goto(base + '?lang=fr#g=' + code);
     assert.equal(await linked.evaluate(() => ChessALaCarte.serialize(window.__chessalacarte.game)), code);
     await linked.close();
+    // on a phone, with a hand of cards: whatever is played, the board and the pile stay where they are, and the cards are next to the board
+    const phone = await browser.newPage({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+    phone.on('pageerror', e => errors.push(e.message));
+    await phone.route('https://**', route => route.abort());
+    await phone.goto(base + '?lang=fr#src=uno&deck=fullUno&p1=random&speed=0');
+    const places = await phone.evaluate(async () => {
+      const C = window.__chessalacarte, E = ChessALaCarte, top = id => Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY), seen = [];
+      for (let i = 0; i < 400 && !C.game.result && C.game.turn < 12; i++) {
+        if (E.actor(C.game) === 0) { const a = E.actions(C.game); C.act(a[(i * 7) % a.length]); }
+        await new Promise(r => setTimeout(r, 10));
+        seen.push(top('board') + ' ' + top('deck'));
+      }
+      document.getElementById('boardsec').scrollIntoView({ block: 'start' });
+      const hand = [...document.querySelectorAll('.hand.mine .fan .card')].map(e => e.getBoundingClientRect());
+      return { turns: C.game.turn, seen: [...new Set(seen)], hand: hand.length, width: hand.length ? Math.round(hand[0].width) : 0, pile: Math.round(document.getElementById('deck').getBoundingClientRect().bottom),
+        shown: hand.slice(1).map((r, i) => r.top === hand[i].top ? (r.left - hand[i].left) / hand[i].width : 1), wide: document.documentElement.scrollWidth > innerWidth };
+    });
+    assert.ok(places.turns >= 4, 'the game was played');
+    assert.equal(places.seen.length, 1, 'the board and the pile moved: ' + places.seen.join(' | '));
+    assert.ok(places.pile <= 664, 'the pile is on the screen with the board');
+    if (places.hand) { assert.ok(places.width >= 60, 'cards of the hand: ' + places.width + ' px wide'); assert.ok(Math.min(1, ...places.shown) >= .78, 'a card of the hand is hidden by the next one'); }
+    assert.equal(places.wide, false);
+    await phone.close();
     assert.deepEqual(errors, []);
     console.log('Passed ' + ids.length + ' tabletop configurations, both languages, mobile and desktop controls');
   } finally { await browser.close(); }

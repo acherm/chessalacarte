@@ -51,18 +51,16 @@ header #langs { order: 3; display: flex; gap: 4px; }
 .player .tomove { background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
 #turn { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
 #turn .disc { width: 22px; height: 22px; }
-.card.none { text-align: center; }
 #tour, #intro { border-color: var(--accent); margin-bottom: 14px; }
 #introQ { margin: 8px 0; padding: 4px 0 4px 12px; border-left: 4px solid var(--accent); } #introQ q { font-size: 17px; font-style: italic; } #introQ div { font-size: 12px; color: var(--muted); margin-top: 2px; }
 #introX, #introNow { font-size: 14px; line-height: 1.45; } #introNow { margin-top: 8px; padding: 7px 9px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .stack { display: flex; align-items: flex-end; } #card { position: relative; z-index: 1; }
-.card.mini { width: 66px; height: 95px; font-size: 30px; border-width: 3px; border-radius: 9px; margin-right: -24px; transform: rotate(-7deg); filter: saturate(.7) brightness(.9); }
-.card.mini.wild { font-size: 13px; }
+.card.mini { --cw: calc(var(--cardw) * .55); margin-right: calc(var(--cardw) * -.2); transform: rotate(-7deg); filter: saturate(.7) brightness(.9); }
 #cardBy { font-size: 12px; color: var(--muted); text-align: right; min-height: 16px; margin-top: 3px; }
 .card.deal { animation: deal .4s ease-out; } .card.mini.deal { animation: undeal .4s ease-out; }
 @keyframes deal { from { transform: translateX(-90px) rotate(-12deg) scale(.6); opacity: .1; } }
 @keyframes undeal { from { transform: translateX(40px) rotate(0) scale(1.5); } }
-#say { margin: 8px 0 2px; padding: 8px 11px; border-radius: 8px; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+#say { margin: 8px 0 0; padding: 8px 11px; border-radius: 8px; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); font-size: 14.5px; font-weight: 600; line-height: 1.4; }
 #say.auto { border-left-color: #c79100; background: color-mix(in srgb, #c79100 17%, transparent); }
 #say:empty { display: none; } #say.pop { animation: saypop .5s ease-out; }
 @keyframes saypop { from { transform: translateY(-6px); opacity: 0; } }
@@ -95,29 +93,41 @@ select.tourset { outline: 2px solid var(--accent); outline-offset: 1px; }
 .coord.f { right: 3px; bottom: 1px; } .coord.r { left: 3px; top: 1px; }
 #status { font-weight: 600; min-height: 22px; }
 #status.over { color: var(--accent); font-size: 17px; }
-#hint { color: var(--muted); font-size: 13px; min-height: 20px; }
+#hint { color: var(--muted); font-size: 13px; min-height: 2.9em; } /* two lines kept, so that a longer hint does not push the cards down */
 .rdiff { color: var(--accent); font-weight: 600; background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 3px; padding: 0 2px; }
-#nav { display: flex; gap: 6px; align-items: center; margin: 6px 0 2px; } #nav[hidden] { display: none; } #nav .b { padding: 4px 11px; } #navN { font-size: 13px; color: var(--muted); min-width: 6.5em; text-align: center; font-variant-numeric: tabular-nums; }
+#nav { display: flex; gap: 6px; align-items: center; margin: 6px 0 2px; } #nav[hidden] { visibility: hidden; } /* its place is kept: the cards do not move when it appears */ #nav .b { padding: 4px 11px; } #navN { font-size: 13px; color: var(--muted); min-width: 6.5em; text-align: center; font-variant-numeric: tabular-nums; }
 #nav.rev #navN { color: var(--accent); font-weight: 700; }
-.cards { display: flex; gap: 16px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
-.card { width: 120px; height: 172px; border-radius: 12px; border: 4px solid #fff; box-shadow: 0 1px 4px #0006; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 58px; color: #fff; background: #555; flex: none; }
-.card.back { background: repeating-linear-gradient(45deg, #2b2b33, #2b2b33 6px, #3a3a46 6px, #3a3a46 12px); font-size: 13px; text-align: center; cursor: default; border-color: #888; }
+/* cards. Every size follows --cw, the width of the card: --cardw for the pile and the card on the table, --handw in a hand */
+main { --cardw: clamp(84px, calc((100vw - 642px) / 2.47), 136px); --behind: var(--panel); } /* 136px, less when the column beside the board could not hold the pile and the card side by side */
+.cards { display: flex; gap: 16px; align-items: flex-start; margin: 10px 0; flex-wrap: wrap; }
+.cards .side { flex: 1 1 150px; min-width: 0; } /* beside the card: the moves left and what the card does */
+.card { --cw: var(--cardw); width: var(--cw); height: calc(var(--cw) * 1.435); border-radius: calc(var(--cw) * .1); border: max(3px, calc(var(--cw) * .033)) solid #fff; box-shadow: 0 1px 4px #0006; display: flex; align-items: center; justify-content: center; padding: 0; font-family: inherit; font-weight: 800; font-size: calc(var(--cw) * .485); color: #fff; background: #555; flex: none; }
+.card.back { background: repeating-linear-gradient(45deg, #2b2b33, #2b2b33 6px, #3a3a46 6px, #3a3a46 12px); font-size: max(13px, calc(var(--cw) * .14)); text-align: center; cursor: default; border-color: #888; }
 button.card.back.can { cursor: pointer; border-color: var(--accent); animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); } }
 @media (prefers-reduced-motion: reduce) { button.card.back.can { animation: none; } }
 .card.c1 { background: #c62828; } .card.c2 { background: #1565c0; } .card.c3 { background: #2e7d32; } .card.c0 { background: #c79100; }
-.card.skip { background: #6a1b9a; } .card.reverse { background: #00838f; } .card.plus { background: #ad1457; }
-.card.wild { background: conic-gradient(#c62828 0 25%, #1565c0 0 50%, #2e7d32 0 75%, #c79100 0); font-size: 18px; }
-.card.none { background: none; border: 2px dashed var(--line); box-shadow: none; color: var(--muted); font-size: 12px; font-weight: 400; }
-.card.small { width: calc((100% - 36px) / 7); max-width: 96px; height: auto; aspect-ratio: 62 / 90; font-size: clamp(26px, 7cqw, 46px); border-width: 3px; border-radius: 9px; padding: 0; }
-.card.small.wild { font-size: clamp(11px, 2.6cqw, 17px); }
-.card.back { font-size: 17px; } .card.wild { font-size: 26px; } .card.none { font-size: 14px; }
-button.card.small { cursor: pointer; font-family: inherit; }
-button.card.small:disabled { cursor: default; opacity: .38; filter: grayscale(.6); }
-@media (hover: hover) { button.card.small:not(:disabled):hover { transform: translateY(-5px); } }
-button.card.small:not(:disabled) { box-shadow: 0 0 0 2px var(--accent), 0 2px 6px #0006; }
-.hand { container-type: inline-size; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-.hand .lbl { color: var(--muted); font-size: 13px; flex-basis: 100%; }
+.card.skip { background: #6a1b9a; } .card.reverse { background: #00838f; } .card.plus { background: #ad1457; font-size: calc(var(--cw) * .44); }
+.card[hidden] { display: none; }
+.card.wild { background: conic-gradient(#c62828 0 25%, #1565c0 0 50%, #2e7d32 0 75%, #c79100 0); font-size: max(9px, calc(var(--cw) * .215)); }
+.card.wild[data-k="+4"] { font-size: calc(var(--cw) * .42); text-shadow: 0 1px 3px #0009; }
+.card.none { background: none; border: 2px dashed var(--line); box-shadow: none; color: var(--muted); font-size: max(11px, calc(var(--cw) * .117)); font-weight: 400; text-align: center; }
+/* a hand: the cards overlap as much as its width requires, and at least 80% of each one shows, which leaves every sign readable.
+   7 cards hold on one line at any width; beyond that they go on a second line. Each card stands in a slot narrower than itself and covers the start of the next one. */
+.hand { container-type: inline-size; margin-top: 10px; }
+.hand .lbl { display: block; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+.hand.closed { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; } .hand.closed .lbl { margin: 0; } /* a hidden hand: its name and a small card back with the number of cards */
+.hand.closed .card { --cw: 34px; font-size: 15px; border-width: 2px; }
+.fan { --handw: clamp(40px, 17.2cqw, 108px); --step: calc(var(--handw) * .8); display: flex; flex-wrap: wrap; row-gap: 8px; padding-right: calc(var(--handw) - var(--step)); }
+.hand:not(.mine) .fan { --handw: clamp(34px, 12cqw, 76px); } /* a hand shown but not played from this screen (open hands, end of the game) */
+.fan .slot { flex: 1 1 var(--step); min-width: var(--step); max-width: calc(var(--handw) + 6px); height: calc(var(--handw) * 1.435); }
+.fan .card { --cw: var(--handw); position: relative; }
+.fan .card[data-k="wild"] { writing-mode: vertical-rl; letter-spacing: .03em; } /* the word is written down the card: it stays readable under the next card */
+.fan button.card { cursor: pointer; } .fan button.card:disabled { cursor: default; }
+.fan button.card:disabled::after { content: ''; position: absolute; inset: calc(-1 * max(3px, var(--cw) * .033)); border-radius: inherit; background: var(--behind); opacity: .3; } /* a veil and not opacity: the card under it must not show through */
+.fan.choosing button.card:disabled::after { opacity: .62; }
+.fan button.card:not(:disabled) { box-shadow: 0 0 0 2px var(--accent), 0 2px 6px #0006; }
+@media (hover: hover) { .fan button.card:not(:disabled):hover { transform: translateY(-5px); z-index: 2; } }
 .pips { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
 .pip { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); }
 .pip.done { background: var(--accent); }
@@ -183,30 +193,38 @@ details summary { cursor: pointer; color: var(--muted); }
 details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 /* ---- narrow screens (kept last so it overrides the rules above) ---- */
 @media (max-width: 860px) {
-  /* phone / narrow: one column — cards first, then the board, then log and settings */
-  main { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; }
-  .right, .left { display: contents; }
+  /* phone / narrow: one column. The board comes first, under a status of constant height; whatever changes height while a game is played
+     (cards, hands, choices, hint, log) is below it, so the board never moves. The settings come last. */
+  main { --cardw: 104px; --behind: var(--bg); grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 8px; }
+  .right, .left, #play { display: contents; }
   #lobbyPage { display: flex; flex-direction: column; padding: 10px; gap: 10px; } .lobbyA { display: contents; } .lobbyCols { order: 2; gap: 10px; } #lobbyTopP { order: 1; } #cartep { order: 3; } .lobbyL { max-height: none; }
-  #tour, #intro { order: 0; } #play { order: 1; } #boardsec { order: 2; } #logp { order: 3; } #gamep { order: 4; }
+  #tour, #intro { order: 0; } #status { order: 1; } #boardsec { order: 2; } .cards { order: 3; } .hand.mine { order: 4; } #choices { order: 5; } #hint { order: 6; } .hand { order: 7; } #nav { order: 8; } #share { order: 9; } #logp { order: 10; } #gamep { order: 11; }
   header { padding: 8px 12px 0; align-items: center; } header > span:not(#langs) { display: none; }
   h1 { font-size: 18px; } #home .logo { width: 26px; height: 26px; }
   #turn { display: none !important; } /* the strips around the board already say whose turn it is */
-  #play { padding: 8px 12px; } #status { min-height: 0; } #hint { min-height: 0; }
-  .player { min-height: 36px; padding: 3px 8px; } .pool .lbl { display: none; } .pool { min-height: 0; }
+  #status { min-height: 40px; line-height: 1.25; display: flex; align-items: flex-end; padding: 0 2px; } #status.over { font-size: 16px; } /* two lines kept above the board */
+  #hint { min-height: 0; padding: 0 2px; } #hint:empty, #choices:empty { display: none; }
+  #nav { margin: 0; } #nav[hidden] { display: none; }
+  .player { min-height: 38px; padding: 0 8px; } .pool .lbl { display: none; } .pool { min-height: 0; } /* as high as a captured piece: the strips keep their height when a first piece is taken */
   #nav .b { min-height: 36px; }
   .panel { padding: 10px 12px; }
-  #board { margin: 6px 0; }
-  .sq { font-size: min(9.6vw, 56px); }
-  .card { width: 70px; height: 100px; font-size: 34px; border-width: 3px; border-radius: 9px; }
-  .card.back { font-size: 14px; } .card.wild { font-size: 18px; } .card.none { font-size: 12px; }
-  .card.mini { width: 44px; height: 63px; font-size: 21px; margin-right: -16px; } .card.mini.wild { font-size: 10px; }
-  .cards { gap: 10px; margin: 6px 0 2px; }
-  .card.small { max-width: 96px; font-size: clamp(18px, 7cqw, 46px); }
-  .card.small.wild { font-size: 10px; }
+  #board { margin: 4px 0; }
+  #boardsec { width: 100%; max-width: max(400px, calc(100svh - 470px)); margin: 0 auto; } /* tablet: the board leaves room for the cards under it; a phone keeps its whole width */
+  #board { container-type: inline-size; } .sq { font-size: min(9.9cqw, 56px); } /* the pieces follow the width of the board, which is no longer always that of the screen */
+  .cards { gap: 10px; margin: 0; flex-wrap: nowrap; } .cards .side { flex-basis: 0; }
+  #say { margin-top: 5px; padding: 6px 8px; font-size: 13px; line-height: 1.35; }
+  #hands { display: contents; } .hand { margin-top: 0; } .hand.mine.solo .lbl { display: none; } /* my cards right under the card on the table, the other hand after the hint */
+  #choices { margin-top: 0; } #choices.now { order: 3; }
   button.b, select { min-height: 40px; }
-  .pool button { width: 38px; height: 38px; }
+  .pool button { width: 36px; height: 36px; }
   #log { max-height: 150px; }
 }
+@media (max-width: 860px) and (orientation: landscape) { #boardsec { max-width: max(260px, calc(100svh - 96px)); } } /* held sideways: the whole board on the screen */
+@media (max-width: 600px) {
+  main { --cardw: 84px; } main.handmode { --cardw: 70px; } /* with a hand under it, the card on the table leaves it some height */
+  #cardBy:empty, .cards:has(#say:not(:empty)) #cardBy { display: none; } /* who the card was for is the first word of the text beside it */
+}
+@media (max-width: 350px) { main { --cardw: 70px; } main.handmode { --cardw: 60px; } }
 @media (max-width: 480px) {
   /* phone: the title and the languages on a first line, Lobby and Discover side by side on a second one, each on half the width */
   header { gap: 8px 12px; } header #langs { order: 0; margin-left: auto; }
@@ -563,14 +581,14 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
       <div id="turn"></div>
       <div id="status" aria-live="polite"></div>
       <div id="hint"></div>
-      <div id="say" role="status" aria-live="polite"></div>
       <div id="nav" hidden><button class="b" id="navFirst" title="Go to the start of the game">⏮</button><button class="b" id="navPrev" title="Previous action (left arrow)">◀</button><span id="navN"></span><button class="b" id="navNext" title="Next action (right arrow)">▶</button><button class="b" id="navLast" title="Go to the end of the game">⏭</button></div>
       <div class="cards">
         <button class="card back" id="deck" title="Draw a card">draw<br>a card</button>
         <div><div class="stack"><div class="card mini" id="prevCard" hidden></div><div class="card none" id="card">no card yet</div></div><div id="cardBy"></div></div>
-        <div><div class="pips" id="pips"></div><div class="btns" id="choices"></div></div>
+        <div class="side"><div class="pips" id="pips"></div><div id="say" role="status" aria-live="polite"></div></div>
       </div>
       <div id="hands"></div>
+      <div class="btns" id="choices"></div>
       <div id="share" hidden style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
         <div id="shareMsg" style="font-weight:600"></div>
         <div id="shareRow" style="display:flex;gap:8px;margin-top:6px"><input id="shareLink" readonly aria-label="Link to this game" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="b primary" id="copy">Copy link</button><button class="b" id="send" hidden>Send…</button></div>
@@ -583,7 +601,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
   </section>
 </main>
-<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-26 14:13 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
+<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-26 15:29 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/* Chess à la Carte engine — implements RULES.md. Works in Node (module.exports) and in the browser (window.ChessALaCarte). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -4654,22 +4672,30 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     sy.className = say && say.auto ? 'auto' : ''; if (say && say.id !== sayShown) { sy.classList.add('pop'); sayShown = say.id; } if (!say) sayShown = 0;
     // hands
     const hands = $('hands'); hands.innerHTML = '';
+    document.querySelector('main').classList.toggle('handmode', handMode);
     if (handMode) for (const person of [1 - me, me]) {
-      const row = document.createElement('div'); row.className = 'hand';
+      const row = document.createElement('div');
       const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = tr('P{0} hand', person); row.appendChild(lbl);
       const mine = !G.result && human && E.actor(G) === person && G.phase === 'choose';
       // a hand is seen by its owner only. On a shared screen the player to act asks for their cards, and they are hidden again when the turn passes.
       const shared = kinds[0] === 'human' && kinds[1] === 'human', myTurn = !G.result && E.actor(G) === person;
       if (peek !== null && (peek.person !== E.actor(G) || peek.turn !== G.turn)) peek = null;
       const faceUp = G.result || ($('open').value === 'open' && !remote) || (kinds[person] === 'human' && (!shared || (myTurn && peek !== null)));
-      if (!faceUp && shared && myTurn && !REV) { const b = document.createElement('button'); b.className = 'b'; b.textContent = tr('Show the cards of P{0}', person); b.onclick = () => { peek = { person, turn: G.turn }; render(); }; row.appendChild(b); }
+      // "mine": played from this screen, shown large. "solo": the only such hand, its name goes without saying. "closed": hidden, one small card back.
+      row.className = 'hand' + (kinds[person] === 'human' ? ' mine' : '') + (shared ? '' : ' solo') + (faceUp ? '' : ' closed');
       if (!faceUp) { const n = document.createElement('span'); n.className = 'card small back'; n.textContent = G.hands[person].length; n.title = tr('{0} cards', G.hands[person].length); row.appendChild(n); }
-      else G.hands[person].forEach((c, i) => {
-        const b = document.createElement('button'); paintCard(b, c, 'small ');
-        const ok = mine && acts.some(a => a.t === 'play' && a.card.k === c.k && a.card.c === c.c);
-        b.disabled = !ok; b.dataset.card = c.k; if (ok) b.onclick = () => act({ t: 'play', i });
-        row.appendChild(b);
-      });
+      if (!faceUp && shared && myTurn && !REV) { const b = document.createElement('button'); b.className = 'b'; b.textContent = tr('Show the cards of P{0}', person); b.onclick = () => { peek = { person, turn: G.turn }; render(); }; row.appendChild(b); }
+      if (faceUp && G.hands[person].length) {
+        const fan = document.createElement('div'); fan.className = 'fan' + (mine ? ' choosing' : '');
+        G.hands[person].forEach((c, i) => {
+          const slot = document.createElement('span'); slot.className = 'slot';
+          const b = document.createElement('button'); paintCard(b, c, 'small ');
+          const ok = mine && acts.some(a => a.t === 'play' && a.card.k === c.k && a.card.c === c.c);
+          b.disabled = !ok; b.dataset.card = c.k; if (ok) b.onclick = () => act({ t: 'play', i });
+          slot.appendChild(b); fan.appendChild(slot);
+        });
+        row.appendChild(fan);
+      }
       if (!G.hands[person].length) { const n = document.createElement('span'); n.className = 'lbl'; n.textContent = tr('empty'); row.appendChild(n); }
       hands.appendChild(row);
     }
@@ -4677,6 +4703,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     const total = G.phase === 'series' ? G.n : G.phase === 'drop' ? G.left : 0, done = G.phase === 'series' ? G.idx : 0;
     for (let i = 0; i < total; i++) { const s = document.createElement('span'); s.className = 'pip' + (i < done ? ' done' : ''); pips.appendChild(s); }
     const ch = $('choices'); ch.innerHTML = '';
+    ch.classList.toggle('now', human && (!!promo || G.phase === 'wild')); // a choice that the game waits for: on a phone it goes right under the card, above the hand
     const btn = (label, fn, primary) => { const b = document.createElement('button'); b.className = 'b' + (primary ? ' primary' : ''); b.textContent = label; b.onclick = fn; ch.appendChild(b); };
     if (human) {
       if (promo) for (const a of promo) btn(tr('Promote to {0}', tr(['', '', 'knight', 'bishop', 'rook', 'queen'][E.mPromo(a.m)])), () => act(a));
@@ -4713,6 +4740,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     el.className = 'card ' + extra + (c >= 0 ? 'c' + ((c + 1) % 4) : special);
     el.textContent = k === 'skip' ? String.fromCharCode(0x2298) : k === 'reverse' ? String.fromCharCode(0x21C4) : k === 'wild' ? tr('WILD') : k;
     el.title = cardL(k) + (c >= 0 && card.c !== -2 ? ' (' + tr(COLOURS[c]) + ')' : '');
+    el.dataset.k = k;
   }
   function renderPlayer(el, seat, human, acts) {
     // seat 0 = bottom = P0, seat 1 = top = P1
@@ -4761,7 +4789,13 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     if (!humanToAct()) return;
     if (G.phase === 'draw') act({ t: 'draw' }); else if (G.phase === 'choose' && E.actions(G).some(a => a.t === 'take')) act({ t: 'take' });
   };
-  $('new').onclick = () => start();
+  /** "New game" is pressed in the settings, which are below the board (on a phone, at the very end of the page): the game comes back into view. */
+  function showBoard() {
+    const r = $('board').getBoundingClientRect();
+    if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+    document.querySelector('main').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  $('new').onclick = () => { start(); if (live || $('p1').value !== 'live') showBoard(); }; // a live game is set up in the settings first
   $('copy').onclick = () => copyText($('shareLink').value, $('copy'));
   if (navigator.share) { $('send').hidden = false; $('send').onclick = () => navigator.share({ title: document.title, text: tr('Your move!'), url: $('shareLink').value }).catch(() => {}); }
   $('shareLink').onfocus = () => { const i = $('shareLink'); i.select(); i.setSelectionRange(0, i.value.length); };
