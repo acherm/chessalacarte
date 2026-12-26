@@ -4,6 +4,8 @@ namespace ChessALaCarte
 // Attribute `implemented`: true  = selectable in src/engine.js / chessalacarte.html (and in the Lean model where applicable)
 //                          false = identified variation point, documented in AMBIGUITIES.md, not implemented yet.
 // The configuration used for the video demonstration is given at the end of the file.
+// Engine only, no control in the page yet (RULES.md §5.1, §6.6): FirstSeriesOneMove, OwnHalfOnly, and leaving out
+// DropMayGiveCheck or DropMayGiveCheckmate.
 
 features
     ChessALaCarte {abstract}
@@ -39,6 +41,10 @@ features
                 alternative
                     MustPlayAllMoves {implemented true}
                     MayStopEarly {implemented true}
+            FirstSeries {abstract}
+                alternative
+                    FirstSeriesInFull {implemented true}
+                    FirstSeriesOneMove {implemented true}
             Deck {abstract}
                 mandatory
                     HighestNumberCard {abstract}
@@ -87,9 +93,11 @@ features
                             DropSquares {abstract}
                                 alternative
                                     AnyEmptySquare {implemented true}
-                                    OwnHalfOnly {implemented false}
+                                    OwnHalfOnly {implemented true}
                         optional
                             DropMayGiveCheck {implemented true}
+                                optional
+                                    DropMayGiveCheckmate {implemented true}
                             PromotedPieceRevertsToPawn {implemented false}
                     Wild {implemented true}
                     WildDrawFour {implemented true}
@@ -122,6 +130,7 @@ constraints
     CheckOnlyOnLastMove => MustPlayAllMoves
     // Without a notion of check there is nothing a drop could violate.
     KingCapture => DropMayGiveCheck
+    KingCapture => DropMayGiveCheckmate
     // Uno's original Reverse (direction of play) only differs from Skip with 3+ players.
     ReverseTurnOrder => MoreThanTwoPlayers
     // Swapping colours between persons needs exactly two sides owned by two persons.
@@ -141,11 +150,12 @@ constraints
     EscapableByCard => !Max1 | DrawTwo
     // Derived (comment only): Hand & CardlessMove makes CardMate unreachable, since a card-less move always answers a check.
     // A deck where 4 moves in a row can be drawn allows a forced win on the very first card
-    // (proved exhaustively, see sim/analysis.js): FirstCardCanWin <=> !(Max1 | Max2 | Max3) | Wild.
+    // (proved exhaustively, see sim/analysis.js): FirstCardCanWin <=> FirstSeriesInFull & (!(Max1 | Max2 | Max3) | Wild).
+    // With FirstSeriesOneMove the first card gives one move, and one move does not win from the initial position.
     // Kept as a comment because it is a derived property, not a configuration constraint.
 
 // Default configuration of the page = the video demonstration below with Max3 instead of Max4.
 // Video demonstration = Checkmate, CheckEndsSeries (not observable in the video), RedrawCard (not observable),
-// FinalCheckmate, BeforeDrawing, MustPlayAllMoves, Max4, SharedPile (no CardlessMove), SkipOwnTurn, SwapColours,
-// DrawTwo{OwnCapturedPieces, AnyEmptySquare, DropMayGiveCheck}, TwoPlayers, Stalemate, TurnLimit,
+// FinalCheckmate, BeforeDrawing, MustPlayAllMoves, FirstSeriesInFull, Max4, SharedPile (no CardlessMove), SkipOwnTurn, SwapColours,
+// DrawTwo{OwnCapturedPieces, AnyEmptySquare, DropMayGiveCheck{DropMayGiveCheckmate}}, TwoPlayers, Stalemate, TurnLimit,
 // OnlyAfterLastMoveOfSeries, BoardTurnsOnReverse.

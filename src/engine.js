@@ -198,6 +198,9 @@
     handPolicy: 'refill',        // hand only: 'refill' (draw back up to handSize) | 'uno' (colour/symbol matching, hand shrinks)
     unoWin: false,               // hand + uno only: emptying your hand wins
     handSize: 7,
+    firstTurn: 'free',           // 'free' | 'one' (the first series of each colour has a single move, whatever the number on the card)
+    dropCheck: 'any',            // checkmate mode, +2 / +4: 'any' | 'noMate' (no drop may leave the opponent checkmated) | 'noCheck' (a returned piece may not give check)
+    dropZone: 'any',             // +2 / +4: 'any' | 'ownHalf' (pieces come back on the dropper's own four ranks only)
     deck: 'demo',
     maxTurns: 300,
   };
@@ -205,6 +208,8 @@
     const c = Object.assign({}, DEFAULTS, cfg || {});
     if (typeof c.deck === 'string') { c.deckName = c.deck; c.deck = DECKS[c.deck]; }
     if (!c.deck) throw new Error('unknown deck');
+    for (const [k, values] of [['firstTurn', ['free', 'one']], ['dropCheck', ['any', 'noMate', 'noCheck']], ['dropZone', ['any', 'ownHalf']]])
+      if (!values.includes(c[k])) throw new Error(k + ' must be one of ' + values.join(', '));
     if (c.maxNumber !== undefined && c.maxNumber !== null) { // highest number card: the preset's numbers become 1..maxNumber, 8 of each
       const max = Number(c.maxNumber);
       if (!(Number.isInteger(max) && max >= 1 && max <= 9)) throw new Error('maxNumber must be 1..9');
@@ -326,14 +331,23 @@
     return res;
   }
   const dropOk = (type, sq) => type !== P || ((sq >> 3) !== 0 && (sq >> 3) !== 7);
-  /** Can `color` leave check using at most k drops? */
-  function canResolveByDrops(pos, color, k) {
+  /** RULES §5.1, dropZone: may `color` put a piece back on this square at all? */
+  const zoneOk = (cfg, color, sq) => !cfg || cfg.dropZone !== 'ownHalf' || (color === W ? (sq >> 3) <= 3 : (sq >> 3) >= 4);
+  /** RULES §5.1, dropCheck (checkmate mode): `c` is the position after a drop by `color`; does the rule forbid it? */
+  function dropForbidden(cfg, c, color) {
+    if (!cfg || cfg.winCondition !== 'checkmate' || cfg.dropCheck === 'any' || !inCheck(c, 1 - color)) return false;
+    return cfg.dropCheck === 'noCheck' || !hasLegal(c, 1 - color);
+  }
+  /** Can `color` leave check using at most k drops? With cfg, only drops that its dropZone / dropCheck allow are counted. */
+  function canResolveByDrops(pos, color, k, cfg) {
     if (!inCheck(pos, color)) return true;
     if (k <= 0) return false;
     const ch = checkers(pos, color);
     if (ch.length > k) return false;
     for (const c of ch) for (const s of c.between) for (let t = P; t <= Q; t++) {
-      if (pos.pool[color][t] > 0 && dropOk(t, s) && canResolveByDrops(dropPos(pos, color, t, s), color, k - 1)) return true;
+      if (pos.pool[color][t] <= 0 || !dropOk(t, s) || !zoneOk(cfg, color, s)) continue;
+      const d = dropPos(pos, color, t, s);
+      if (!dropForbidden(cfg, d, color) && canResolveByDrops(d, color, k - 1, cfg)) return true;
     }
     return false;
   }
@@ -345,15 +359,17 @@
     for (let t = P; t <= Q; t++) {
       if (pos.pool[color][t] <= 0) continue;
       for (let s = 0; s < 64; s++) {
-        if (pos.b[s] !== 0 || !dropOk(t, s)) continue;
+        if (pos.b[s] !== 0 || !dropOk(t, s) || !zoneOk(cfg, color, s)) continue;
         const c = dropPos(pos, color, t, s);
         const o = { type: t, sq: s, pos: c, check: false, mate: false, win: false, ends: false };
         if (cm) {
           o.check = inCheck(c, opp);
-          o.mate = o.check && !hasLegal(c, opp) && !inCheck(c, color);
+          const dead = o.check && !hasLegal(c, opp); // the opponent is checkmated on the board
+          if (o.check && (cfg.dropCheck === 'noCheck' || (cfg.dropCheck === 'noMate' && dead))) continue; // RULES §5.1
+          o.mate = dead && !inCheck(c, color);
           const still = chk && inCheck(c, color); // dropper still in check: the phase cannot end yet
           o.win = o.mate && cfg.mateEscape !== 'card'; o.ends = o.check && stopOnCheck && !still;
-          if (still && (left <= 1 || !canResolveByDrops(c, color, left - 1))) continue;
+          if (still && (left <= 1 || !canResolveByDrops(c, color, left - 1, cfg))) continue;
         }
         out.push(o);
       }
@@ -395,6 +411,7 @@
       hands: [[], []], top: null, cardObj: null, cur: 0,
       seed, cfgIn: Object.assign({}, cfg || {}), history: [], // enough to rebuild the game: see serialize()
       turn: 0, phase: hand ? 'choose' : 'draw', card: null, n: 0, idx: 0, left: 0, result: null, log: [], _acts: null,
+      started: [false, false], // per colour: has it begun a series yet? (firstTurn)
       stats: { redraws: 0, cards: [] },
     };
     if (c.cardSource === 'separate') G.secondPile = { deck: shuffle(buildDeck(c.deck), rng), discard: [] };
@@ -409,20 +426,22 @@
     if (G.mated) return cardRescues(G, card.k);
     if (!(cfg.winCondition === 'checkmate' && inCheck(pos, color))) return true;
     if (card.k === 'skip' || card.k === '0') return false;
-    if (card.k === '+2') return canResolveByDrops(pos, color, 2);
-    if (card.k === '+4') return canResolveByDrops(pos, color, 4);
+    if (card.k === '+2') return canResolveByDrops(pos, color, 2, cfg);
+    if (card.k === '+4') return canResolveByDrops(pos, color, 4, cfg);
     return true;
   }
   const holder = (G, color) => color === W ? G.whiteHolder : 1 - G.whiteHolder;
   const actor = G => holder(G, G.pos.stm);
   const isNumber = card => /^[0-9]$/.test(card);
+  /** RULES §6.6, firstTurn: how many moves a number card n gives to `color` now. Its first series has one move. */
+  const seriesLength = (G, n, color) => G.cfg.firstTurn === 'one' && n > 1 && !G.started[color] ? 1 : n;
 
   /** RULES §6.4: can this card save a checkmated player? Reverse, Skip, 0 and a single move never do. */
   function cardRescues(G, k) {
     const pos = G.pos, color = pos.stm;
-    if (isNumber(k)) return Number(k) >= 2 && rescueExists(pos, color, Number(k));
-    if (k === '+2') return canResolveByDrops(pos, color, 2);
-    if (k === '+4') return canResolveByDrops(pos, color, 4);
+    if (isNumber(k)) { const n = seriesLength(G, Number(k), color); return n >= 2 && rescueExists(pos, color, n); }
+    if (k === '+2') return canResolveByDrops(pos, color, 2, G.cfg);
+    if (k === '+4') return canResolveByDrops(pos, color, 4, G.cfg);
     if (k === 'wild') return wildChoices(G).length > 0;
     return false;
   }
@@ -432,7 +451,7 @@
     const out = G.cfg.numbersAvail.map(String);
     if (!chk) out.push('skip');
     out.push('reverse');
-    if (!chk || canResolveByDrops(G.pos, G.pos.stm, 2)) out.push('+2');
+    if (!chk || canResolveByDrops(G.pos, G.pos.stm, 2, G.cfg)) out.push('+2');
     return out;
   }
 
@@ -526,7 +545,9 @@
       G.rescue = isNumber(card);
     }
     if (isNumber(card) && card !== '0') {
-      G.phase = 'series'; G.n = Number(card); G.idx = 0; G._acts = null;
+      G.phase = 'series'; G.n = seriesLength(G, Number(card), color); G.idx = 0; G._acts = null;
+      if (G.n < Number(card)) G.log.push({ type: 'note', text: 'First series: one move only.' });
+      G.started[color] = true;
       if (!actions(G).some(a => a.t === 'move')) endTurn(G);
     } else if (card === '0' || card === 'skip') {
       if (chk) evade(G, card); else { G.phase = 'skip'; endTurn(G); }
@@ -534,7 +555,7 @@
       G.whiteHolder ^= 1; closeTurn(G);
     } else if (card === '+2' || card === '+4') {
       const k = card === '+2' ? 2 : 4;
-      if (chk && !canResolveByDrops(pos, color, k)) return evade(G, card);
+      if (chk && !canResolveByDrops(pos, color, k, G.cfg)) return evade(G, card);
       G.phase = 'drop'; G.left = k; G._acts = null;
       if (!actions(G).some(a => a.t === 'drop')) endTurn(G);
     } else if (card === 'wild') {
@@ -657,7 +678,7 @@
       G.cur = who; G.card = null; G.cardObj = null; G._acts = null;
       if (G.cfg.cardSource === 'hand' && G.cfg.handPolicy === 'uno') drawToHand(G, who);
       G.log.push({ type: 'card', who, color, card: 'no card', turn: G.turn });
-      G.phase = 'series'; G.n = 1; G.idx = 0;
+      G.phase = 'series'; G.n = 1; G.idx = 0; G.started[color] = true;
       if (!actions(G).some(x => x.t === 'move')) endTurn(G);
     } else if (a.t === 'play') { // hand mode: play a card from the hand (a.i = index in the hand)
       const card = G.phase === 'choose' ? G.hands[who][a.i] : null;
@@ -725,6 +746,6 @@
     colorOf, typeOf, mk, sqName, sqOf, mFrom, mTo, mPromo, mFlag,
     initialPos, emptyPos, clonePos, posKey, attacked, inCheck, genPseudo, make, dropPos, legalMoves, hasLegal,
     normalizeCfg, buildDeck, deckProbs, mulberry32, seriesOptions, dropOptions, canResolveByDrops,
-    newGame, pileOf, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction, exportGame, importGame, exportGames, importGames,
+    newGame, pileOf, actions, apply, playSan, actor, holder, wildChoices, san, stripSan, isNumber, seriesLength, cardUsable, buildColouredDeck, rescueExists, cardRescues, serialize, deserialize, encodeAction, decodeAction, exportGame, importGame, exportGames, importGames,
   };
 });

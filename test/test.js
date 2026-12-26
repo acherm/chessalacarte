@@ -366,6 +366,149 @@ for (const cfg of [{ mateEscape: 'card' }, { mateEscape: 'card', deck: 'fullUno'
     }
   });
 
+// ---- §6.6 first series of one move; §5.1 restricted drops ----
+test('6.6 firstTurn=one: the first series of each colour has one move, the following ones are whole', () => {
+  const G = E.newGame({ firstTurn: 'one' }, 1);
+  draw(G, '4'); assert.strictEqual(G.n, 1); play(G, 'e4');
+  assert.deepStrictEqual([G.pos.stm, E.actor(G), G.phase], [E.B, 1, 'draw']); // no scholar's mate on the first card
+  draw(G, '3'); assert.strictEqual(G.n, 1); play(G, 'e5');
+  draw(G, '4'); assert.strictEqual(G.n, 4); play(G, 'Bc4', 'Qh5', 'Nf3', 'Qxf7#');
+  assert.deepStrictEqual([G.result.winner, G.result.reason], [0, 'checkmate']);
+  assert.strictEqual(G.log.filter(l => l.type === 'note').length, 2); // the two cards that were cut are noted
+});
+test('6.6 firstTurn=one counts per colour: after a Reverse, the untouched colour still starts with one move', () => {
+  const G = E.newGame({ firstTurn: 'one' }, 1);
+  draw(G, '1'); play(G, 'e4');  // P0 with White: White's first series
+  draw(G, 'reverse');           // P1 now holds White; Black is to play and P0 holds it
+  assert.deepStrictEqual([G.pos.stm, E.actor(G)], [E.B, 0]);
+  draw(G, '4'); assert.strictEqual(G.n, 1); play(G, 'e5'); // Black's first series, although P0 has already played one
+  draw(G, '3'); assert.strictEqual(G.n, 3);                // White has started
+});
+test('6.6 firstTurn=one: a Skip does not use up the first series; a card-less move and a Wild number do', () => {
+  let G = E.newGame({ firstTurn: 'one' }, 1);
+  draw(G, 'skip'); draw(G, '2'); assert.strictEqual(G.n, 1); play(G, 'e5');
+  draw(G, '3'); assert.strictEqual(G.n, 1); // White has not played a series yet
+  G = E.newGame({ firstTurn: 'one', cardless: 'oneMove' }, 1);
+  E.apply(G, { t: 'nocard' }); play(G, 'e4');
+  draw(G, '2'); assert.strictEqual(G.n, 1); play(G, 'e5');
+  draw(G, '3'); assert.strictEqual(G.n, 3);
+  G = E.newGame({ firstTurn: 'one', deck: 'fullUno' }, 1);
+  draw(G, 'wild'); E.apply(G, { t: 'wild', as: '4' }); assert.strictEqual(G.n, 1);
+});
+test('6.6 firstTurn=one with mateEscape: a colour mated before its first series is not saved by a number', () => {
+  const run = firstTurn => {
+    const G = E.newGame({ firstTurn, mateEscape: 'card' }, 1);
+    draw(G, '1'); play(G, 'e4'); draw(G, 'skip'); draw(G, '2'); play(G, 'Bc4', 'Qh5'); draw(G, 'skip'); draw(G, '1'); play(G, 'Qxf7#');
+    assert.ok(G.mated && !G.result);
+    draw(G, '2');
+    return G;
+  };
+  assert.deepStrictEqual([run('one').result.winner, run('one').result.reason], [0, 'checkmate']);
+  assert.strictEqual(run('free').result, null); // with its two moves the card saves (Nh6, Nxf7)
+});
+function setup(cfg, pieces, pool, stm) { // pieces: [square, colour, type]; pool: [colour, type, count]
+  const G = E.newGame(cfg, 1), p = E.emptyPos();
+  for (const [sq, c, t] of pieces) { p.b[E.sqOf(sq)] = E.mk(c, t); if (t === E.K) p.ksq[c] = E.sqOf(sq); }
+  for (const [c, t, k] of pool) p.pool[c][t] = k;
+  p.stm = stm || 0; G.pos = p; G._acts = null;
+  return G;
+}
+test('5.1 dropCheck: a drop may mate (any), may only check (noMate), may not check (noCheck)', () => {
+  const corner = cfg => setup(cfg, [['g1', 0, E.K], ['h8', 1, E.K], ['g7', 1, E.P], ['h7', 1, E.P]], [[0, E.R, 1]]);
+  let G = corner({}); draw(G, '+2');
+  assert.ok(sans(G).includes('R@a8') && sans(G).includes('R@g8'));
+  play(G, 'R@a8#'); assert.deepStrictEqual([G.result.winner, G.result.reason], [0, 'checkmate']);
+  G = corner({ dropCheck: 'noMate' }); draw(G, '+2'); // Rg8+ Kxg8 is only a check
+  assert.ok(!sans(G).includes('R@a8') && sans(G).includes('R@g8') && sans(G).includes('R@a1'));
+  assert.ok(!E.actions(G).some(a => a.o && a.o.mate));
+  G = corner({ dropCheck: 'noCheck' }); draw(G, '+2');
+  assert.ok(!sans(G).includes('R@a8') && !sans(G).includes('R@g8') && sans(G).includes('R@a1'));
+  assert.ok(!E.actions(G).some(a => a.o && a.o.check));
+  G = corner({ dropCheck: 'noCheck', winCondition: 'kingCapture' }); draw(G, '+2'); // no notion of check: nothing to forbid
+  assert.ok(sans(G).includes('R@a8'));
+});
+test('5.1 dropCheck=noMate also refuses the quiet drop that completes a mate (checks do not stop the series)', () => {
+  const pos = cfg => setup(Object.assign({ checkInSeries: 'free' }, cfg), [['g1', 0, E.K], ['h8', 1, E.K], ['h7', 1, E.P]], [[0, E.R, 1], [0, E.P, 1]]);
+  let G = pos({}); draw(G, '+2'); play(G, 'R@a8+', 'P@h6#');
+  assert.strictEqual(G.result.reason, 'checkmate');
+  G = pos({ dropCheck: 'noMate' }); draw(G, '+2'); play(G, 'R@a8+');
+  assert.strictEqual(G.phase, 'drop');
+  assert.ok(!sans(G).includes('P@h6') && sans(G).includes('P@a2'));
+});
+test('5.1 in check, a +2 answers only with drops that the zone and the check rule allow; otherwise it is void', () => {
+  // White Ka1 is checked on the a-file by Ra8; blocks are a2..a7, and from a4 a rook would check the king on h4
+  const file = cfg => setup(cfg, [['a1', 0, E.K], ['a8', 1, E.R], ['h4', 1, E.K]], [[0, E.R, 1]]);
+  let G = file({}); draw(G, '+2'); assert.deepStrictEqual(sans(G).sort(), ['R@a2', 'R@a3', 'R@a4', 'R@a5', 'R@a6', 'R@a7']);
+  G = file({ dropZone: 'ownHalf' }); draw(G, '+2'); assert.deepStrictEqual(sans(G).sort(), ['R@a2', 'R@a3', 'R@a4']);
+  G = file({ dropCheck: 'noCheck' }); draw(G, '+2'); assert.deepStrictEqual(sans(G).sort(), ['R@a2', 'R@a3', 'R@a5', 'R@a6', 'R@a7']);
+  G = file({ dropCheck: 'noMate' }); draw(G, '+2'); assert.ok(sans(G).includes('R@a4'));
+  // the only block, a2, would check the king on g8
+  const diag = cfg => setup(cfg, [['a1', 0, E.K], ['a3', 1, E.R], ['g8', 1, E.K]], [[0, E.Q, 1]]);
+  G = diag({}); draw(G, '+2'); assert.deepStrictEqual(sans(G), ['Q@a2']);
+  G = diag({ dropCheck: 'noCheck' }); draw(G, '+2'); assert.deepStrictEqual([G.phase, G.stats.redraws], ['draw', 1]);
+  G = diag({ dropCheck: 'noCheck', checkEvasion: 'lose' }); draw(G, '+2'); assert.deepStrictEqual([G.result.winner, G.result.reason], [1, 'card-mate']);
+  // the blocks, e6 and e7, are in the other half
+  const far = cfg => setup(cfg, [['e5', 0, E.K], ['e8', 1, E.R], ['h8', 1, E.K]], [[0, E.R, 1]]);
+  G = far({}); draw(G, '+2'); assert.deepStrictEqual(sans(G).sort(), ['R@e6', 'R@e7']);
+  G = far({ dropZone: 'ownHalf' }); draw(G, '+2'); assert.deepStrictEqual([G.phase, G.stats.redraws], ['draw', 1]);
+  assert.ok(E.canResolveByDrops(far({}).pos, 0, 2) && !E.canResolveByDrops(far({}).pos, 0, 2, E.normalizeCfg({ dropZone: 'ownHalf' })));
+});
+test('5.1 dropZone=ownHalf: pieces come back on the four ranks of their own side, pawns never on the first', () => {
+  const kings = [['e1', 0, E.K], ['e8', 1, E.K]];
+  let G = setup({ dropZone: 'ownHalf' }, kings, [[0, E.N, 1], [0, E.P, 1]]); draw(G, '+2');
+  let d = E.actions(G).filter(a => a.t === 'drop');
+  assert.ok(d.every(a => (a.sq >> 3) <= 3));
+  assert.deepStrictEqual([d.filter(a => a.type === E.N).length, d.filter(a => a.type === E.P).length], [31, 24]);
+  G = setup({ dropZone: 'ownHalf' }, kings, [[1, E.N, 1], [1, E.P, 1]], 1); draw(G, '+2');
+  d = E.actions(G).filter(a => a.t === 'drop');
+  assert.ok(d.every(a => (a.sq >> 3) >= 4));
+  assert.deepStrictEqual([d.filter(a => a.type === E.N).length, d.filter(a => a.type === E.P).length], [31, 24]);
+  G = setup({ dropZone: 'ownHalf', winCondition: 'kingCapture' }, kings, [[0, E.N, 1]]); draw(G, '+2'); // the zone is geometry: it holds with king capture too
+  assert.ok(E.actions(G).filter(a => a.t === 'drop').every(a => (a.sq >> 3) <= 3));
+});
+test('5.1 the video\'s B@d5 is in the other half: refused with ownHalf, Q@f3 is not', () => {
+  const G = E.newGame({ dropZone: 'ownHalf' }, 1);
+  draw(G, '3'); play(G, 'e4', 'Bc4', 'Qh5'); draw(G, '4'); play(G, 'Nf6', 'Nxh5', 'b5', 'bxc4'); draw(G, '+2');
+  assert.ok(!sans(G).includes('B@d5') && sans(G).includes('B@d3') && sans(G).includes('Q@f3'));
+});
+test('firstTurn, dropCheck, dropZone: unknown values are refused; links and files keep the rules', () => {
+  assert.throws(() => E.newGame({ firstTurn: 'two' }, 1), /firstTurn/);
+  assert.throws(() => E.newGame({ dropCheck: 'never' }, 1), /dropCheck/);
+  assert.throws(() => E.newGame({ dropZone: 'half' }, 1), /dropZone/);
+  const cfg = { firstTurn: 'one', dropCheck: 'noMate', dropZone: 'ownHalf' };
+  const G = E.newGame(cfg, 5); draw(G, '4'); play(G, 'e4');
+  assert.deepStrictEqual(E.exportGame(G).rules, cfg);
+  for (const X of [E.deserialize(E.serialize(G)), E.importGame(JSON.stringify(E.exportGame(G))).G])
+    assert.deepStrictEqual([X.cfg.firstTurn, X.cfg.dropCheck, X.cfg.dropZone, X.pos.stm, X.started, X.n], ['one', 'noMate', 'ownHalf', E.B, [true, false], 1]);
+});
+for (const cfg of [{ firstTurn: 'one' }, { dropCheck: 'noMate', deck: 'fullUno' }, { dropCheck: 'noCheck', dropZone: 'ownHalf', checkInSeries: 'free' },
+  { firstTurn: 'one', dropCheck: 'noMate', dropZone: 'ownHalf', mateEscape: 'card', cardSource: 'hand', handPolicy: 'uno', cardless: 'oneMove' }])
+  test('first series and restricted drops, random playouts: the rules hold and the game is rebuilt exactly ' + JSON.stringify(cfg), () => {
+    for (let seed = 1; seed <= 15; seed++) {
+      const G = E.newGame(cfg, seed), r = E.mulberry32(seed), first = [true, true];
+      let k = 0;
+      while (!G.result && k++ < 20000) {
+        const acts = E.actions(G); assert.ok(acts.length, 'no action in phase ' + G.phase);
+        const a = acts[Math.floor(r() * acts.length)], color = G.pos.stm, opp = 1 - color, before = G.phase;
+        E.apply(G, a);
+        if (a.t === 'drop') {
+          if (cfg.dropZone === 'ownHalf') assert.ok(color === 0 ? (a.sq >> 3) <= 3 : (a.sq >> 3) >= 4, 'drop outside the own half (seed ' + seed + ')');
+          if (cfg.dropCheck === 'noCheck') assert.ok(!E.inCheck(G.pos, opp), 'a drop gave check (seed ' + seed + ')');
+          if (cfg.dropCheck === 'noMate') assert.ok(!(E.inCheck(G.pos, opp) && !E.hasLegal(G.pos, opp)), 'a drop gave mate (seed ' + seed + ')');
+        }
+        if (before !== 'series' && G.phase === 'series' && G.pos.stm === color) { // a series has just begun
+          if (cfg.firstTurn === 'one' && first[color]) assert.strictEqual(G.n, 1, 'first series longer than one move (seed ' + seed + ')');
+          first[color] = false;
+        }
+        if (!G.result && (G.phase === 'draw' || G.phase === 'choose')) assert.ok(!E.inCheck(G.pos, 1 - G.pos.stm), 'non-mover in check (seed ' + seed + ')');
+      }
+      assert.ok(G.result, 'did not finish');
+      const H = E.deserialize(E.serialize(G));
+      assert.strictEqual(JSON.stringify(H.log), JSON.stringify(G.log));
+      assert.deepStrictEqual([H.started, JSON.stringify(H.result)], [G.started, JSON.stringify(G.result)]);
+    }
+  });
+
 
 // ---- saving / sharing ----
 test('serialize: the video game survives a round trip, step by step', () => {
@@ -546,5 +689,79 @@ test('seeking any example reconstructs the board, also for excerpts and card-onl
     }
   }
 });
+
+// ---- position set (sim/bench): reading a written series, scoring it, exact labels ----
+{
+  const L = require('../sim/bench/lib.js');
+  // an item made by hand: the cards are forced, the moves are given in SAN
+  const item = (rules, ...steps) => {
+    const G = E.newGame(rules, 1);
+    for (const s of steps) if (/^\d$/.test(s)) draw(G, s); else play(G, s);
+    return { id: 't', rules, seed: 1, actions: G.history.slice(), win: {} };
+  };
+  const kind = (it, answer) => (L.scoreLine(it, answer).error || {}).kind;
+  test('bench: a move is understood in SAN, with extra disambiguation, and in long notation', () => {
+    const G = L.rebuild(item({}, '1')), acts = E.actions(G);
+    for (const [text, san] of [['e4', 'e4'], ['e2e4', 'e4'], ['e2-e4', 'e4'], ['Pe2e4', 'e4'], ['Nf3', 'Nf3'], ['Ngf3', 'Nf3'], ['Ng1-f3', 'Nf3'], ['g1f3', 'Nf3'], ['Nf3!', 'Nf3']])
+      assert.deepStrictEqual(L.pickMove(L.readMove(text), acts, G.pos).map(a => a.san), [san], text);
+    assert.strictEqual(L.pickMove(L.readMove('Nd2'), acts, G.pos).length, 0);
+    assert.strictEqual(L.readMove('resign'), null);
+    assert.deepStrictEqual(L.splitLine('1. e4 Bc4, Qh5 Qxf7#'), ['e4', 'Bc4', 'Qh5', 'Qxf7#']);
+  });
+  test('bench: a winning series is legal and won; the same moves after it are not legal but still won', () => {
+    const it = item({}, '4');
+    const s = L.scoreLine(it, '1. e4 Bc4, Qh5 Qxf7#');
+    assert.ok(s.legal && s.won && s.end === 'checkmate' && s.threat === null);
+    assert.deepStrictEqual(s.played, ['e4', 'Bc4', 'Qh5', 'Qxf7#']);
+    const k = L.scoreLine(item({ winCondition: 'kingCapture' }, '4'), ['Nc3', 'Nb5', 'Nxc7', 'Nxe8']);
+    assert.ok(k.legal && k.won && k.end === 'king-capture');
+    const more = L.scoreLine(item({}, '4', 'e4', 'Bc4', 'Qh5'), 'Qxf7# Qxe8');
+    assert.ok(!more.legal && more.won && more.error.kind === 'after-the-end');
+  });
+  test('bench: what is wrong with a series is named', () => {
+    assert.strictEqual(kind(item({}, '4'), 'e4 Bc4 Qh5'), 'too-few');
+    assert.strictEqual(kind(item({}, '2'), 'e4 d4 Nf3'), 'too-many');
+    assert.strictEqual(kind(item({}, '4'), 'e4 Qh5 Qxf7+ Qxe8'), 'after-check');
+    assert.strictEqual(kind(item({}, '1'), 'e5'), 'wrong-colour');
+    assert.strictEqual(kind(item({}, '1'), 'Qd5'), 'no-such-move');
+    assert.strictEqual(kind(item({}, '1'), 'I resign'), 'unreadable');
+    assert.strictEqual(kind(item({}, '3'), 'd4 Nf3 Nd2'), 'ambiguous');
+    assert.strictEqual(kind(item({}, '1', 'e4', '1', 'e5', '1', 'Qh5', '1'), 'f6'), 'own-king-in-check');
+    assert.strictEqual(kind(item({ checkInSeries: 'lastOnly' }, '1', 'e4', '1', 'f6', '2'), 'Qh5+ Qxh7'), 'variant-rule');
+    assert.strictEqual(kind(item({ checkInSeries: 'lastOnly' }, '1', 'e4', '1', 'f6', '2'), 'd4 Qh5+'), undefined);
+    const cut = L.scoreLine(item({}, '4'), 'e4 Qh5 Qxf7+ Qxe8'); // the allowed part is a whole turn: it has a threat
+    assert.ok(!cut.legal && cut.end === 'check' && cut.threat && cut.threat.exact);
+  });
+  test('bench: the threat left by a turn is the chance of the card that mates', () => {
+    const fool = item({ deck: 'classical' }, '1', 'f3', '1', 'e5', '1');
+    assert.strictEqual(L.scoreLine(fool, 'g4').threat.p, 1);  // Qh4# next, and every card is a 1
+    assert.strictEqual(L.scoreLine(fool, 'e3').threat.p, 0);
+    const t = L.scoreLine(item({}, '1', 'f3', '1', 'e5', '1'), 'g4').threat; // default deck: any number card mates, no other card does
+    assert.deepStrictEqual(t.cards, { 1: true, 2: true, 3: true, 4: true, '+2': false, reverse: false, skip: false });
+    assert.ok(t.exact && t.p > 0.5 && t.p < 0.65);
+    assert.deepStrictEqual(L.threatRange(fool), { best: 0, mean: 0.0526, worst: 1, exact: true }); // 19 moves, one of them loses
+  });
+  test('bench: exact labels of the first card', () => {
+    const four = L.label(L.rebuild(item({}, '4'))), three = L.label(L.rebuild(item({}, '3')));
+    assert.ok(four.exists && four.depth === 4 && four.legalFirst === 20 && four.winningFirst >= 1 && !three.exists);
+    assert.ok(L.scoreLine(item({}, '4'), four.line).won);
+    assert.strictEqual(L.fen(E.initialPos(), 0), 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -');
+  });
+  test('bench: every position of the set is rebuilt as stored, and its winning line wins', () => {
+    const items = L.load();
+    assert.ok(items.length > 100 && new Set(items.map(it => it.id)).size === items.length);
+    for (const it of items) {
+      const G = L.rebuild(it);
+      assert.ok(L.atDecision(G) && G.n === it.n && L.fen(G.pos, G.pos.stm) === it.fen && E.actor(G) === it.player, it.id);
+      if (it.win.exists) { const s = L.scoreLine(it, it.win.line); assert.ok(s.legal && s.won && it.win.line.length === it.win.depth, it.id); }
+      assert.strictEqual(!!it.threat, it.n === 1 && !it.win.exists, it.id); // the range of the threat: turns of one move without a win
+      if (it.threat) assert.ok(it.threat.exact && it.threat.best <= it.threat.mean && it.threat.mean <= it.threat.worst, it.id);
+    }
+    for (const it of items.filter(x => x.pilot)) { // the labels themselves, on the pilot subset (the whole set: node sim/bench/build.js gives the same file)
+      const w = L.label(L.rebuild(it));
+      assert.ok(w.exists === it.win.exists && w.legalFirst === it.legalFirst && (!w.exists || w.winningFirst === it.win.winningFirst), it.id);
+    }
+  });
+}
 
 console.log(passed + ' tests passed');

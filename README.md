@@ -31,7 +31,7 @@ to compare a rule with the card game it was borrowed from.
 | `scripts/render.js` | Optional MP4 export of the animation or a local annotated edit of the original footage. |
 | `src/film.js`, `src/film.css` | "Animated explanation" in the Discover menu (`chessalacarte.html#film`; the files keep the name "film"): the video's game as an animation in plain HTML/CSS/JS. One scene, seen from one side of the table: the far player faces the viewer behind the board, draws cards, shows them and moves the pieces by hand; of the near player only the hands are seen, coming from the bottom of the picture. The script is run by the engine, so the film shows only what the rules accept. "Animated explanation of the configured variant" (in the advanced options) shows, with the same animation, an example game for whatever rules are selected (hands of cards, matching rule and Wild cards included): the computer plays a dozen short games against itself and the liveliest one is kept. |
 | `test/test.js` | `node test/test.js`: perft checks of the move generator, the video game, Giri's line under each variant, cards drawn while in check. |
-| `sim/` | `node sim/analysis.js` (exhaustive first-turn facts), `sh sim/all.sh 400` (AI-vs-AI campaign → `results.json`, `results.md`; about one hour on 16 cores). |
+| `sim/` | `node sim/analysis.js` (exhaustive first-turn facts, section D for `firstTurn = one`), `sh sim/all.sh 400` (AI-vs-AI campaign → `results.json`, `results.md`; about one hour on 16 cores). `sim/BATCH2.md`: design of the next campaign, with the literature it draws on. |
 
 ## Watch Mia play in 3D
 
@@ -338,8 +338,10 @@ two-move openings, survive a Black "4".
 
 Suggested fixes, by expected effect (only the first is measured):
 - no card above 3, or above 2 (measured: median 19–23 turns);
-- restrict +2: drops may not give check, or only on your own half (not implemented);
-- first turn limited to one move, as in progressive chess (not implemented).
+- restrict +2: drops may not give mate, or not give check, or only land on your own half (engine options
+  `dropCheck`, `dropZone`, `RULES.md` §5.1; no control in the page yet, effect not measured);
+- first series of each colour limited to one move (engine option `firstTurn = one`, `RULES.md` §6.6; no
+  control in the page yet, effect not measured).
 
 ## Optional card, hands of 7, Uno rules and Uno win (second iteration)
 

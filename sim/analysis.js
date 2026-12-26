@@ -39,3 +39,27 @@ for (const [name, c] of Object.entries({ endsSeries: {}, kingCapture: { winCondi
     }
   }
 }
+console.log('\nD. firstTurn = one (the first series of each colour has one move): after one move each, can White win at once with its next card n?');
+console.log('   (exhaustive over the 400 positions; "safe" = White has no forced win with a card <= n)');
+for (const [name, c] of Object.entries({ endsSeries: {}, kingCapture: { winCondition: 'kingCapture' } })) {
+  const rules = Object.assign({ firstTurn: 'one' }, c), start = () => { const G = E.newGame(rules, 1); E.apply(G, { t: 'draw', card: '4' }); return G; };
+  const lost = { 2: 0, 3: 0, 4: 0 }, none = { 3: [], 4: [] }, single = [];
+  let pairs = 0, unproved = 0;
+  for (const w of E.actions(start()).filter(a => a.t === 'move')) {
+    const G1 = start(); E.apply(G1, w); E.apply(G1, { t: 'draw', card: '4' }); // each 4 gives one move
+    const safe = { 3: [], 4: [] };
+    for (const b of E.actions(G1).filter(a => a.t === 'move')) {
+      const G = E.deserialize(E.serialize(G1)); E.apply(G, E.actions(G).find(a => a.m === b.m));
+      let shortest = Infinity;
+      for (let n = 2; n <= 4 && shortest === Infinity; n++) { const r = AI.findWin(G.cfg, G.pos, 0, n, 3e6); if (r.line) shortest = n; else if (!r.exact) unproved++; }
+      pairs++;
+      for (const n of [2, 3, 4]) if (shortest <= n) lost[n]++;
+      for (const n of [3, 4]) if (shortest > n) safe[n].push(b.san);
+    }
+    for (const n of [3, 4]) if (!safe[n].length) none[n].push(w.san);
+    if (safe[4].length === 1) single.push(w.san + ' (' + safe[4][0] + ')');
+  }
+  console.log(`  ${name.padEnd(12)} ${pairs} positions: White wins by force with a 2 in ${lost[2]}, with a 3 in ${lost[3]}, with a 4 in ${lost[4]}` + (unproved ? ` (${unproved} searches not proved)` : ''));
+  for (const n of [3, 4]) console.log(`  ${''.padEnd(12)} White first moves after which no Black reply is safe against a ${n}: ${none[n].join(' ') || 'none'}`);
+  console.log(`  ${''.padEnd(12)} White first moves after which exactly one Black reply is safe against a 4: ${single.join(', ') || 'none'}`);
+}

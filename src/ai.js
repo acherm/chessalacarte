@@ -39,12 +39,20 @@
     }
     return { line: null, exact: true };
   }
-  /** Probability that `color`, to play next from pos, draws a number card with which it has a forced win (numbers <= maxLen examined). */
-  function danger(cfg, pos, color, probs, maxLen, nodeBudget) {
+  /**
+   * Probability that `color`, to play next from pos, draws a number card with which it has a forced win (numbers <= maxLen examined).
+   * firstOne: that series would be the colour's first under firstTurn = 'one', so every number card gives a single move.
+   */
+  function danger(cfg, pos, color, probs, maxLen, nodeBudget, firstOne) {
     let p = 0;
     const lastOnly = cfg.winCondition === 'checkmate' && cfg.checkInSeries === 'lastOnly' && cfg.mustPlayAll;
     maxLen = Math.min(maxLen, cfg.numbersAvail[cfg.numbersAvail.length - 1]);
     if (cfg.winCondition === 'checkmate' && !E.hasLegal(pos, color)) return 0;
+    if (firstOne) {
+      if (maxLen < 1 || !findWin(cfg, pos, color, 1, nodeBudget).line) return 0;
+      for (const n of cfg.numbersAvail) p += probs[n] || 0;
+      return p;
+    }
     if (lastOnly) {
       for (const n of cfg.numbersAvail) if (n <= maxLen && findWin(cfg, pos, color, n, nodeBudget).line) p += probs[n] || 0;
       return p;
@@ -131,7 +139,7 @@
 
     function scoreFinal(G, pos, color) {
       const cfg = G.cfg, probs = G._probs || (G._probs = E.deckProbs(cfg.deck));
-      let d = danger(cfg, pos, 1 - color, probs, o.riskLen, o.riskNodes);
+      let d = danger(cfg, pos, 1 - color, probs, o.riskLen, o.riskNodes, cfg.firstTurn === 'one' && !G.started[1 - color]);
       // hand mode: the opponent chooses among several (hidden) cards
       if (cfg.cardSource === 'hand') d = 1 - Math.pow(1 - Math.min(d, 1), Math.max(1, G.hands[1 - E.actor(G)].length));
       return material(pos, color) - 0.4 * hanging(pos, color) - 3000 * d + rng();
@@ -170,9 +178,10 @@
       const nums = Array.from(new Set(plays.filter(a => /^[1-9]$/.test(a.card.k)).map(a => Number(a.card.k)))).sort((x, y) => x - y);
       const nocard = acts.find(a => a.t === 'nocard');
       const unoRace = cfg.handPolicy === 'uno' && cfg.unoWin;
+      const len = n => E.seriesLength(G, n, color); // moves the card really gives (firstTurn)
       // 1. immediate wins: on the board, or by playing the last card
       if (nocard && findWin(cfg, G.pos, color, 1, o.winNodes).line) return nocard;
-      for (const n of nums) if (findWin(cfg, G.pos, color, n, o.winNodes).line) return byK(n);
+      for (const n of nums) if (findWin(cfg, G.pos, color, len(n), o.winNodes).line) return byK(n);
       if (cfg.winCondition === 'checkmate') for (const k of ['+2', '+4'])
         if (byK(k) && E.dropOptions(cfg, G.pos, color, k === '+2' ? 2 : 4).some(x => x.win || x.mate)) return byK(k);
       if (unoRace && G.hands[who].length === 1 && plays.length) return plays[0];
@@ -180,14 +189,14 @@
       const shed = unoRace ? 120 : 0, here = scoreFinal(G, G.pos, color);
       let best = null, bs = -Infinity;
       const consider = (a, sc) => { if (a && sc > bs) { bs = sc; best = a; } };
-      for (const n of nums) consider(byK(n), planSeries(G, n).score - 15 * n + shed);
+      for (const n of nums) consider(byK(n), planSeries(G, len(n)).score - 15 * n + shed);
       if (nocard) consider(nocard, planSeries(G, 1).score);
       for (const k of ['+2', '+4']) if (byK(k)) {
         const vals = []; for (let t = P; t <= Q; t++) for (let i = 0; i < G.pos.pool[color][t]; i++) vals.push(VALUE[t]);
         vals.sort((x, y) => y - x);
         consider(byK(k), here + 0.7 * vals.slice(0, k === '+2' ? 2 : 4).reduce((x, y) => x + y, 0) + shed - 20);
       }
-      if (byK('wild')) consider(byK('wild'), planSeries(G, cfg.numbersAvail[cfg.numbersAvail.length - 1]).score - 200 + shed);
+      if (byK('wild')) consider(byK('wild'), planSeries(G, len(cfg.numbersAvail[cfg.numbersAvail.length - 1])).score - 200 + shed);
       consider(byK('skip') || byK('0'), here - 60 + shed);
       consider(byK('reverse'), -material(G.pos, color) - 250 + shed);
       consider(acts.find(a => a.t === 'take'), here - 90);
@@ -226,7 +235,7 @@
         if (G.phase === 'choose') return chooseCard(G);
         if (G.phase === 'wild') {
           const color = G.pos.stm, max = G.cfg.numbersAvail[G.cfg.numbersAvail.length - 1];
-          for (const n of G.cfg.numbersAvail) if (findWin(G.cfg, G.pos, color, n, o.winNodes / 4).line) return acts.find(a => a.as === String(n));
+          for (const n of G.cfg.numbersAvail) if (findWin(G.cfg, G.pos, color, E.seriesLength(G, n, color), o.winNodes / 4).line) return acts.find(a => a.as === String(n));
           if (material(G.pos, color) < -800) return acts.find(a => a.as === 'reverse');
           return acts.find(a => a.as === String(max));
         }

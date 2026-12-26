@@ -43,7 +43,7 @@ Uno card colours are ignored.
 ### 3.1 Cards that cannot answer a check (checkmate mode)
 
 If `stm` is in check and the drawn card does not let the player leave check
-(Skip, 0, or a +2/+4 with which no sequence of drops removes the check), policy `checkEvasion`:
+(Skip, 0, or a +2/+4 with which no sequence of allowed drops removes the check — §5, §5.1), policy `checkEvasion`:
 
 - `redraw` (default): the card is discarded without effect and the player draws again.
 - `lose`: the player loses at once ("card mate").
@@ -108,6 +108,22 @@ immediately. `checkInSeries` and `checkEvasion` are irrelevant. There is no term
   a drop that gives check ends the drop phase — except while the dropper is still in check:
   the phase then continues until the dropper's own check is resolved.
 - Pieces dropped keep no special status (a dropped pawn on rank 2/7 may double-step).
+
+### 5.1 Restricted drops: `dropZone`, `dropCheck`
+
+Two options limit where a piece may come back and what it may do there. They apply to every drop of +2
+and Wild +4, including the drops that answer a check (§3.1) or a checkmate (§6.4): a drop that an option
+forbids is not an answer, so the card may be void. Implemented in the JS engine; no control in the page yet.
+
+- `dropZone`: `any` (default) | `ownHalf` — a piece may only be put back on the four ranks of its own
+  side: 1–4 for White, 5–8 for Black (pawns still not on ranks 1 and 8). The half belongs to the colour,
+  not to the person: after a Reverse a player drops on the half of the colour they now hold.
+- `dropCheck` (checkmate mode only; with king capture there is no check, and the option is ignored):
+  - `any` (default): a drop may give check, and may give checkmate.
+  - `noMate`: no drop may leave the opponent checkmated, i.e. in check with no legal move as if it were
+    their turn. A drop that only gives check is allowed. With `checkInSeries = free` this also refuses the
+    quiet second drop that takes the last flight square from a king the first drop has put in check.
+  - `noCheck`: a drop after which the opponent's king is in check is not allowed.
 
 ## 6. Where cards come from, and whether a card is needed (v2)
 
@@ -180,6 +196,21 @@ built-in default deck, used by the tests, the simulations and older game links, 
 4 reproduces the video-like deck, 9 a real Uno deck's range, 1 gives one move per card.
 A Wild may be declared as any number up to `maxNumber`.
 
+### 6.6 `firstTurn` — a short first series
+
+Implemented in the JS engine; no control in the page yet.
+
+- `free` (default): every number card gives its full number of moves. With a 4, the first card of the
+  game then wins by force (§7.3).
+- `one`: **the first series played by each colour has a single move**, whatever the number on the card
+  (the card is used up all the same). From its second series on, a colour plays its cards in full.
+  - Counted per colour, not per person: if a Reverse hands a player a colour that has not moved yet, their
+    next number card is that colour's first series and gives one move, even if they have played before.
+  - A card-less move (§6.1) is a series, and counts as the first one. A Wild declared as a number is that number card.
+  - Skip, 0, Reverse, +2 and +4 are not series: they are applied as usual and the first series is still to come.
+  - With `mateEscape = card`, a colour checkmated before its first series is not saved by a number card:
+    the card gives one move, and one move never saves (§6.4).
+
 ## 7. Reference traces (test cases)
 
 ### 7.1 The video demonstration (<https://www.instagram.com/reel/Ddg737mMDe8/>) (default configuration) — must be accepted and end in checkmate
@@ -204,4 +235,5 @@ P1 (White) draws 1      : Qxf7#          → P1 wins
 
 ### 7.3 Scholar's mate on turn 1
 
-White draws 4: `e4, Bc4, Qh5, Qxf7#` is accepted in every checkmate-mode configuration and wins at once.
+White draws 4: `e4, Bc4, Qh5, Qxf7#` is accepted in every checkmate-mode configuration and wins at once
+— except with `firstTurn = one` (§6.6), where that card gives the single move `e4`.

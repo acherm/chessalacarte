@@ -108,7 +108,8 @@ The Uno reading becomes meaningful with hands of cards or with 3+ players (not i
 |---|---|---|
 | Whose pieces? | Pieces of the colour you currently hold that were captured (as in the video). After a Reverse you can bring back pieces *you* captured earlier. | — |
 | Mandatory? | Optional, "up to 2". With an empty pool the card is a pass. | no |
-| Where? | Any empty square; pawns not on ranks 1/8. | "own half only": no |
+| Where? | Any empty square; pawns not on ranks 1/8. | "own half only": yes, `dropZone = ownHalf` (§15) |
+| May a returned piece give check, or mate? | Yes to both. | "check but not mate", "no check": yes, `dropCheck` (§15) |
 | Captured promoted piece | Stays what it was (queen). | "reverts to pawn": no |
 | Does a rook dropped on h1 restore castling? | No. | no |
 | Can a dropped pawn on its start rank double-step? | Yes. | no |
@@ -144,6 +145,11 @@ Not specified by the video (only 1, 3, 4, +2, Reverse, Skip are seen). Open ques
 Since a first card ≥ 4 wins by force, P(first player wins on turn 1) ≥ P(card ≥ 4): 1/7 with the
 video-like deck, 52/108 with a full Uno deck (48 cards 4–9 plus 4 Wilds; Wild +4 does nothing on turn 1).
 See `README.md` for the measured game lengths.
+With `firstTurn = one` (§15) the first card gives one move, and one move cannot win from the initial
+position (proved, `sim/analysis.js`): that probability is 0. The danger moves to the third card, White's
+first whole series (`sim/analysis.js`, section D, over the 400 positions after one move each). With checkmate,
+a 4 then wins by force in 285 of them and a 3 in 32, but after every White move Black has a reply that
+holds — after e3, e4 or Nf3 only …Nh6. With king capture a 4 wins in all 400: the rule only delays the kill.
 
 ## 11. More than two players?
 
@@ -228,3 +234,22 @@ and replaces the earlier ad-hoc presets "1–2 only" and "only 1s" in the page.
 - With 1 the game is chess plus Skip, Reverse and +2 — and most games are then decided by +2 drop mates.
 - Open: whether all numbers should be equally frequent. A deck with few high cards (as in the
   "weighted" preset) is a different lever on the same problem; only equal frequencies are implemented here.
+
+## 15. A short first series and restricted drops (fifth iteration)
+
+Three options for the two ways games end before they have started (`README.md`): a long series on the
+first cards, and a mate by returned pieces that needs no preparation. Engine only for now (`RULES.md`
+§5.1, §6.6); the page has no control for them, and their effect is not measured yet (`sim/BATCH2.md`).
+
+| Question | Choice | Alternatives |
+|---|---|---|
+| `firstTurn = one`: whose first series? | Each **colour's**. A Reverse can hand a player an army that has not moved: its first series is still one move. | Each person's first series: a player could then get a full series against an army that has not moved. Only the very first card of the game (balanced Marseillais chess): Black's first card stays whole. Neither implemented |
+| Is the card spent? | Yes, whatever its number. | Play it as a 1 and keep the rest for later: no |
+| Does a card-less move count as the first series? | Yes: it is a series of one move. | no |
+| Do Skip, Reverse or +2 use up the first series? | No, only a series does. | "the first *turn*": no |
+| Mated before the first series (`mateEscape = card`) | A number card gives one move, so it cannot save. | Exempt the rescue series from the limit: no |
+| `dropCheck = noMate`: what is a mate by drop? | Any drop after which the opponent is in check with no legal move — also a quiet drop completing a mate, which can only happen when checks do not stop the series. | Only the piece that gives the check (shogi's rule, for pawns only): no |
+| `dropCheck = noCheck` while in check | A block that gives check is not an answer; if every block does, the +2 is void (§2). | Allow a checking drop when it is the only answer: no |
+| `dropCheck` with king capture | Ignored: there is no check to forbid. | "may not attack the king": no |
+| `dropZone = ownHalf`: whose half? | The colour's, ranks 1–4 or 5–8. After a Reverse the half changes with the colour. | The person's starting side: no |
+
