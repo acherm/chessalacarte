@@ -583,7 +583,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     <div class="panel" id="logp"><h2>Game log</h2><div id="log"></div></div>
   </section>
 </main>
-<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-26 14:12 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
+<footer><button id="install" hidden>Install the app</button><span id="ver">v 2026-12-26 14:13 UTC</span><a id="gh" href="https://github.com/acherm/chessalacarte" target="_blank" rel="noopener">Source code on GitHub ↗</a><span>Independent fan project, not affiliated with or endorsed by Mattel. UNO is a trademark of Mattel.</span></footer>
 <script>/* Chess à la Carte engine — implements RULES.md. Works in Node (module.exports) and in the browser (window.ChessALaCarte). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -5117,11 +5117,12 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
     history.replaceState(null, '', location.pathname + location.search);
     $('liveIn').value = joinCode[1].toUpperCase(); liveJoin(joinCode[1], watchLink);
   } else
-  if (openLink()) { /* a game link was opened */ } else
-  if (/^(giri|demo|video)\b/.test(h)) window.addEventListener('load', () => setTimeout(() => { $('disc').open = false; window.scrollTo(0, 0); }, 0)); // the address names an entry of the Discover menu, which the browser would open and scroll to
-  if (new URLSearchParams(h).has('showcase')) { start(); previewVariant(new URLSearchParams(h).get('showcase')); }
-  else if (/(^|&)tabletop(&|$)/.test(h)) { start(); playTabletop(lang === 'fr'); }
-  else if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)film/.test(h)) { start(); filmOpen(); } else if (/(^|&)demo/.test(h)) introOpen('demo', true); else if (/(^|&)giri/.test(h)) introOpen('giri', true); else start();
+  if (openLink()) { /* a game link was opened */ } else { // the braces matter: without them the last "else start()" below replaced the linked game by a new one
+    if (/^(giri|demo|video)\b/.test(h)) window.addEventListener('load', () => setTimeout(() => { $('disc').open = false; window.scrollTo(0, 0); }, 0)); // the address names an entry of the Discover menu, which the browser would open and scroll to
+    if (new URLSearchParams(h).has('showcase')) { start(); previewVariant(new URLSearchParams(h).get('showcase')); }
+    else if (/(^|&)tabletop(&|$)/.test(h)) { start(); playTabletop(lang === 'fr'); }
+    else if (/(^|&)tour/.test(h)) tourOpen(); else if (/(^|&)film/.test(h)) { start(); filmOpen(); } else if (/(^|&)demo/.test(h)) introOpen('demo', true); else if (/(^|&)giri/.test(h)) introOpen('giri', true); else start();
+  }
   if (location.hash === '#lobby') lobbyApply(); // chessalacarte.html#lobby opens on the lobby
 })();
 </script>

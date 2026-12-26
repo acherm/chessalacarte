@@ -74,6 +74,14 @@ const assert = require('assert/strict');
     await ctl('.play').click();
     await ctl('.rate').click();
     assert.equal(await ctl('.rate').textContent(), '1.5×');
+    // a game link opened in a new tab shows that game (start-up once replaced it by a new game)
+    const code = await page.evaluate(() => { const E = ChessALaCarte, g = E.newGame({}, 5); for (let i = 0; i < 6; i++) E.apply(g, E.actions(g)[0]); return E.serialize(g); });
+    const linked = await browser.newPage();
+    linked.on('pageerror', e => errors.push(e.message));
+    await linked.route('https://**', route => route.abort());
+    await linked.goto(base + '?lang=fr#g=' + code);
+    assert.equal(await linked.evaluate(() => ChessALaCarte.serialize(window.__chessalacarte.game)), code);
+    await linked.close();
     assert.deepEqual(errors, []);
     console.log('Passed ' + ids.length + ' tabletop configurations, both languages, mobile and desktop controls');
   } finally { await browser.close(); }
